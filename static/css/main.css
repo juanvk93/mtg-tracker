@@ -1346,14 +1346,18 @@ hr.divider {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 14px;
+  flex-wrap: wrap; /* con todo activo en un móvil estrecho pasa a dos filas */
+  gap: 8px 12px;
+  padding: 0 8px;
   z-index: 2;
   pointer-events: none; /* solo sus controles capturan toques; el resto va a las zonas */
 }
-.vidas-veneno, .vidas-reloj { display: none; pointer-events: auto; }
+.vidas-veneno, .vidas-energia, .vidas-monarca, .vidas-reloj { display: none; pointer-events: auto; }
 .vidas-jugador.con-veneno .vidas-veneno { display: inline-flex; }
+.vidas-jugador.con-energia .vidas-energia { display: inline-flex; }
+.vidas-jugador.con-monarca .vidas-monarca { display: inline-flex; }
 .vidas-jugador.con-reloj .vidas-reloj { display: inline-flex; }
-.vidas-veneno {
+.vidas-contador {
   align-items: center;
   gap: 4px;
   padding: 3px;
@@ -1361,7 +1365,27 @@ hr.divider {
   background: rgba(0,0,0,0.25);
   border: 0.5px solid var(--border);
 }
-.vidas-veneno-valor { min-width: 48px; text-align: center; color: #9bd36b; font-size: 15px; font-variant-numeric: tabular-nums; }
+.vidas-veneno-valor, .vidas-energia-valor { min-width: 48px; text-align: center; color: #9bd36b; font-size: 15px; font-variant-numeric: tabular-nums; }
+.vidas-energia-valor { color: #f2c94c; }
+/* Corona del monarca: apagada en los dos lados hasta que alguien la toma */
+.vidas-monarca {
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0.5px solid var(--border);
+  background: rgba(0,0,0,0.25);
+  font-size: 19px;
+  cursor: pointer;
+  filter: grayscale(1);
+  opacity: 0.45;
+  transition: opacity 0.15s, filter 0.15s, box-shadow 0.15s;
+}
+.vidas-monarca.activo { filter: none; opacity: 1; border-color: var(--oro); box-shadow: 0 0 14px color-mix(in srgb, var(--oro) 55%, transparent); }
+.vidas-dianoche[hidden] { display: none; }
+.vidas-dianoche { color: #f2c94c; }
+.vidas-dianoche.noche { color: #9fb4ff; background: #1b2142; border-color: #3a4a8a; }
 .vidas-mini {
   width: 34px;
   height: 34px;

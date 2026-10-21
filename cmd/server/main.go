@@ -104,8 +104,11 @@ func main() {
 	mux.HandleFunc("GET /admin/importar", handlers.MiddlewareAdmin(h.AdminImportarJSONForm))
 	mux.HandleFunc("POST /admin/importar", handlers.MiddlewareAdmin(h.AdminImportarJSON))
 
-	// Keep-alive: evita que Render duerma el servicio y que Supabase pause la BD
-	go keepAlive(database)
+	// Keep-alive bajo demanda
+	mux.HandleFunc("POST /admin/keepalive", handlers.MiddlewareAdmin(h.AdminKeepAlive))
+
+	// Keep-alive: solo genera actividad mientras el admin lo tenga encendido
+	go keepAlive(database, h.KeepAlive)
 
 	// Iniciar servidor
 	addr := ":" + puerto
@@ -129,18 +132,23 @@ func main() {
 // (plan free) duerme el servicio.
 const intervaloKeepAlive = 2 * time.Minute
 
-// keepAlive genera actividad periódica mientras el servidor está levantado:
+// keepAlive genera actividad periódica mientras estado esté activo (se enciende desde
+// el panel de admin para una sesión de juego y se apaga solo al pasar su duración);
+// apagado no hace nada y Render duerme el servicio tras 15 min sin tráfico:
 //   - Lanza una consulta ligera a la BD para que Supabase no pause el proyecto.
 //   - Si existe RENDER_EXTERNAL_URL (Render la define sola), se hace una petición a
 //     /healthz a través de la URL pública: cuenta como tráfico entrante y Render no
 //     duerme el servicio. Una llamada a localhost NO serviría, no pasa por su proxy.
-func keepAlive(database *sql.DB) {
+func keepAlive(database *sql.DB, estado *handlers.KeepAlive) {
 	urlPublica := strings.TrimRight(os.Getenv("RENDER_EXTERNAL_URL"), "/")
 	cliente := &http.Client{Timeout: 30 * time.Second}
 
 	ticker := time.NewTicker(intervaloKeepAlive)
 	defer ticker.Stop()
 	for range ticker.C {
+		if !estado.Activo() {
+			continue
+		}
 		if err := db.Ping(database); err != nil {
 			log.Println("keep-alive: error en la consulta a la BD:", err)
 		}

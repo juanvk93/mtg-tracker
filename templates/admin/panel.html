@@ -23,6 +23,31 @@
 
   <div class="admin-sidebar">
 
+    <div class="card{{if .KeepAliveActivo}} keepalive-on{{end}}">
+      <div class="section-title">Mantener despierto</div>
+      {{if .KeepAliveActivo}}
+      <p class="keepalive-estado"><span class="keepalive-punto"></span> Activo · se apaga solo en {{.KeepAliveRestante}}</p>
+      <form method="POST" action="/admin/keepalive">
+        <input type="hidden" name="accion" value="desactivar">
+        <button type="submit" class="btn btn-secondary w-full" style="justify-content:center">Apagar (ya hemos terminado)</button>
+      </form>
+      {{else}}
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:1rem;line-height:1.5">
+        Enciéndelo al empezar a jugar para que la web no se duerma durante la sesión. Apagado, el servidor se duerme a los 15 min sin visitas y tarda ~1 min en despertar.
+      </p>
+      <form method="POST" action="/admin/keepalive">
+        <input type="hidden" name="accion" value="activar">
+        <div class="form-group">
+          <label class="form-label">Apagar automáticamente tras</label>
+          <select name="horas" class="form-input">
+            {{range .HorasKeepAlive}}<option value="{{.}}"{{if eq . $.HorasDefecto}} selected{{end}}>{{.}} horas</option>{{end}}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center">Encender</button>
+      </form>
+      {{end}}
+    </div>
+
     <div class="card">
       <div class="section-title">Nueva temporada</div>
       <form method="POST" action="/admin/temporada/crear">

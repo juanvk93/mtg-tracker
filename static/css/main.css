@@ -1258,7 +1258,7 @@ hr.divider {
   position: absolute;
   left: 0;
   right: 0;
-  top: 10%;
+  bottom: 10%;
   text-align: center;
   font-size: clamp(20px, 6vmin, 36px);
   font-weight: 600;
@@ -1335,12 +1335,14 @@ hr.divider {
 :root[data-theme="dark"] .elo-delta.baja { color: #e0785a; }
 @media (max-width: 768px) { .elo-cell .elo-delta { display: none; } }
 
-/* Veneno y reloj de turno: fila en la parte de cada jugador, por encima de las zonas */
+/* Veneno y reloj de turno: fila pegada a la barra central (el lado "de arriba" de cada
+   mitad; la del jugador 2 va girada), por encima de las zonas. Así no queda en el borde
+   de la pantalla, que en móviles pequeños puede quedar tapado. */
 .vidas-extras {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 7%;
+  top: 10px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1417,6 +1419,16 @@ hr.divider {
 }
 .vidas-panel-fila + .vidas-panel-fila { border-top: 0.5px solid var(--border); }
 .vidas-panel-fila input { width: 20px; height: 20px; accent-color: var(--brand); }
+.vidas-panel-fila[hidden] { display: none; }
+.vidas-panel-accion {
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  border: 0.5px solid var(--brand);
+  background: var(--brand-bg);
+  color: var(--brand);
+  font-size: 13px;
+  cursor: pointer;
+}
 .vidas-opciones { display: flex; gap: 6px; }
 .vidas-opciones button {
   min-width: 44px;
@@ -1439,3 +1451,8 @@ hr.divider {
   .ranking-table th, .ranking-table td { padding-left: 5px; padding-right: 5px; }
   .ranking-table .win-rate { padding-left: 6px; padding-right: 6px; }
 }
+
+/* Keep-alive (panel admin) */
+.card.keepalive-on { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand-bg), var(--shadow); }
+.keepalive-estado { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); margin-bottom: 1rem; }
+.keepalive-punto { width: 9px; height: 9px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 8px var(--brand-glow); flex-shrink: 0; }

@@ -148,12 +148,19 @@ func (a *AppHandlers) AdminPanel(w http.ResponseWriter, r *http.Request) {
 		sesiones, _ = db.ObtenerSesiones(a.DB, temporada.ID)
 	}
 
+	hasta, keepAliveActivo := a.KeepAlive.Hasta()
+
 	a.renderizar(w, "panel.html", map[string]interface{}{
 		"Temporadas":      temporadas,
 		"TemporadaActiva": temporada,
 		"Jugadores":       jugadores,
 		"Sesiones":        sesiones,
 		"AnioActual":      time.Now().Year(),
+		"KeepAliveActivo": keepAliveActivo,
+		// Tiempo restante y no la hora de apagado: el servidor va en UTC
+		"KeepAliveRestante": formatearRestante(time.Until(hasta)),
+		"HorasKeepAlive":    HorasKeepAlive,
+		"HorasDefecto":      horasKeepAliveDefecto,
 	})
 }
 

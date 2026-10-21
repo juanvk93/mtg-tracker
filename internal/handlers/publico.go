@@ -19,11 +19,12 @@ import (
 type AppHandlers struct {
 	DB        *sql.DB
 	Templates *template.Template
+	KeepAlive *KeepAlive
 }
 
 // NuevoAppHandlers crea una nueva instancia de AppHandlers
 func NuevoAppHandlers(database *sql.DB, tmpl *template.Template) *AppHandlers {
-	return &AppHandlers{DB: database, Templates: tmpl}
+	return &AppHandlers{DB: database, Templates: tmpl, KeepAlive: &KeepAlive{}}
 }
 
 // ========== VISTAS PÚBLICAS ==========

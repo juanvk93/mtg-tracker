@@ -1,0 +1,37 @@
+# Visita /healthz cada 3 días para que Supabase (plan free) no pause la base de datos
+# por inactividad (la pausa a los 7 días). Despierta el servicio de Render unos 15 min,
+# que es un gasto mínimo comparado con mantenerlo siempre encendido.
+# Si /healthz falla (app o BD caídas), el job falla y GitHub avisa por email.
+#
+# Requiere la variable del repositorio APP_URL (Settings → Secrets and variables →
+# Actions → Variables), p. ej. https://mtg-tracker-xxxx.onrender.com
+name: Despertar BD
+
+on:
+  schedule:
+    - cron: "0 6 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  healthz:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar a /healthz
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "::warning::Falta la variable APP_URL del repositorio"
+            exit 0
+          fi
+          # Render tarda ~1 min en arrancar un servicio dormido: varios intentos
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 90 "${APP_URL%/}/healthz"; then
+              echo; echo "OK"
+              exit 0
+            fi
+            echo "Intento $i fallido, reintentando…"
+            sleep 20
+          done
+          echo "::error::/healthz no responde ok (¿app caída o BD pausada?)"
+          exit 1

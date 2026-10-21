@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.15.0"
+const Version = "1.16.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,15 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.16.0",
+			Fecha:   "2026-10-21",
+			Cambios: []string{
+				"Mantener despierto: el servidor ya no está encendido siempre; se activa desde el panel de admin al empezar a jugar y se apaga solo tras unas horas (o al pulsar Apagar)",
+				"Contador de vidas: veneno y relojes de turno pegados a la barra central, para verlos sin scroll en móviles pequeños",
+				"Contador de vidas: barra central más limpia, sin ✕ ni ⌛; los relojes se activan y se pausan desde el panel ⚙",
+			},
+		},
 		{
 			Version: "1.15.0",
 			Fecha:   "2026-10-16",

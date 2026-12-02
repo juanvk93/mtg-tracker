@@ -330,10 +330,14 @@ func (a *AppHandlers) PerfilJugador(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Vitrina de logros (nil si el jugador está inactivo o no jugó: no opta a logros)
+	// Vitrina y carta de logros (nil si el jugador está inactivo o no jugó: no opta)
 	var vitrina *logros.Vitrina
+	var carta *CartaVista
 	if palmares := a.logrosTemporada(temporada.ID); palmares != nil {
-		vitrina = palmares.VitrinaDe(id)
+		if vitrina = palmares.VitrinaDe(id); vitrina != nil {
+			c := nuevaCartaVista(vitrina, posicion, len(ranking), temporada)
+			carta = &c
+		}
 	}
 
 	a.renderizar(w, "perfil_jugador.html", map[string]interface{}{
@@ -345,6 +349,7 @@ func (a *AppHandlers) PerfilJugador(w http.ResponseWriter, r *http.Request) {
 		"Fila":        fila,
 		"Posicion":    posicion,
 		"Vitrina":     vitrina,
+		"Carta":       carta,
 		"Provisional": temporada.Estado == "activa",
 		"SinDatos":    fila == nil && len(historial) == 0,
 	})

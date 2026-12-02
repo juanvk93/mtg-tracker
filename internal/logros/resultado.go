@@ -134,6 +134,30 @@ type Vitrina struct {
 	// Principal es el nombre de su título más importante (el primero del catálogo que
 	// no sea de broma), "Mención especial" si solo tiene mención, o "" si nada.
 	Principal string
+	Carta     Carta
+}
+
+// Carta es la temporada de un jugador resumida como una carta de Magic. El puesto final
+// y la rareza de la carta salen del ranking, así que los añade quien la pinta.
+type Carta struct {
+	// Colores es su identidad de color (orden WUBRG): los que jugó en al menos la mitad
+	// de sus drafts o, si ninguno llega, el más jugado. Vacía si no registró colores.
+	Colores []string
+	// Marco: "W", "U", "B", "R" o "G" con un color; "dos" con dos (degradado entre
+	// Colores[0] y Colores[1]); "oro" con tres o más; "incoloro" sin colores.
+	Marco string
+	// Tipo es la línea de tipo: "Criatura legendaria — Rey de la mesa"…
+	Tipo string
+	// Destacados son hasta 3 de sus títulos (primero los que no son de broma) y Resto,
+	// cuántos más tiene.
+	Destacados []TituloGanado
+	Resto      int
+	// Ambientacion es el texto en cursiva: su nota más repetida, su mejor draft o una
+	// frase por defecto. EsNota indica que es una nota suya (se pinta entre comillas).
+	Ambientacion string
+	EsNota       bool
+	Victorias    int
+	Derrotas     int
 }
 
 // Resultado es el palmarés completo de una temporada.
@@ -199,4 +223,19 @@ func (r *Resultado) Menciones() []*Vitrina {
 		}
 	}
 	return vs
+}
+
+// RarezaPorPuesto da la rareza de la carta según el puesto final en el ranking: el
+// campeón, mítica; 2º y 3º, rara; la mitad de arriba, infrecuente; el resto, común.
+func RarezaPorPuesto(posicion, total int) Rareza {
+	switch {
+	case posicion == 1:
+		return Mitica
+	case posicion <= 3:
+		return Rara
+	case posicion*2 <= total:
+		return Infrecuente
+	default:
+		return Comun
+	}
 }

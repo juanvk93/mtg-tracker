@@ -143,6 +143,9 @@
 {{with .Vitrina}}
 <section class="mb-4">
   <div class="section-title">🏅 Logros{{if $.Provisional}} · provisionales{{end}}</div>
+  <div class="vitrina-layout">
+  {{with $.Carta}}<div class="vitrina-carta">{{template "cartaTemporada" .}}</div>{{end}}
+  <div class="vitrina-contenido">
   {{if .Titulos}}
   <div class="vitrina-titulos">
     {{range .Titulos}}
@@ -172,6 +175,8 @@
     {{end}}
   </div>
   <a href="/logros?temporada={{$.Temporada.ID}}" class="logros-enlace">Ver todos los logros de la temporada →</a>
+  </div>
+  </div>
 </section>
 {{end}}
 

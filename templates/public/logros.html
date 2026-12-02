@@ -27,6 +27,8 @@
 </div>
 {{else}}
 
+{{if .Cartas}}<p style="margin:-0.5rem 0 1rem"><a href="#cartas" class="logros-enlace">🃏 Ver las cartas de la temporada ↓</a></p>{{end}}
+
 {{if .Provisional}}
 <div class="logros-aviso">
   <strong>⏳ Provisional</strong> · la temporada sigue abierta: los títulos pueden cambiar en cada draft.
@@ -71,6 +73,16 @@
     {{range .Logros.Insignias}}{{template "logroInsignia" .}}{{end}}
   </div>
 </section>
+
+{{if .Cartas}}
+<section class="mb-4" id="cartas">
+  <div class="section-title">🃏 Las cartas de la temporada</div>
+  <p class="logros-nota">El marco es su identidad de color y el símbolo junto al tipo, su rareza: mítica para el primero del ranking, rara para el podio. Toca una carta para ver su perfil.</p>
+  <div class="cartas-galeria">
+    {{range .Cartas}}<a class="carta-enlace" href="/jugador/{{.V.Jugador.ID}}?temporada={{.Temporada.ID}}">{{template "cartaTemporada" .}}</a>{{end}}
+  </div>
+</section>
+{{end}}
 
 {{end}}
 

@@ -529,3 +529,116 @@ func TestDestacados(t *testing.T) {
 		t.Errorf("destacados %v, quiero %v", got, want)
 	}
 }
+
+func TestCartaBasica(t *testing.T) {
+	r := Calcular(temporadaBasica())
+
+	a := r.VitrinaDe(ana.ID).Carta
+	if !reflect.DeepEqual(a.Colores, []string{"R"}) || a.Marco != "R" {
+		t.Errorf("identidad de Ana %v / marco %q, quiero [R] / R (el verde solo en 1 de 3 drafts)", a.Colores, a.Marco)
+	}
+	if a.Tipo != "Criatura legendaria — Rey de la mesa" {
+		t.Errorf("tipo de Ana: %q", a.Tipo)
+	}
+	var claves []string
+	for _, tg := range a.Destacados {
+		claves = append(claves, tg.Titulo.Clave)
+	}
+	if !reflect.DeepEqual(claves, []string{"rey-mesa", "francotirador", "el-muro"}) || a.Resto != 7 {
+		t.Errorf("destacados de Ana %v (+%d), quiero [rey-mesa francotirador el-muro] (+7)", claves, a.Resto)
+	}
+	if a.Ambientacion != "Mejor draft: 2–0 el 01/01" || a.EsNota {
+		t.Errorf("ambientación de Ana: %q (nota=%v)", a.Ambientacion, a.EsNota)
+	}
+	if a.Victorias != 4 || a.Derrotas != 2 {
+		t.Errorf("F/R de Ana: %d/%d, quiero 4/2", a.Victorias, a.Derrotas)
+	}
+
+	// Carla: sus títulos serios van antes que los de broma
+	c := r.VitrinaDe(carla.ID).Carta
+	claves = nil
+	for _, tg := range c.Destacados {
+		claves = append(claves, tg.Titulo.Clave)
+	}
+	if !reflect.DeepEqual(claves, []string{"maestro-G", "purista", "montana-rusa"}) || c.Resto != 2 {
+		t.Errorf("destacados de Carla %v (+%d)", claves, c.Resto)
+	}
+	if c.Tipo != "Criatura legendaria — Maestro del Verde" {
+		t.Errorf("tipo de Carla: %q", c.Tipo)
+	}
+}
+
+func TestCartaColoresYAmbientacion(t *testing.T) {
+	r := Calcular(temporada([]models.Jugador{ana, beto, carla, dani},
+		// Ana siempre UB; Beto tres colores; Carla sin colores ni victorias; Dani uno distinto cada vez
+		ses(1, Participacion{JugadorID: 1, Colores: []string{"U", "B"}, Notas: "Elfos", Victorias: []int{2}},
+			Participacion{JugadorID: 2, Colores: []string{"W", "U", "G"}, Notas: "Rampa"},
+			part(3, ""), part(4, "W", 3)),
+		ses(2, Participacion{JugadorID: 1, Colores: []string{"B", "U"}, Notas: "  elfos "},
+			Participacion{JugadorID: 2, Colores: []string{"G", "W", "U"}, Notas: "Control"},
+			part(3, ""), part(4, "U", 3)),
+		ses(3, Participacion{JugadorID: 1, Colores: []string{"U", "B"}, Notas: "Control"},
+			part(2, "WUG"), part(3, ""), part(4, "B")),
+		ses(4, part(1, "UB"), part(2, "WUG"), part(3, ""), part(4, "R")),
+	))
+
+	casos := []struct {
+		j       models.Jugador
+		colores []string
+		marco   string
+	}{
+		{ana, []string{"U", "B"}, "dos"},
+		{beto, []string{"W", "U", "G"}, "oro"},
+		{carla, nil, "incoloro"},
+		{dani, []string{"W"}, "W"}, // ninguno llega a la mitad: el más jugado (empate → primero en WUBRG)
+	}
+	for _, c := range casos {
+		carta := r.VitrinaDe(c.j.ID).Carta
+		if !reflect.DeepEqual(carta.Colores, c.colores) || carta.Marco != c.marco {
+			t.Errorf("%s: identidad %v / marco %q, quiero %v / %q", c.j.Nombre, carta.Colores, carta.Marco, c.colores, c.marco)
+		}
+	}
+
+	// La nota más repetida (sin distinguir mayúsculas ni espacios), escrita como la última vez
+	if a := r.VitrinaDe(ana.ID).Carta; a.Ambientacion != "elfos" || !a.EsNota {
+		t.Errorf("ambientación de Ana: %q (nota=%v), quiero \"elfos\"", a.Ambientacion, a.EsNota)
+	}
+	// Ninguna se repite: la más reciente
+	if b := r.VitrinaDe(beto.ID).Carta; b.Ambientacion != "Control" {
+		t.Errorf("ambientación de Beto: %q, quiero \"Control\"", b.Ambientacion)
+	}
+	// Sin notas ni victorias: la frase por defecto
+	if c := r.VitrinaDe(carla.ID).Carta; c.Ambientacion != ambientacionPorDefecto || c.EsNota {
+		t.Errorf("ambientación de Carla: %q", c.Ambientacion)
+	}
+}
+
+func TestCartaMencion(t *testing.T) {
+	r := Calcular(temporada([]models.Jugador{ana, beto, dani, eva},
+		ses(1, part(1, "", 2), part(2, "", 5), part(5, "", 1, 2)),
+		ses(2, part(1, "", 2), part(2, "", 4), part(4, "", 1)),
+		ses(3, part(1, "", 2), part(2, "", 5), part(5, "", 1)),
+	))
+	c := r.VitrinaDe(dani.ID).Carta
+	if c.Tipo != "Criatura — Mención especial" || len(c.Destacados) != 0 {
+		t.Errorf("carta de Dani: tipo %q, %d destacados", c.Tipo, len(c.Destacados))
+	}
+	if c.Ambientacion != "Mejor draft: 1–1 el 02/01" {
+		t.Errorf("ambientación de Dani: %q", c.Ambientacion)
+	}
+}
+
+func TestRarezaPorPuesto(t *testing.T) {
+	casos := []struct {
+		pos, total int
+		want       Rareza
+	}{
+		{1, 8, Mitica}, {2, 8, Rara}, {3, 8, Rara}, {4, 8, Infrecuente}, {5, 8, Comun}, {8, 8, Comun},
+		{1, 1, Mitica}, {3, 5, Rara}, {4, 7, Comun}, {3, 6, Rara}, {4, 9, Infrecuente},
+	}
+	for _, c := range casos {
+		if got := RarezaPorPuesto(c.pos, c.total); got != c.want {
+			t.Errorf("puesto %d de %d: %s, quiero %s", c.pos, c.total, got, c.want)
+		}
+	}
+}

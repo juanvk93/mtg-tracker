@@ -1595,6 +1595,135 @@ hr.divider {
 .keepalive-estado { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); margin-bottom: 1rem; }
 .keepalive-punto { width: 9px; height: 9px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 8px var(--brand-glow); flex-shrink: 0; }
 
+/* === CARTA DE TEMPORADA (partial cartaTemporada) ===
+   Maquetación propia inspirada en una carta de Magic. Los colores de la carta son fijos
+   (no cambian con el tema): es un "objeto" físico, igual en claro y en oscuro. */
+.carta {
+  --c1: #c9ced6;
+  --c2: #8e96a3;
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 63 / 88;
+  border: 3px solid #15120f;
+  border-radius: 14px;
+  padding: 8px;
+  background: linear-gradient(140deg, var(--c1), var(--c2));
+  box-shadow: 0 2px 6px rgba(0,0,0,0.22), 0 12px 28px rgba(0,0,0,0.22);
+  color: #1b1a17;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+/* Marco según la identidad de color (un color, dos en degradado, oro o incoloro) */
+.marco-W  { --c1: #f4edd3; --c2: #d6cb9f; }
+.marco-U  { --c1: #4a91d8; --c2: #1d4f8c; }
+.marco-B  { --c1: #63585c; --c2: #2a2427; }
+.marco-R  { --c1: #e3683f; --c2: #a8321c; }
+.marco-G  { --c1: #45a165; --c2: #1f6338; }
+.marco-oro { --c1: #ecc96c; --c2: #b38a2e; }
+.c1-W { --c1: #efe6c4; } .c2-W { --c2: #efe6c4; }
+.c1-U { --c1: #3a83cc; } .c2-U { --c2: #3a83cc; }
+.c1-B { --c1: #4a4044; } .c2-B { --c2: #4a4044; }
+.c1-R { --c1: #d9552f; } .c2-R { --c2: #d9552f; }
+.c1-G { --c1: #3a9358; } .c2-G { --c2: #3a9358; }
+
+.carta-interior {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(56px, 1fr) auto auto auto;
+  gap: 5px;
+  min-height: 0;
+}
+.carta-cabecera, .carta-tipo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: rgba(250,247,238,0.94);
+  border-radius: 7px;
+  padding: 4px 8px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.28), 0 1px 2px rgba(0,0,0,0.25);
+  min-width: 0;
+}
+.carta-nombre { font-family: var(--font-display); font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carta-coste { display: flex; gap: 2px; flex-shrink: 0; font-size: 11px; }
+.carta-arte {
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.4), 0 0 0 2px rgba(0,0,0,0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  min-height: 0;
+}
+.carta-avatar { font-size: 4rem; line-height: 1; color: rgba(255,255,255,0.93); filter: drop-shadow(0 3px 8px rgba(0,0,0,0.5)); }
+.carta-tipo { font-family: var(--font-display); font-size: 10px; font-weight: 700; line-height: 1.2; padding: 3px 8px; }
+/* El título es lo importante del tipo: pasa a una segunda línea antes que cortarse */
+.carta-tipo span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.carta-simbolo { font-size: 13px; color: var(--rareza); flex-shrink: 0; filter: drop-shadow(0 0 0.6px #000); }
+/* Sobre el fondo claro de la carta también en tema oscuro (las reglas oscuras de
+   .rareza-comun tienen especificidad 0,3,0: esta la iguala y va después) */
+.carta .carta-simbolo.rareza-comun { --rareza: #1f2328; }
+.carta-texto {
+  background: rgba(250,247,238,0.96);
+  border-radius: 3px;
+  padding: 6px 8px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+}
+.carta-linea { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; min-width: 0; }
+.carta-linea-icono { flex-shrink: 0; width: 1.3em; text-align: center; }
+.carta-linea-icono .ms { font-size: 0.85em; }
+.carta-linea strong { font-weight: 600; flex-shrink: 0; }
+.carta-linea-valor { color: #6a6458; margin-left: auto; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
+.carta-resto { color: #6a6458; font-size: 10px; }
+.carta-insignias { display: flex; flex-wrap: wrap; gap: 1px 3px; font-size: 13px; line-height: 1.15; }
+.carta-insignias:empty { display: none; }
+.carta-ambientacion {
+  margin-top: auto;
+  padding-top: 3px;
+  border-top: 0.5px solid rgba(0,0,0,0.18);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  color: #4a463d;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.carta-pie { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.carta-coleccion { font-size: 9.5px; letter-spacing: 0.3px; color: #fff; background: rgba(0,0,0,0.55); border-radius: 3px; padding: 1px 6px; }
+.carta-fr {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  background: rgba(250,247,238,0.96);
+  border-radius: 6px;
+  padding: 1px 9px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.3);
+}
+
+/* Galería de la pestaña Logros */
+.cartas-galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+  justify-items: center;
+}
+.carta-enlace { display: block; width: 100%; max-width: 260px; color: inherit; text-decoration: none; }
+.carta-enlace:hover .carta { transform: translateY(-4px) rotate(-0.6deg); box-shadow: 0 4px 10px rgba(0,0,0,0.25), 0 18px 36px rgba(0,0,0,0.28); }
+
+/* Perfil: carta junto a la vitrina */
+.vitrina-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; align-items: start; }
+.vitrina-carta .carta { max-width: 250px; }
+@media (max-width: 768px) {
+  .vitrina-layout { grid-template-columns: 1fr; }
+  .vitrina-carta { justify-self: center; width: 100%; max-width: 260px; }
+}
+
 /* === AVISO DE VERSIÓN NUEVA (main.js · vigilarVersion) === */
 .aviso-version {
   position: fixed;

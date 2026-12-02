@@ -9,7 +9,7 @@
       <li><a href="/estadisticas">Estadísticas</a></li>
       <li><a href="/logros">Logros</a></li>
     </ul>
-    <a href="/changelog" class="nav-version" style="font-size:11px;color:var(--text-faint);text-decoration:none;font-family:'SF Mono','Courier New',monospace;padding:0 8px" title="Ver changelog">v1.18.1</a>
+    <a href="/changelog" class="nav-version" style="font-size:11px;color:var(--text-faint);text-decoration:none;font-family:'SF Mono','Courier New',monospace;padding:0 8px" title="Ver changelog">v1.19.0</a>
     <button type="button" class="tema-toggle" onclick="toggleTema()" aria-label="Cambiar tema" title="Tema claro/oscuro">
       <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -98,6 +98,39 @@
     {{else}}
     <div class="logro-desierto">Sin conseguir</div>
     {{end}}
+  </div>
+</div>
+{{end}}
+
+{{/* Carta de temporada de un jugador, al estilo de una carta de Magic (maquetación
+     propia, sin imágenes oficiales). Espera un handlers.CartaVista. */}}
+{{define "cartaTemporada"}}{{$c := .V.Carta}}
+<div class="carta marco-{{$c.Marco}}{{if eq $c.Marco "dos"}} c1-{{index $c.Colores 0}} c2-{{index $c.Colores 1}}{{end}}">
+  <div class="carta-interior">
+    <div class="carta-cabecera">
+      <span class="carta-nombre">{{.V.Jugador.Nombre}}</span>
+      <span class="carta-coste">{{range $c.Colores}}{{emojiColor .}}{{end}}</span>
+    </div>
+    <div class="carta-arte" style="background: radial-gradient(circle at 50% 42%, {{.V.Jugador.Color}}dd 0%, {{.V.Jugador.Color}}66 45%, #10131a 100%)">
+      <span class="carta-avatar">{{renderAvatar .V.Jugador.Avatar}}</span>
+    </div>
+    <div class="carta-tipo">
+      <span>{{$c.Tipo}}</span>
+      <i class="ms ms-planeswalker carta-simbolo rareza-{{.Rareza}}" title="Carta {{.Rareza.Nombre}}"></i>
+    </div>
+    <div class="carta-texto">
+      {{range $c.Destacados}}
+      <div class="carta-linea"><span class="carta-linea-icono">{{if .Titulo.Color}}{{emojiColor .Titulo.Color}}{{else}}{{.Titulo.Icono}}{{end}}</span><strong>{{.Titulo.Nombre}}</strong><span class="carta-linea-valor">{{.Puesto.Valor}}</span></div>
+      {{end}}
+      {{if $c.Resto}}<div class="carta-resto">+{{$c.Resto}} título{{if gt $c.Resto 1}}s{{end}} más</div>{{end}}
+      {{with .V.Mencion}}<div class="carta-linea"><span class="carta-linea-icono">🎖️</span><strong>Mención especial</strong><span class="carta-linea-valor">{{.Puesto.Posicion}}º en {{.Titulo.Nombre}}</span></div>{{end}}
+      <div class="carta-insignias">{{range .V.Insignias}}{{if .Veces}}<span title="{{.Insignia.Nombre}}{{if gt .Veces 1}} ×{{.Veces}}{{end}}">{{.Insignia.Icono}}</span>{{end}}{{end}}</div>
+      <div class="carta-ambientacion">{{if $c.EsNota}}«{{$c.Ambientacion}}»{{else}}{{$c.Ambientacion}}{{end}}</div>
+    </div>
+    <div class="carta-pie">
+      <span class="carta-coleccion">{{if .Posicion}}{{.Posicion}}/{{.Total}}{{else}}—{{end}} · {{.Temporada.Anio}}</span>
+      <span class="carta-fr" title="Victorias / derrotas">{{$c.Victorias}}/{{$c.Derrotas}}</span>
+    </div>
   </div>
 </div>
 {{end}}

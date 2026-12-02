@@ -57,10 +57,30 @@ type perfil struct {
 	arcoiris, todosCaen, asistencia                   bool
 	primeraSangre, brocheOro                          int // victorias si ganó el primer / último draft
 
+	// Para la carta: notas por arquetipo (clave en minúsculas) y el mejor draft
+	notas      map[string]*notaRepetida
+	mejorDraft *draftDestacado
+
 	// estado de las rachas mientras se recorren las sesiones
 	actW, actL, actTop int
 	totalColores       int
 	wrs                []float64
+	nDraft             int // drafts recorridos (orden de cada nota)
+}
+
+// notaRepetida cuenta cuántas veces escribió un jugador la misma nota (sin distinguir
+// mayúsculas) y guarda cómo la escribió la última vez.
+type notaRepetida struct {
+	texto  string
+	veces  int
+	ultima int // nº de draft (en su orden) de la última vez
+}
+
+// draftDestacado es el mejor draft de un jugador: más victorias, luego menos derrotas
+// y luego el más reciente.
+type draftDestacado struct {
+	ref  SesionRef
+	v, d int
 }
 
 // Mínimos de algunos logros.
@@ -97,6 +117,7 @@ func construirPerfiles(t Temporada) (map[int]*perfil, int) {
 				jugador:    j,
 				vecesColor: map[string]int{}, colorV: map[string]int{}, colorD: map[string]int{},
 				combos: map[string]int{}, ganadasA: map[int]int{}, perdidasCon: map[int]int{},
+				notas: map[string]*notaRepetida{},
 			}
 			perfiles[id] = p
 		}
@@ -200,6 +221,20 @@ func construirPerfiles(t Temporada) (map[int]*perfil, int) {
 
 			if v+d > 0 {
 				p.wrs = append(p.wrs, float64(v)/float64(v+d)*100)
+			}
+			p.nDraft++
+			if nota := strings.TrimSpace(pa.Notas); nota != "" {
+				clave := strings.ToLower(nota)
+				n := p.notas[clave]
+				if n == nil {
+					n = &notaRepetida{}
+					p.notas[clave] = n
+				}
+				n.texto, n.ultima = nota, p.nDraft
+				n.veces++
+			}
+			if m := p.mejorDraft; v > 0 && (m == nil || v > m.v || (v == m.v && d <= m.d)) {
+				p.mejorDraft = &draftDestacado{ref: ref, v: v, d: d}
 			}
 			if d == 0 && v >= 2 {
 				p.perfectos = append(p.perfectos, ref)

@@ -70,7 +70,7 @@ func Calcular(t Temporada) Resultado {
 
 	res.Vitrinas = make([]Vitrina, len(elegibles))
 	for i, p := range elegibles {
-		res.Vitrinas[i] = construirVitrina(&res, p.jugador)
+		res.Vitrinas[i] = construirVitrina(&res, p)
 	}
 	return res
 }
@@ -233,7 +233,8 @@ func nuevoTitulo(def *defTitulo) Titulo {
 
 // construirVitrina reúne lo que ha conseguido un jugador. Va después de resolver todos
 // los títulos e insignias de res, porque apunta a ellos.
-func construirVitrina(res *Resultado, j models.Jugador) Vitrina {
+func construirVitrina(res *Resultado, p *perfil) Vitrina {
+	j := p.jugador
 	v := Vitrina{Jugador: j}
 
 	for i := range res.Titulos {
@@ -295,7 +296,91 @@ func construirVitrina(res *Resultado, j models.Jugador) Vitrina {
 	case v.Principal == "" && v.Mencion != nil:
 		v.Principal = "Mención especial"
 	}
+	v.Carta = construirCarta(&v, p)
 	return v
+}
+
+// Frases de la carta
+const (
+	ambientacionPorDefecto = "Siempre vuelve a la mesa."
+	tipoLegendaria         = "Criatura legendaria — "
+	tipoComun              = "Criatura — "
+)
+
+// construirCarta prepara la carta de temporada a partir de la vitrina ya resuelta.
+func construirCarta(v *Vitrina, p *perfil) Carta {
+	c := Carta{Victorias: p.v, Derrotas: p.d}
+
+	// Identidad de color: los jugados en al menos la mitad de sus drafts con colores
+	for _, r := range ordenWUBRG {
+		col := string(r)
+		if p.draftsConColores > 0 && p.vecesColor[col]*2 >= p.draftsConColores {
+			c.Colores = append(c.Colores, col)
+		}
+	}
+	if len(c.Colores) == 0 && p.draftsConColores > 0 {
+		mejor := ""
+		for _, r := range ordenWUBRG {
+			if col := string(r); p.vecesColor[col] > p.vecesColor[mejor] {
+				mejor = col
+			}
+		}
+		c.Colores = []string{mejor}
+	}
+	switch len(c.Colores) {
+	case 0:
+		c.Marco = "incoloro"
+	case 1:
+		c.Marco = c.Colores[0]
+	case 2:
+		c.Marco = "dos"
+	default:
+		c.Marco = "oro"
+	}
+
+	switch {
+	case len(v.Titulos) > 0:
+		c.Tipo = tipoLegendaria + v.Principal
+	case v.Mencion != nil:
+		c.Tipo = tipoComun + "Mención especial"
+	default:
+		c.Tipo = tipoComun + "Jugador"
+	}
+
+	// Hasta 3 títulos: primero los serios (en orden del catálogo), luego los de broma
+	var serios, broma []TituloGanado
+	for _, tg := range v.Titulos {
+		if tg.Titulo.Broma {
+			broma = append(broma, tg)
+		} else {
+			serios = append(serios, tg)
+		}
+	}
+	todos := append(serios, broma...)
+	if len(todos) > 3 {
+		c.Destacados, c.Resto = todos[:3], len(todos)-3
+	} else {
+		c.Destacados = todos
+	}
+
+	// Ambientación: la nota más repetida (en empate, la más reciente), si no su mejor
+	// draft y si no una frase por defecto
+	var nota *notaRepetida
+	for _, n := range p.notas {
+		if nota == nil || n.veces > nota.veces || (n.veces == nota.veces && n.ultima > nota.ultima) {
+			nota = n
+		}
+	}
+	switch {
+	case nota != nil:
+		c.Ambientacion, c.EsNota = nota.texto, true
+	case p.mejorDraft != nil:
+		m := p.mejorDraft
+		c.Ambientacion = "Mejor draft: " + strconv.Itoa(m.v) + "–" + strconv.Itoa(m.d) + " el " + m.ref.Fecha.Format("02/01")
+	default:
+		c.Ambientacion = ambientacionPorDefecto
+	}
+	return c
 }
 
 // antesPorNombre ordena por nombre (sin distinguir mayúsculas) y luego por ID, para que

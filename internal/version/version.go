@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.18.0"
+const Version = "1.18.1"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,14 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.18.1",
+			Fecha:   "2026-12-02",
+			Cambios: []string{
+				"Aviso \"Nueva versión · Recargar\" cuando la app tiene una versión más nueva que la página abierta (por ejemplo, la app instalada en el móvil que llevaba días abierta)",
+				"Al recargar tras una actualización se ve todo el aspecto nuevo de golpe: los estilos y scripts ya no se quedan en la versión anterior",
+			},
+		},
 		{
 			Version: "1.18.0",
 			Fecha:   "2026-12-02",

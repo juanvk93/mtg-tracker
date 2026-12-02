@@ -4,6 +4,7 @@ package handlers
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
@@ -418,6 +419,14 @@ func (a *AppHandlers) Dado(w http.ResponseWriter, r *http.Request) {
 // Vidas muestra el contador de vidas a pantalla completa para 2 jugadores (todo en el cliente)
 func (a *AppHandlers) Vidas(w http.ResponseWriter, r *http.Request) {
 	a.renderizar(w, "vidas.html", nil)
+}
+
+// Version devuelve la versión desplegada. La consulta main.js para avisar de que hay
+// una versión nueva cuando la página abierta es de una anterior. No toca la BD.
+func (a *AppHandlers) Version(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	fmt.Fprintf(w, `{"version":%q}`, version.Version)
 }
 
 // Healthz responde OK si la BD contesta. Lo usa el keep-alive (y sirve como health check).

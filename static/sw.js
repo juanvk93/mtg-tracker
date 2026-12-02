@@ -2,7 +2,9 @@
 // Estrategia network-first: online siempre datos frescos; sin conexión (o si la red no
 // responde en unos segundos) se usa la copia guardada. Solo se guardan los estáticos y
 // las páginas que funcionan sin servidor (/vidas, /dado); nunca el admin.
-const CACHE = 'mtg-tracker-v3';
+// main.css y main.js se piden con ?v=<versión>: al guardar la copia de una versión se
+// borran las de versiones anteriores, y sin conexión vale la de cualquier versión.
+const CACHE = 'mtg-tracker-v4';
 const PRECACHE = ['/vidas', '/dado', '/static/css/main.css', '/static/js/main.js', '/static/icon.svg'];
 const ESPERA_RED_MS = 4000;
 
@@ -34,11 +36,19 @@ self.addEventListener('fetch', (e) => {
     const red = fetch(req).then((resp) => {
       if (resp.ok && cacheable(url.pathname)) {
         const copia = resp.clone();
-        caches.open(CACHE).then((c) => c.put(req, copia)).catch(() => {});
+        caches.open(CACHE).then(async (c) => {
+          await c.put(req, copia);
+          // Quitar las copias del mismo fichero de otras versiones (?v=…)
+          for (const k of await c.keys()) {
+            const ku = new URL(k.url);
+            if (ku.pathname === url.pathname && ku.search !== url.search) await c.delete(k);
+          }
+        }).catch(() => {});
       }
       return resp;
     });
-    const guardada = await caches.match(req);
+    const guardada = (await caches.match(req))
+      || (url.pathname.startsWith('/static/') ? await caches.match(req, { ignoreSearch: true }) : undefined);
     if (!guardada) return red; // sin copia: hay que esperar a la red
     const espera = new Promise((resolve) => setTimeout(() => resolve(guardada), ESPERA_RED_MS));
     return Promise.race([red, espera]).catch(() => guardada);

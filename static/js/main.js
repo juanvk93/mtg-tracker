@@ -4,6 +4,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   // Registrar el service worker (PWA instalable + carga rápida)
   registrarServiceWorker();
+  // Aviso "Nueva versión · RECARGAR" si la página es de una versión anterior
+  vigilarVersion();
 
   // Tablas ordenables (ranking) y modo matriz de resultados
   initSortableTables();
@@ -385,4 +387,58 @@ function registrarServiceWorker() {
     });
   }).catch(function() {});
   navigator.serviceWorker.register('/sw.js').catch(function() {});
+}
+
+// === AVISO DE VERSIÓN NUEVA ===
+// Cada página lleva su versión en <meta name="app-version"> y /version dice la que hay
+// desplegada. Si no coinciden (una pestaña o la PWA abierta desde antes del despliegue),
+// se ofrece recargar: el HTML llega nuevo y main.css/main.js también, porque sus URLs
+// llevan ?v=<versión>. Se comprueba al abrir la página y al volver a ella, NUNCA con un
+// temporizador: una pestaña olvidada preguntando cada pocos minutos mantendría despierto
+// el servicio de Render (plan gratuito), que debe poder dormirse entre sesiones.
+function vigilarVersion() {
+  const meta = document.querySelector('meta[name="app-version"]');
+  if (!meta || !window.fetch) return;
+  const actual = meta.content;
+  let avisado = false;
+
+  function comprobar() {
+    if (avisado || document.visibilityState !== 'visible') return;
+    fetch('/version', { cache: 'no-store' })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(d) {
+        if (d && d.version && d.version !== actual) {
+          avisado = true;
+          mostrarAvisoVersion(d.version);
+        }
+      })
+      .catch(function() {}); // sin conexión: ya se comprobará al volver
+  }
+
+  comprobar();
+  document.addEventListener('visibilitychange', comprobar);
+}
+
+function mostrarAvisoVersion(nueva) {
+  const aviso = document.createElement('div');
+  aviso.className = 'aviso-version';
+  aviso.setAttribute('role', 'status');
+  const texto = document.createElement('span');
+  texto.textContent = 'Nueva versión v' + nueva;
+  const recargar = document.createElement('button');
+  recargar.type = 'button';
+  recargar.className = 'aviso-version-btn';
+  recargar.textContent = 'Recargar';
+  recargar.addEventListener('click', function() {
+    recargar.disabled = true;
+    location.reload();
+  });
+  const cerrar = document.createElement('button');
+  cerrar.type = 'button';
+  cerrar.className = 'aviso-version-cerrar';
+  cerrar.setAttribute('aria-label', 'Cerrar aviso');
+  cerrar.textContent = '✕';
+  cerrar.addEventListener('click', function() { aviso.remove(); });
+  aviso.append(texto, recargar, cerrar);
+  document.body.appendChild(aviso);
 }

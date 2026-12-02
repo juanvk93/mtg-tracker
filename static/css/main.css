@@ -1594,3 +1594,56 @@ hr.divider {
 .card.keepalive-on { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand-bg), var(--shadow); }
 .keepalive-estado { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); margin-bottom: 1rem; }
 .keepalive-punto { width: 9px; height: 9px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 8px var(--brand-glow); flex-shrink: 0; }
+
+/* === AVISO DE VERSIÓN NUEVA (main.js · vigilarVersion) === */
+.aviso-version {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-card);
+  color: var(--text);
+  border: 0.5px solid color-mix(in srgb, var(--brand) 45%, var(--border));
+  border-radius: 30px;
+  padding: 7px 8px 7px 16px;
+  box-shadow: var(--shadow-hover);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  animation: aviso-version-entra 0.25s ease-out;
+}
+.aviso-version-btn {
+  font: inherit;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--bg-card);
+  background: var(--brand);
+  border: none;
+  border-radius: 20px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.aviso-version-btn:disabled { opacity: 0.6; cursor: default; }
+.aviso-version-cerrar {
+  background: none;
+  border: none;
+  color: var(--text-faint);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.aviso-version-cerrar:hover { color: var(--text); }
+@keyframes aviso-version-entra {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+/* En móvil, por encima de la barra de navegación inferior */
+@media (max-width: 768px) {
+  .aviso-version { bottom: 72px; }
+}

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panel Admin — MTG Draft Tracker</title>
-  <link rel="stylesheet" href="/static/css/main.css">
+  <link rel="stylesheet" href="/static/css/main.css?v={{appVersion}}">
   {{template "head" .}}
 </head>
 <body>
@@ -383,6 +383,6 @@ document.getElementById('modal-farewell').addEventListener('click', function(e) 
 </script>
 
 </main>
-<script src="/static/js/main.js"></script>
+<script src="/static/js/main.js?v={{appVersion}}"></script>
 </body>
 </html>{{end}}

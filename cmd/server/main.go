@@ -16,6 +16,7 @@ import (
 	"mtg-tracker/internal/db"
 	"mtg-tracker/internal/handlers"
 	"mtg-tracker/internal/models"
+	"mtg-tracker/internal/version"
 )
 
 func main() {
@@ -70,6 +71,7 @@ func main() {
 	mux.HandleFunc("GET /dado", h.Dado)
 	mux.HandleFunc("GET /vidas", h.Vidas)
 	mux.HandleFunc("GET /healthz", h.Healthz)
+	mux.HandleFunc("GET /version", h.Version)
 
 	// ========== RUTAS DE ADMINISTRACIÓN ==========
 	mux.HandleFunc("GET /admin/login", h.AdminLogin)
@@ -168,6 +170,9 @@ func keepAlive(database *sql.DB, estado *handlers.KeepAlive) {
 // cargarTemplates carga y parsea todos los templates HTML con funciones auxiliares
 func cargarTemplates() *template.Template {
 	funciones := template.FuncMap{
+		// Versión desplegada: va en el <meta> del partial head y en las URLs de main.css y
+		// main.js (?v=…), para que tras un despliegue el navegador no use los antiguos
+		"appVersion": func() string { return version.Version },
 		// Formatear fecha en español
 		"formatFecha": func(t time.Time) string {
 			meses := []string{"", "enero", "febrero", "marzo", "abril", "mayo", "junio",

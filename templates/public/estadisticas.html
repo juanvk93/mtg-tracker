@@ -25,24 +25,16 @@
 </div>
 {{else}}
 
-<!-- Premios de la temporada -->
-{{if .Premios}}
+<!-- Logros: solo los títulos principales; el resto en la pestaña Logros -->
+{{with .Logros}}{{with .Destacados 4}}
 <section class="mb-4">
-  <div class="section-title">🏅 Premios de la temporada</div>
-  <div class="premios-grid">
-    {{range .Premios}}
-    <div class="premio-card">
-      <div class="premio-emoji">{{.Emoji}}</div>
-      <div>
-        <div class="premio-titulo">{{.Titulo}}</div>
-        <div class="premio-jugador"><span style="font-size:14px">{{renderAvatar .Jugador.Avatar}}</span> {{.Jugador.Nombre}}</div>
-        <div class="premio-valor">{{.Valor}}</div>
-      </div>
-    </div>
-    {{end}}
+  <div class="section-title">🏅 {{if eq $.Temporada.Estado "activa"}}Carrera por los títulos{{else}}Palmarés de la temporada{{end}}</div>
+  <div class="logros-grid">
+    {{range .}}{{template "logroTitulo" .}}{{end}}
   </div>
+  <a href="/logros?temporada={{$.Temporada.ID}}" class="logros-enlace">Ver los {{len $.Logros.Titulos}} títulos y las {{len $.Logros.Insignias}} insignias →</a>
 </section>
-{{end}}
+{{end}}{{end}}
 
 <!-- Evolución del ranking (victorias acumuladas por sesión) -->
 {{if not .GraficaEvolucion.Vacia}}

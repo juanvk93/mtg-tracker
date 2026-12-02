@@ -1034,33 +1034,147 @@ hr.divider {
 .tema-toggle svg { display: block; transition: transform 0.2s; }
 .tema-toggle:hover svg { transform: rotate(-25deg); }
 
-/* === PREMIOS DE TEMPORADA === */
-.premios-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
+/* === LOGROS DE TEMPORADA (títulos e insignias) === */
+.logros-aviso {
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--brand-bg);
+  border: 0.5px solid color-mix(in srgb, var(--brand) 35%, var(--border));
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  margin-bottom: 1rem;
 }
-.premio-card {
+.logros-aviso strong { color: var(--brand); }
+.logros-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+.logro-card {
   display: flex;
-  align-items: center;
   gap: 12px;
   background: var(--bg-card);
   border: 0.5px solid var(--border);
   border-radius: var(--radius);
-  padding: 14px 16px;
+  padding: 12px 14px;
   box-shadow: var(--shadow);
   transition: transform 0.12s, box-shadow 0.12s;
+  min-width: 0;
 }
-.premio-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
-/* La primera tarjeta (MVP) con acento dorado */
-.premios-grid .premio-card:first-child {
-  border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
-  background: linear-gradient(180deg, var(--brand-bg), transparent 60%), var(--bg-card);
+.logro-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.logro-card.desierto { opacity: 0.55; box-shadow: none; background: transparent; }
+.logro-card.desierto:hover { transform: none; }
+.logro-icono { font-size: 1.6rem; line-height: 1; width: 2rem; text-align: center; flex-shrink: 0; padding-top: 2px; }
+.logro-icono .ms { font-size: 1.25rem; }
+.logro-cuerpo { flex: 1; min-width: 0; }
+.logro-nombre { font-family: var(--font-display); font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+.logro-desc { font-size: 11px; color: var(--text-faint); margin-top: 2px; line-height: 1.35; }
+.logro-ganador { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
+.logro-avatar { width: 22px; height: 22px; font-size: 0.68rem; border-width: 1px; }
+.logro-jugador { font-size: 13px; font-weight: 600; flex-shrink: 0; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.logro-vs { color: var(--text-faint); font-weight: 400; font-size: 11px; }
+.logro-valor { margin-left: auto; font-size: 12px; color: var(--text-muted); text-align: right; min-width: 0; line-height: 1.3; }
+.logro-valor .ms { font-size: 0.85em; }
+.logro-sigue { font-size: 11px; color: var(--text-faint); margin-top: 6px; }
+.logro-desierto { font-size: 11px; font-style: italic; color: var(--text-faint); margin-top: 8px; }
+
+.logros-nota { font-size: 12px; color: var(--text-faint); margin: -0.4rem 0 0.9rem; }
+.logros-enlace {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+  text-decoration: none;
+  margin-top: -0.4rem;
 }
-.premio-emoji { font-size: 1.9rem; line-height: 1; }
-.premio-titulo { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-faint); font-weight: 600; }
-.premio-jugador { font-size: 14px; font-weight: 600; margin-top: 2px; }
-.premio-valor { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+.logros-enlace:hover { text-decoration: underline; }
+
+/* Vitrina del perfil */
+.vitrina-titulos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.vitrina-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(180deg, var(--brand-bg), transparent 70%), var(--bg-card);
+  border: 0.5px solid color-mix(in srgb, var(--brand) 30%, var(--border));
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+}
+.vitrina-titulo .logro-icono { padding-top: 0; }
+.vitrina-mencion {
+  font-size: 13px;
+  background: var(--bg-card);
+  border: 0.5px dashed var(--border-hover);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+.vitrina-mencion span { color: var(--text-muted); }
+.vitrina-insignias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.vitrina-insignia {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--bg-card);
+  border: 0.5px solid var(--border);
+  border-left: 3px solid var(--rareza);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+.vitrina-insignia-icono { font-size: 1.3rem; line-height: 1; flex-shrink: 0; }
+.vitrina-insignia-nombre { font-size: 12.5px; font-weight: 600; }
+.vitrina-insignia-nombre strong { color: var(--rareza); }
+.vitrina-insignia .logro-desc { margin-top: 1px; }
+/* Las que aún no tiene: en gris, con la condición para conseguirlas */
+.vitrina-insignia.bloqueada { border-left-color: var(--border-hover); background: transparent; }
+.vitrina-insignia.bloqueada .vitrina-insignia-icono { filter: grayscale(1); opacity: 0.45; }
+.vitrina-insignia.bloqueada .vitrina-insignia-nombre { color: var(--text-faint); }
+
+/* Insignias: borde y etiqueta con el color de rareza de Magic */
+.logro-card.insignia { border-left: 3px solid var(--rareza); }
+.rareza-comun       { --rareza: #2f343c; }
+.rareza-infrecuente { --rareza: #8ea4b8; }
+.rareza-rara        { --rareza: #c9a227; }
+.rareza-mitica      { --rareza: #e2581c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rareza-comun { --rareza: #aab3c0; } }
+:root[data-theme="dark"] .rareza-comun { --rareza: #aab3c0; }
+.rareza-tag {
+  font-family: var(--font);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--rareza);
+  border: 0.5px solid var(--rareza);
+  border-radius: 20px;
+  padding: 0 6px;
+  margin-left: 4px;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+.insignia-quien { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.insignia-jugador {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  background: var(--bg-surface);
+  border-radius: 20px;
+  padding: 2px 9px 2px 2px;
+}
+.insignia-jugador strong { color: var(--rareza); }
 
 /* === NOTAS DE RESULTADO (detalle de sesión) === */
 .resultado-notas {

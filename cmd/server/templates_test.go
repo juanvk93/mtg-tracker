@@ -13,8 +13,8 @@ func TestCargarTemplates(t *testing.T) {
 		t.Fatal(err)
 	}
 	tmpl := cargarTemplates()
-	for _, nombre := range []string{"nav", "head", "selectorTemporada", "eloDelta",
-		"inicio.html", "historial.html", "sesion.html", "estadisticas.html", "perfil_jugador.html",
+	for _, nombre := range []string{"nav", "head", "selectorTemporada", "eloDelta", "logroTitulo", "logroInsignia",
+		"inicio.html", "historial.html", "sesion.html", "estadisticas.html", "logros.html", "perfil_jugador.html",
 		"tv.html", "changelog.html", "resumen_temporada.html", "dado.html", "vidas.html",
 		"login.html", "panel.html", "resultados.html", "editar_jugador.html", "importar.html"} {
 		if tmpl.Lookup(nombre) == nil {

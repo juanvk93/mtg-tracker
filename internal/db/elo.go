@@ -32,28 +32,16 @@ type ResultadoElo struct {
 func calcularElo(partidas []partidaElo) map[int]ResultadoElo {
 	rating := map[int]float64{}
 	ultimo := map[int]float64{}
-	ratingDe := func(id int) float64 {
-		if r, ok := rating[id]; ok {
-			return r
-		}
-		return EloInicial
-	}
 
 	for i := 0; i < len(partidas); {
-		sesion := partidas[i].SesionID
-		delta := map[int]float64{}
-		for ; i < len(partidas) && partidas[i].SesionID == sesion; i++ {
-			p := partidas[i]
-			// Probabilidad esperada de que gane el ganador según los ratings
-			esperado := 1 / (1 + math.Pow(10, (ratingDe(p.Perdedor)-ratingDe(p.Ganador))/400))
-			cambio := eloK * (1 - esperado)
-			delta[p.Ganador] += cambio
-			delta[p.Perdedor] -= cambio
+		fin := i
+		for fin < len(partidas) && partidas[fin].SesionID == partidas[i].SesionID {
+			fin++
 		}
-		for id, d := range delta {
-			rating[id] = ratingDe(id) + d
+		for id, d := range aplicarSesionElo(rating, partidas[i:fin]) {
 			ultimo[id] = d
 		}
+		i = fin
 	}
 
 	res := make(map[int]ResultadoElo, len(rating))
@@ -61,6 +49,54 @@ func calcularElo(partidas []partidaElo) map[int]ResultadoElo {
 		res[id] = ResultadoElo{Rating: r, DeltaUltimo: ultimo[id]}
 	}
 	return res
+}
+
+// aplicarSesionElo aplica sobre rating las partidas de UNA sesión: todas se calculan con
+// los ratings del inicio de la sesión y los cambios se suman al final. Quien no está en
+// rating empieza en EloInicial. Devuelve cuánto varió cada jugador que jugó.
+func aplicarSesionElo(rating map[int]float64, partidas []partidaElo) map[int]float64 {
+	ratingDe := func(id int) float64 {
+		if r, ok := rating[id]; ok {
+			return r
+		}
+		return EloInicial
+	}
+	delta := map[int]float64{}
+	for _, p := range partidas {
+		// Probabilidad esperada de que gane el ganador según los ratings
+		esperado := 1 / (1 + math.Pow(10, (ratingDe(p.Perdedor)-ratingDe(p.Ganador))/400))
+		cambio := eloK * (1 - esperado)
+		delta[p.Ganador] += cambio
+		delta[p.Perdedor] -= cambio
+	}
+	for id, d := range delta {
+		rating[id] = ratingDe(id) + d
+	}
+	return delta
+}
+
+// eloPorSesion aplica el Elo sesión a sesión (partidasPorSesion en orden cronológico,
+// una entrada por sesión aunque no tenga partidas) y devuelve el rating de cada jugador
+// al INICIO de cada sesión y al final. Los jugadores de ids que aún no han jugado salen
+// con EloInicial. El rating final es el mismo que da calcularElo.
+func eloPorSesion(partidasPorSesion [][]partidaElo, ids []int) (inicio []map[int]float64, final map[int]float64) {
+	rating := map[int]float64{}
+	foto := func() map[int]float64 {
+		m := make(map[int]float64, len(ids))
+		for _, id := range ids {
+			m[id] = EloInicial
+		}
+		for id, r := range rating {
+			m[id] = r
+		}
+		return m
+	}
+	inicio = make([]map[int]float64, len(partidasPorSesion))
+	for i, partidas := range partidasPorSesion {
+		inicio[i] = foto()
+		aplicarSesionElo(rating, partidas)
+	}
+	return inicio, foto()
 }
 
 // ObtenerElo calcula el Elo de todos los jugadores con partidas en la temporada.

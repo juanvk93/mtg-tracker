@@ -1,0 +1,80 @@
+{{define "logros.html"}}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logros — MTG Draft Tracker</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  {{template "head" .}}
+</head>
+<body>
+{{template "nav" .}}
+<main class="main">
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Logros{{if .Temporada}} · {{.Temporada.Anio}}{{end}}</h1>
+    {{if .Temporada}}<p class="page-subtitle">{{if .Provisional}}Carrera por los títulos{{else}}Palmarés de la temporada{{end}}</p>{{end}}
+  </div>
+  {{template "selectorTemporada" .}}
+</div>
+
+{{if .SinDatos}}
+<div class="empty-state">
+  <div class="empty-icon">🏅</div>
+  <div class="empty-title">Todavía no hay logros</div>
+  <p>Aparecerán en cuanto se juegue el primer draft de la temporada.</p>
+</div>
+{{else}}
+
+{{if .Provisional}}
+<div class="logros-aviso">
+  <strong>⏳ Provisional</strong> · la temporada sigue abierta: los títulos pueden cambiar en cada draft.
+  Quien no lidere ninguno al final recibirá una mención especial.
+</div>
+{{end}}
+
+{{range .Logros.PorCategoria}}
+<section class="mb-4">
+  <div class="section-title">{{.Nombre}}</div>
+  <div class="logros-grid">
+    {{range .Titulos}}{{template "logroTitulo" .}}{{end}}
+  </div>
+</section>
+{{end}}
+
+{{with .Logros.Menciones}}
+<section class="mb-4">
+  <div class="section-title">Menciones especiales</div>
+  <p class="logros-nota">Para quien no lidera ningún título{{if $.Provisional}} (si la temporada acabara hoy){{end}}: su mejor puesto real.</p>
+  <div class="logros-grid">
+    {{range .}}
+    <div class="logro-card">
+      <div class="logro-icono">🎖️</div>
+      <div class="logro-cuerpo">
+        <div class="logro-ganador" style="margin-top:0">
+          <span class="avatar logro-avatar" style="background-color:{{.Jugador.Color}}18;border-color:{{.Jugador.Color}}40">{{renderAvatar .Jugador.Avatar}}</span>
+          <span class="logro-jugador">{{.Jugador.Nombre}}</span>
+        </div>
+        <div class="logro-desc" style="margin-top:6px">{{.Mencion.Puesto.Posicion}}º en {{.Mencion.Titulo.Nombre}} · {{.Mencion.Puesto.Valor}}</div>
+      </div>
+    </div>
+    {{end}}
+  </div>
+</section>
+{{end}}
+
+<section class="mb-4">
+  <div class="section-title">Insignias</div>
+  <p class="logros-nota">La rareza depende de cuántos jugadores la consiguen: mítica si solo uno (o nadie), común si casi todos.</p>
+  <div class="logros-grid">
+    {{range .Logros.Insignias}}{{template "logroInsignia" .}}{{end}}
+  </div>
+</section>
+
+{{end}}
+
+</main>
+<script src="/static/js/main.js"></script>
+</body>
+</html>{{end}}

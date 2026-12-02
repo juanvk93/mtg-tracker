@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"mtg-tracker/internal/db"
+	"mtg-tracker/internal/logros"
 	"mtg-tracker/internal/models"
 	"mtg-tracker/internal/version"
 )
@@ -194,15 +195,8 @@ func (a *AppHandlers) Estadisticas(w http.ResponseWriter, r *http.Request) {
 	// Meta de colores del grupo (veces jugado + win rate por color)
 	coloresMeta, _ := db.ObtenerColoresTemporada(a.DB, temporada.ID)
 
-	// Premios de temporada, derivados del ranking (solo jugadores activos)
-	ranking, _ := db.ObtenerRanking(a.DB, temporada.ID)
-	var rankingActivos []models.FilaRanking
-	for _, f := range ranking {
-		if activos[f.Jugador.ID] {
-			rankingActivos = append(rankingActivos, f)
-		}
-	}
-	premios := construirPremios(rankingActivos)
+	// Títulos e insignias de la temporada (provisionales mientras siga abierta)
+	palmares := a.logrosTemporada(temporada.ID)
 
 	// Matriz head-to-head (todos contra todos) sobre los jugadores que han jugado
 	matrizWins, _ := db.ObtenerMatrizH2H(a.DB, temporada.ID)
@@ -244,7 +238,7 @@ func (a *AppHandlers) Estadisticas(w http.ResponseWriter, r *http.Request) {
 		"JugadoresStats":   jugadoresStats,
 		"DistColores":      distColores,
 		"ColoresMeta":      coloresMeta,
-		"Premios":          premios,
+		"Logros":           palmares,
 		"GraficaEvolucion": graficaEvolucion,
 		"GraficaWinRate":   graficaWinRate,
 		"MatrizJugadores":  matrizJugadores,
@@ -287,6 +281,7 @@ func (a *AppHandlers) ResumenTemporada(w http.ResponseWriter, r *http.Request) {
 
 	a.renderizar(w, "resumen_temporada.html", map[string]interface{}{
 		"Resumen": resumen,
+		"Logros":  a.logrosTemporada(id),
 	})
 }
 
@@ -334,15 +329,23 @@ func (a *AppHandlers) PerfilJugador(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Vitrina de logros (nil si el jugador está inactivo o no jugó: no opta a logros)
+	var vitrina *logros.Vitrina
+	if palmares := a.logrosTemporada(temporada.ID); palmares != nil {
+		vitrina = palmares.VitrinaDe(id)
+	}
+
 	a.renderizar(w, "perfil_jugador.html", map[string]interface{}{
-		"Jugador":    jugador,
-		"Temporada":  temporada,
-		"Temporadas": temporadas,
-		"Stats":      stats,
-		"Historial":  historial,
-		"Fila":       fila,
-		"Posicion":   posicion,
-		"SinDatos":   fila == nil && len(historial) == 0,
+		"Jugador":     jugador,
+		"Temporada":   temporada,
+		"Temporadas":  temporadas,
+		"Stats":       stats,
+		"Historial":   historial,
+		"Fila":        fila,
+		"Posicion":    posicion,
+		"Vitrina":     vitrina,
+		"Provisional": temporada.Estado == "activa",
+		"SinDatos":    fila == nil && len(historial) == 0,
 	})
 }
 

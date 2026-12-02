@@ -59,3 +59,47 @@ func TestCalcularEloDeltaUltimoSoloDondeJugo(t *testing.T) {
 		t.Errorf("delta del jugador 3 = %.2f, quiero 16", elo[3].DeltaUltimo)
 	}
 }
+
+func TestEloPorSesionCoincideConCalcularElo(t *testing.T) {
+	// Tres sesiones con partidas y una vacía en medio; el jugador 9 nunca juega
+	porSesion := [][]partidaElo{
+		{{1, 1, 2}, {1, 1, 3}, {1, 3, 2}},
+		{},
+		{{3, 2, 1}, {3, 3, 1}},
+		{{4, 1, 3}},
+	}
+	var todas []partidaElo
+	for _, s := range porSesion {
+		todas = append(todas, s...)
+	}
+	esperado := calcularElo(todas)
+
+	inicio, final := eloPorSesion(porSesion, []int{1, 2, 3, 9})
+	if len(inicio) != len(porSesion) {
+		t.Fatalf("%d fotos de inicio, quiero %d", len(inicio), len(porSesion))
+	}
+	for id, r := range esperado {
+		if final[id] != r.Rating {
+			t.Errorf("jugador %d: final %v, calcularElo %v", id, final[id], r.Rating)
+		}
+	}
+	if final[9] != EloInicial {
+		t.Errorf("quien no juega debe seguir en %v, tiene %v", EloInicial, final[9])
+	}
+	// Al empezar la temporada todos están en el rating inicial
+	for _, id := range []int{1, 2, 3, 9} {
+		if inicio[0][id] != EloInicial {
+			t.Errorf("inicio de la sesión 1, jugador %d: %v", id, inicio[0][id])
+		}
+	}
+	// Tras la sesión 1 el jugador 1 ganó sus dos partidas entre iguales: +32
+	if !cerca(inicio[1][1], 1532) {
+		t.Errorf("inicio de la sesión 2, jugador 1: %v, quiero 1532", inicio[1][1])
+	}
+	// Una sesión sin partidas no cambia nada
+	for id, r := range inicio[1] {
+		if inicio[2][id] != r {
+			t.Errorf("la sesión vacía cambió el rating del jugador %d: %v → %v", id, r, inicio[2][id])
+		}
+	}
+}

@@ -139,6 +139,42 @@
   </div>
 </div>
 
+<!-- Vitrina de logros de la temporada -->
+{{with .Vitrina}}
+<section class="mb-4">
+  <div class="section-title">🏅 Logros{{if $.Provisional}} · provisionales{{end}}</div>
+  {{if .Titulos}}
+  <div class="vitrina-titulos">
+    {{range .Titulos}}
+    <div class="vitrina-titulo" title="{{.Titulo.Descripcion}}">
+      <span class="logro-icono">{{if .Titulo.Color}}{{emojiColor .Titulo.Color}}{{else}}{{.Titulo.Icono}}{{end}}</span>
+      <div class="logro-cuerpo">
+        <div class="logro-nombre">{{.Titulo.Nombre}}</div>
+        <div class="logro-desc">{{.Puesto.Valor}}{{range .Puesto.Colores}} {{emojiColor .}}{{end}}{{with .Puesto.Pareja}} vs {{.Nombre}}{{end}}{{if gt (len .Titulo.Ganadores) 1}} · compartido{{end}}</div>
+      </div>
+    </div>
+    {{end}}
+  </div>
+  {{else if .Mencion}}
+  <div class="vitrina-mencion">
+    🎖️ <strong>Mención especial</strong> · {{.Mencion.Puesto.Posicion}}º en {{.Mencion.Titulo.Nombre}} <span>({{.Mencion.Puesto.Valor}})</span>
+  </div>
+  {{end}}
+  <div class="vitrina-insignias">
+    {{range .Insignias}}
+    <div class="vitrina-insignia rareza-{{.Insignia.Rareza}}{{if eq .Veces 0}} bloqueada{{end}}" title="{{.Insignia.Descripcion}}">
+      <span class="vitrina-insignia-icono">{{.Insignia.Icono}}</span>
+      <div class="logro-cuerpo">
+        <div class="vitrina-insignia-nombre">{{.Insignia.Nombre}}{{if gt .Veces 1}} <strong>×{{.Veces}}</strong>{{end}}</div>
+        <div class="logro-desc">{{if .Veces}}{{.Insignia.Rareza.Nombre}}{{else}}{{.Insignia.Descripcion}}{{end}}</div>
+      </div>
+    </div>
+    {{end}}
+  </div>
+  <a href="/logros?temporada={{$.Temporada.ID}}" class="logros-enlace">Ver todos los logros de la temporada →</a>
+</section>
+{{end}}
+
 <!-- Historial de drafts -->
 {{if .Historial}}
 <section>

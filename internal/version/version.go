@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.17.0"
+const Version = "1.18.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,18 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.18.0",
+			Fecha:   "2026-12-02",
+			Cambios: []string{
+				"Nueva pestaña Logros: 28 títulos de temporada (Rey de la mesa, Francotirador, Maestro de cada color, Bestia negra, Rivalidad del año…) y 11 insignias (Perfeccionista, Hat-trick, Arcoíris, Rosquilla…)",
+				"Mientras la temporada sigue abierta es una carrera provisional: cada título muestra quién lo lidera y quién le sigue",
+				"Quien no lidera ningún título recibe una mención especial con su mejor puesto real",
+				"La rareza de cada insignia (común, infrecuente, rara o mítica) depende de cuántos jugadores la consiguen",
+				"Perfil del jugador: vitrina con sus títulos y sus insignias, y las que le faltan en gris con lo que hay que hacer para conseguirlas",
+				"Estadísticas y el resumen de temporada muestran los títulos principales; los antiguos premios (MVP, Villano…) pasan a ser títulos de la pestaña Logros",
+			},
+		},
 		{
 			Version: "1.17.0",
 			Fecha:   "2026-10-21",

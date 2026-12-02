@@ -15,7 +15,7 @@
   <div>
     <h1 class="page-title">Ranking{{if .Temporada}} · {{.Temporada.Anio}}{{end}}</h1>
     {{if .Temporada}}
-    <p class="page-subtitle">{{if eq .Temporada.Estado "cerrada"}}Temporada cerrada{{else}}Temporada activa{{end}} · {{.Sesiones}} sesión{{if ne .Sesiones 1}}es{{end}} jugada{{if ne .Sesiones 1}}s{{end}}</p>
+    <p class="page-subtitle">{{if eq .Temporada.Estado "cerrada"}}Temporada cerrada{{else}}Temporada activa{{end}} · {{.Sesiones}} draft{{if ne .Sesiones 1}}s{{end}}{{if .Filas}} · {{len .Filas}} jugador{{if ne (len .Filas) 1}}es{{end}}{{end}}</p>
     {{end}}
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -32,109 +32,78 @@
 </div>
 {{else}}
 
-{{if and .LiderVict .LiderWR}}{{if eq .LiderVict.Jugador.ID .LiderWR.Jugador.ID}}
-<div class="mvp-hero">
-  <div class="mvp-crest">{{renderAvatar .LiderVict.Jugador.Avatar}}</div>
-  <div class="mvp-body">
-    <div class="mvp-tag">◆ MVP de la temporada</div>
-    <div class="mvp-name">{{.LiderVict.Jugador.Nombre}}</div>
-    <div class="mvp-stats">
-      <div><b>{{.LiderVict.Victorias}}</b><span>Victorias</span></div>
-      <div><b>{{formatPct .LiderWR.WinRate}}</b><span>Win rate</span></div>
-      {{if gt .LiderVict.RachaActual 0}}<div><b>{{if eq .LiderVict.RachaTipo "W"}}🔥 {{.LiderVict.RachaActual}}{{else}}{{.LiderVict.RachaActual}}D{{end}}</b><span>Racha</span></div>{{end}}
-    </div>
+<!-- Líder de la temporada -->
+{{with .Lider}}
+<a href="/jugador/{{.Jugador.ID}}?temporada={{$.Temporada.ID}}" class="rk-lider" style="--pc:{{.Jugador.Color}}">
+  <span class="rk-av rk-av-lider">{{renderAvatar .Jugador.Avatar}}</span>
+  <div class="rk-lider-info">
+    <div class="rk-lider-tag">◆ {{if eq $.Temporada.Estado "cerrada"}}Campeón{{else}}Líder{{end}} de la temporada</div>
+    <div class="rk-lider-nombre">{{.Jugador.Nombre}}</div>
+    <div class="rk-lider-sub">{{if .Titulo}}{{.Titulo}}{{if $.Ventaja}} · {{end}}{{end}}{{$.Ventaja}}</div>
   </div>
-</div>
-{{end}}{{end}}
+  <div class="rk-lider-cifras">
+    <div><b>{{.Victorias}}</b><span>victorias</span></div>
+    <div><b>{{formatPct .WinRate}}</b><span>win rate</span></div>
+    <div><b>{{.Elo}}</b><span>Elo</span></div>
+  </div>
+</a>
+{{end}}
 
-<div class="stats-grid">
-  {{if and .LiderVict .LiderWR}}{{if ne .LiderVict.Jugador.ID .LiderWR.Jugador.ID}}
-  <div class="stat-card kpi-hero">
-    <div class="stat-value" style="font-size:1.15rem">{{renderAvatar .LiderVict.Jugador.Avatar}} {{.LiderVict.Jugador.Nombre}}</div>
-    <div class="stat-label">🏆 Líder · {{.LiderVict.Victorias}} victoria{{if ne .LiderVict.Victorias 1}}s{{end}}</div>
-  </div>
-  <div class="stat-card kpi-hero">
-    <div class="stat-value" style="font-size:1.15rem">{{renderAvatar .LiderWR.Jugador.Avatar}} {{.LiderWR.Jugador.Nombre}}</div>
-    <div class="stat-label">📈 Mejor win rate · {{formatPct .LiderWR.WinRate}}</div>
-  </div>
-  {{end}}{{end}}
-  <div class="stat-card">
-    <div class="stat-value">{{len .Ranking}}</div>
-    <div class="stat-label">Jugadores</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-value">{{.Sesiones}}</div>
-    <div class="stat-label">Sesiones</div>
-  </div>
-  {{if .ColorTopNombre}}
-  <div class="stat-card">
-    <div class="stat-value" style="font-size:1.2rem">{{emojiColor .ColorTop}} {{.ColorTopNombre}}</div>
-    <div class="stat-label">Color más jugado</div>
-  </div>
-  {{end}}
-  {{if .ColorWRNombre}}
-  <div class="stat-card">
-    <div class="stat-value" style="font-size:1.1rem">{{emojiColor .ColorWR}} {{formatPct .ColorWRPct}}</div>
-    <div class="stat-label">Mejor color (win rate)</div>
-  </div>
-  {{end}}
+<!-- Datos de la temporada en una línea -->
+<div class="rk-chips">
+  {{if .ColorTopNombre}}<span class="rk-chip">{{emojiColor .ColorTop}}<span><b>{{.ColorTopNombre}}</b>, el color más jugado</span></span>{{end}}
+  {{if .ColorWRNombre}}<span class="rk-chip">{{emojiColor .ColorWR}}<span><b>{{.ColorWRNombre}}</b>, el que más gana · {{formatPct .ColorWRPct}}</span></span>{{end}}
+  {{if not .UltimoDraft.IsZero}}<span class="rk-chip">📅<span>Último draft: {{formatFechaCorta .UltimoDraft}}</span></span>{{end}}
 </div>
 
-<div class="card" style="padding:0;overflow:hidden">
-  <table class="ranking-table sortable-table">
+<div class="rk-tabla-wrap">
+  <table class="rk-tabla sortable-table">
     <thead>
       <tr>
-        <th style="width:3rem">#</th>
+        <th class="sortable" data-sort="num">#</th>
         <th class="sortable" data-sort="text">Jugador</th>
-        <th class="sortable col-hide-mobile" data-sort="num">Partidas</th>
-        <th class="sortable" data-sort="num"><span class="txt-largo">Victorias</span><span class="txt-corto">V</span></th>
-        <th class="sortable col-hide-mobile" data-sort="num">Derrotas</th>
+        <th class="sortable num" data-sort="num" title="Victorias – derrotas">V–D</th>
         <th class="sortable" data-sort="num"><span class="txt-largo">Win rate</span><span class="txt-corto">WR</span></th>
-        <th class="sortable" data-sort="num" title="Rating Elo de la temporada: ganar a los de arriba vale más">Elo</th>
-        <th class="sortable" data-sort="num">Racha</th>
+        <th class="rk-ocultar" title="Resultado de sus últimos 5 drafts">Forma</th>
+        <th class="sortable num rk-col-elo" data-sort="num" title="Rating Elo de la temporada: ganar a los de arriba vale más">Elo</th>
+        <th class="sortable rk-ocultar" data-sort="num">Racha</th>
       </tr>
     </thead>
     <tbody>
-      {{range $i, $fila := .Ranking}}
-      <tr{{if eq $i 0}} class="fila-lider"{{end}}>
-        <td><span class="rank-num rank-{{add1 $i}}">{{add1 $i}}</span></td>
-        <td data-val="{{$fila.Jugador.Nombre}}">
-          <a href="/jugador/{{$fila.Jugador.ID}}" class="jugador-link">
-            <div class="jugador-cell">
-              <div class="avatar" style="background-color:{{$fila.Jugador.Color}}22;border-color:{{$fila.Jugador.Color}}66">
-                {{renderAvatar $fila.Jugador.Avatar}}
-              </div>
-              <div>
-                <span class="jugador-nombre">{{$fila.Jugador.Nombre}}</span>
-                {{if $fila.ColorPrincipal}}<div class="color-top" title="Color más jugado: {{nombreColor $fila.ColorPrincipal}}">{{emojiColor $fila.ColorPrincipal}}</div>{{end}}
-              </div>
+      {{range .Filas}}
+      <tr class="rk-fila{{if eq .Posicion 1}} lider{{end}}" data-href="/jugador/{{.Jugador.ID}}?temporada={{$.Temporada.ID}}">
+        <td data-val="{{.Posicion}}" class="rk-col-pos">
+          <span class="rk-pos p{{.Posicion}}">{{.Posicion}}</span>
+          {{if .Nuevo}}<span class="rk-mov nuevo" title="Debutó en el último draft">nuevo</span>
+          {{else if gt .Mov 0}}<span class="rk-mov sube" title="Sube {{.Mov}} en el último draft">▲{{.Mov}}</span>
+          {{else if lt .Mov 0}}<span class="rk-mov baja" title="Baja {{resta 0 .Mov}} en el último draft">▼{{resta 0 .Mov}}</span>{{end}}
+        </td>
+        <td data-val="{{.Jugador.Nombre}}">
+          <div class="rk-jug">
+            <span class="rk-av" style="--pc:{{.Jugador.Color}}">{{renderAvatar .Jugador.Avatar}}</span>
+            <div class="rk-jug-txt">
+              <a href="/jugador/{{.Jugador.ID}}?temporada={{$.Temporada.ID}}" class="rk-nombre">{{.Jugador.Nombre}}</a>{{if .ColorPrincipal}} <span class="rk-pip" title="Color más jugado: {{nombreColor .ColorPrincipal}}">{{emojiColor .ColorPrincipal}}</span>{{end}}
+              {{if .Titulo}}<div class="rk-titulo">{{.Titulo}}</div>{{end}}
             </div>
-          </a>
+          </div>
         </td>
-        <td class="col-hide-mobile" data-val="{{$fila.Partidas}}" style="color:var(--text-muted)">{{$fila.Partidas}}</td>
-        <td data-val="{{$fila.Victorias}}"><strong class="vs-win">{{$fila.Victorias}}</strong></td>
-        <td class="col-hide-mobile" data-val="{{$fila.Derrotas}}"><strong class="vs-loss">{{$fila.Derrotas}}</strong></td>
-        <td data-val="{{$fila.WinRate}}">
-          <span class="win-rate {{if ge $fila.WinRate 60.0}}alta{{else if ge $fila.WinRate 40.0}}media{{else}}baja{{end}}">
-            {{formatPct $fila.WinRate}}
-          </span>
+        <td class="num" data-val="{{.Victorias}}"><span class="rk-vd"><b class="vs-win">{{.Victorias}}</b><i>–</i><b class="vs-loss">{{.Derrotas}}</b></span></td>
+        <td data-val="{{.WinRate}}">
+          <span class="rk-wr {{if ge .WinRate 60.0}}alta{{else if ge .WinRate 40.0}}media{{else}}baja{{end}}"><span class="rk-wr-barra"><i style="width:{{redondear .WinRate}}%"></i></span>{{formatPct .WinRate}}</span>
         </td>
-        <td data-val="{{$fila.Elo}}" class="elo-cell"><strong>{{$fila.Elo}}</strong> {{template "eloDelta" $fila.EloDelta}}</td>
-        <td data-val="{{if eq $fila.RachaTipo "W"}}{{$fila.RachaActual}}{{else if eq $fila.RachaTipo "L"}}-{{$fila.RachaActual}}{{else}}0{{end}}">
-          {{if eq $fila.RachaActual 0}}
-            <span class="racha">—</span>
-          {{else if eq $fila.RachaTipo "W"}}
-            <span class="racha win">🔥 {{$fila.RachaActual}}</span>
-          {{else}}
-            <span class="racha loss">{{$fila.RachaActual}}D</span>
-          {{end}}
+        <td class="rk-ocultar"><span class="rk-forma">{{range .Forma}}<i class="rk-f rk-f-{{.}}" title="{{if eq . "V"}}Ganado{{else if eq . "D"}}Perdido{{else}}Empatado{{end}}"></i>{{end}}</span></td>
+        <td class="num rk-col-elo" data-val="{{.Elo}}"><b>{{.Elo}}</b> {{template "eloDelta" .EloDelta}}</td>
+        <td class="rk-ocultar" data-val="{{if eq .RachaTipo "W"}}{{.RachaActual}}{{else if eq .RachaTipo "L"}}-{{.RachaActual}}{{else}}0{{end}}">
+          {{if eq .RachaActual 0}}<span class="racha">—</span>
+          {{else if eq .RachaTipo "W"}}<span class="racha win">🔥 {{.RachaActual}}</span>
+          {{else}}<span class="racha loss">{{.RachaActual}}D</span>{{end}}
         </td>
       </tr>
       {{end}}
     </tbody>
   </table>
 </div>
-<p class="text-xs text-faint" style="margin-top:8px">Toca una cabecera para ordenar la tabla.</p>
+<p class="text-xs text-faint" style="margin-top:8px">Toca un jugador para ver su perfil · toca una cabecera para ordenar. ▲▼ = puestos que ganó o perdió en el último draft.</p>
 {{end}}
 
 </main>

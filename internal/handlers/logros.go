@@ -38,7 +38,8 @@ func (a *AppHandlers) Logros(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			log.Printf("ranking para las cartas de la temporada %d: %v", temporada.ID, err)
 		}
-		cartas = cartasTemporada(palmares, ranking, temporada)
+		// Puesto y total entre activos, como en la vista de Ranking
+		cartas = cartasTemporada(palmares, soloActivos(ranking), temporada)
 	}
 	a.renderizar(w, "logros.html", map[string]interface{}{
 		"Temporada":   temporada,
@@ -70,7 +71,7 @@ func nuevaCartaVista(v *logros.Vitrina, posicion, total int, temporada models.Te
 }
 
 // cartasTemporada devuelve la carta de cada jugador que opta a logros, en el orden del
-// ranking (el puesto y el total son los del ranking completo, como se ven en Inicio).
+// ranking que recibe (el puesto y el total salen de él: se le pasa el de activos).
 func cartasTemporada(palmares *logros.Resultado, ranking []models.FilaRanking, temporada models.Temporada) []CartaVista {
 	var cartas []CartaVista
 	for i, f := range ranking {

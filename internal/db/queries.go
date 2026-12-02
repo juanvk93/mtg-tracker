@@ -597,7 +597,7 @@ func ObtenerDetalleSesion(db *sql.DB, sesionID int) (models.SesionDetalle, error
 func ObtenerRanking(db *sql.DB, temporadaID int) ([]models.FilaRanking, error) {
 	rows, err := db.Query(`
 		SELECT
-			j.id, j.nombre, j.color, j.avatar,
+			j.id, j.nombre, j.color, j.avatar, j.activo,
 			s.fecha,
 			(SELECT COUNT(*) FROM victorias v
 				WHERE v.resultado_id = r.id) AS vict,
@@ -627,16 +627,17 @@ func ObtenerRanking(db *sql.DB, temporadaID int) ([]models.FilaRanking, error) {
 		var (
 			id                    int
 			nombre, color, avatar string
+			activo                bool
 			fecha                 time.Time
 			vict, derr            int
 		)
-		if err := rows.Scan(&id, &nombre, &color, &avatar, &fecha, &vict, &derr); err != nil {
+		if err := rows.Scan(&id, &nombre, &color, &avatar, &activo, &fecha, &vict, &derr); err != nil {
 			return nil, err
 		}
 		a, ok := porJugador[id]
 		if !ok {
 			a = &acumulado{fila: models.FilaRanking{
-				Jugador: models.Jugador{ID: id, Nombre: nombre, Color: color, Avatar: avatar},
+				Jugador: models.Jugador{ID: id, Nombre: nombre, Color: color, Avatar: avatar, Activo: activo},
 			}}
 			porJugador[id] = a
 			orden = append(orden, id)

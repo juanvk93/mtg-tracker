@@ -16,6 +16,23 @@ jobs:
   go:
     name: Formato, vet, tests y build
     runs-on: ubuntu-latest
+    # PostgreSQL de usar y tirar para las pruebas de integración (cmd/server/integracion_test.go):
+    # recorren todas las páginas y el admin contra una BD real. Sin esta BD se omiten.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mtg_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MTG_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mtg_test?sslmode=disable
     steps:
       - uses: actions/checkout@v4
 

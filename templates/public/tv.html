@@ -11,34 +11,60 @@
 <body class="tv-body">
   <div class="tv-wrap">
     <div class="tv-header">
-      <h1>🃏 Ranking{{if .Temporada}} · {{.Temporada.Anio}}{{end}}</h1>
-      {{if .Temporada}}<span class="tv-sub">{{.Sesiones}} sesión{{if ne .Sesiones 1}}es{{end}}</span>{{end}}
+      <h1>Ranking{{if .Temporada}} · {{.Temporada.Anio}}{{end}}</h1>
+      {{if .Temporada}}<span class="tv-sub">{{.Sesiones}} draft{{if ne .Sesiones 1}}s{{end}}</span>{{end}}
     </div>
 
     {{if .SinDatos}}
     <div class="tv-empty">Sin datos todavía</div>
     {{else}}
-    <table class="tv-table">
-      <thead>
-        <tr><th>#</th><th style="text-align:left">Jugador</th><th>V</th><th>D</th><th>Win rate</th><th>Elo</th><th>Racha</th></tr>
-      </thead>
-      <tbody>
-        {{range $i, $fila := .Ranking}}
-        <tr{{if eq $i 0}} class="tv-lider"{{end}}>
-          <td class="tv-pos">{{add1 $i}}</td>
-          <td class="tv-jug">
-            <span class="avatar" style="background-color:{{$fila.Jugador.Color}}22;border-color:{{$fila.Jugador.Color}}55">{{renderAvatar $fila.Jugador.Avatar}}</span>
-            {{$fila.Jugador.Nombre}}
-          </td>
-          <td class="tv-win">{{$fila.Victorias}}</td>
-          <td class="tv-loss">{{$fila.Derrotas}}</td>
-          <td>{{formatPct $fila.WinRate}}</td>
-          <td>{{$fila.Elo}} {{template "eloDelta" $fila.EloDelta}}</td>
-          <td>{{if eq $fila.RachaActual 0}}<span style="opacity:0.4">—</span>{{else if eq $fila.RachaTipo "W"}}<span class="tv-win">{{$fila.RachaActual}}V</span>{{else}}<span class="tv-loss">{{$fila.RachaActual}}D</span>{{end}}</td>
-        </tr>
-        {{end}}
-      </tbody>
-    </table>
+    {{with .Lider}}
+    <div class="rk-lider" style="--pc:{{.Jugador.Color}}">
+      <span class="rk-av rk-av-lider">{{renderAvatar .Jugador.Avatar}}</span>
+      <div class="rk-lider-info">
+        <div class="rk-lider-tag">◆ {{if eq $.Temporada.Estado "cerrada"}}Campeón{{else}}Líder{{end}} de la temporada</div>
+        <div class="rk-lider-nombre">{{.Jugador.Nombre}}</div>
+        <div class="rk-lider-sub">{{if .Titulo}}{{.Titulo}}{{if $.Ventaja}} · {{end}}{{end}}{{$.Ventaja}}</div>
+      </div>
+      <div class="rk-lider-cifras">
+        <div><b>{{.Victorias}}</b><span>victorias</span></div>
+        <div><b>{{formatPct .WinRate}}</b><span>win rate</span></div>
+        <div><b>{{.Elo}}</b><span>Elo</span></div>
+      </div>
+    </div>
+    {{end}}
+
+    <div class="rk-tabla-wrap">
+      <table class="rk-tabla">
+        <thead>
+          <tr><th>#</th><th>Jugador</th><th class="num">V–D</th><th>Win rate</th><th>Forma</th><th class="num">Elo</th><th>Racha</th></tr>
+        </thead>
+        <tbody>
+          {{range .Filas}}
+          <tr class="{{if eq .Posicion 1}}rk-fila-tv lider{{else}}rk-fila-tv{{end}}">
+            <td>
+              <span class="rk-pos p{{.Posicion}}">{{.Posicion}}</span>
+              {{if .Nuevo}}<span class="rk-mov nuevo">nuevo</span>{{else if gt .Mov 0}}<span class="rk-mov sube">▲{{.Mov}}</span>{{else if lt .Mov 0}}<span class="rk-mov baja">▼{{resta 0 .Mov}}</span>{{end}}
+            </td>
+            <td>
+              <div class="rk-jug">
+                <span class="rk-av" style="--pc:{{.Jugador.Color}}">{{renderAvatar .Jugador.Avatar}}</span>
+                <div class="rk-jug-txt">
+                  <span class="rk-nombre">{{.Jugador.Nombre}}</span>{{if .ColorPrincipal}} <span class="rk-pip">{{emojiColor .ColorPrincipal}}</span>{{end}}
+                  {{if .Titulo}}<div class="rk-titulo">{{.Titulo}}</div>{{end}}
+                </div>
+              </div>
+            </td>
+            <td class="num"><span class="rk-vd"><b class="vs-win">{{.Victorias}}</b><i>–</i><b class="vs-loss">{{.Derrotas}}</b></span></td>
+            <td><span class="rk-wr {{if ge .WinRate 60.0}}alta{{else if ge .WinRate 40.0}}media{{else}}baja{{end}}"><span class="rk-wr-barra"><i style="width:{{redondear .WinRate}}%"></i></span>{{formatPct .WinRate}}</span></td>
+            <td><span class="rk-forma">{{range .Forma}}<i class="rk-f rk-f-{{.}}"></i>{{end}}</span></td>
+            <td class="num"><b>{{.Elo}}</b> {{template "eloDelta" .EloDelta}}</td>
+            <td>{{if eq .RachaActual 0}}<span class="racha">—</span>{{else if eq .RachaTipo "W"}}<span class="racha win">🔥 {{.RachaActual}}</span>{{else}}<span class="racha loss">{{.RachaActual}}D</span>{{end}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
     {{end}}
 
     <div class="tv-foot">

@@ -235,15 +235,6 @@ body {
 }
 .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--border-hover); }
 
-/* KPI destacado (MVP / líder) con acento dorado */
-.stat-card.kpi-hero {
-  border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
-  background:
-    linear-gradient(180deg, var(--brand-bg), transparent 60%),
-    var(--bg-card);
-}
-.stat-card.kpi-hero .stat-label { color: var(--brand); }
-
 .stat-value {
   font-family: var(--font-display);
   font-size: 26px;
@@ -287,40 +278,6 @@ body {
 .ranking-table tbody tr { transition: background 0.1s; }
 .ranking-table tr:hover td { background: var(--bg-surface); }
 
-/* Podio: fila del líder con acento dorado */
-.ranking-table tr.fila-lider td { background: linear-gradient(90deg, var(--brand-bg), transparent 75%); }
-.ranking-table tr.fila-lider td:first-child { box-shadow: inset 3px 0 0 var(--brand); }
-
-/* Color más jugado bajo el nombre (símbolo de maná) */
-.ranking-table .color-top { font-size: 13px; line-height: 1; margin-top: 4px; }
-
-/* === TARJETA-HÉROE DEL MVP === */
-.mvp-hero {
-  display: flex; align-items: center; gap: 16px;
-  padding: 18px 20px; margin-bottom: 14px;
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--brand) 45%, var(--border));
-  background:
-    radial-gradient(130% 150% at 100% 0, var(--brand-bg), transparent 55%),
-    var(--bg-card);
-  box-shadow: var(--shadow), 0 0 44px -14px var(--brand-glow);
-}
-.mvp-crest {
-  width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
-  display: grid; place-items: center; font-size: 1.7rem;
-  background: var(--bg-surface);
-  border: 2px solid var(--brand);
-  box-shadow: 0 0 0 4px var(--brand-bg), 0 0 22px -4px var(--brand-glow);
-}
-.mvp-crest i { color: var(--brand); }
-.mvp-body { min-width: 0; }
-.mvp-tag { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--brand); font-weight: 700; }
-.mvp-name { font-family: var(--font-display); font-size: 24px; font-weight: 700; margin: 2px 0 9px; line-height: 1.1; }
-.mvp-stats { display: flex; gap: 22px; }
-.mvp-stats > div { display: flex; flex-direction: column; gap: 1px; }
-.mvp-stats b { font-family: var(--font-display); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.mvp-stats span { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-faint); }
-
 .rank-num {
   font-family: var(--font-display);
   font-size: 14px;
@@ -330,9 +287,108 @@ body {
   display: inline-block;
   text-align: center;
 }
-.rank-num.rank-1 { color: var(--oro); }
-.rank-num.rank-2 { color: var(--plata); }
-.rank-num.rank-3 { color: var(--bronce); }
+
+/* === VISTA DE RANKING (inicio.html; también el modo TV) === */
+/* Avatar con el color del jugador (--pc) */
+.rk-av {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem;
+  background: color-mix(in srgb, var(--pc) 16%, var(--bg-card));
+  border: 2px solid color-mix(in srgb, var(--pc) 60%, transparent);
+  color: var(--text);
+}
+/* Banner del líder */
+.rk-lider {
+  display: flex; align-items: center; gap: 18px;
+  padding: 18px 22px; margin-bottom: 12px;
+  border-radius: 18px; color: var(--text); text-decoration: none;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--pc) 28%, transparent), transparent 60%),
+    var(--bg-card);
+  border: 0.5px solid color-mix(in srgb, var(--pc) 45%, var(--border));
+  box-shadow: var(--shadow);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.rk-lider:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.rk-av-lider { width: 72px; height: 72px; font-size: 2rem; border-width: 3px; }
+.rk-lider-info { min-width: 0; }
+.rk-lider-tag { font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--oro); }
+.rk-lider-nombre { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1.15; }
+.rk-lider-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.rk-lider-cifras { margin-left: auto; display: flex; gap: 24px; text-align: center; }
+.rk-lider-cifras b { display: block; font-family: var(--font-display); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rk-lider-cifras span { font-size: 11px; color: var(--text-faint); }
+/* Datos de la temporada en píldoras */
+.rk-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.25rem; }
+.rk-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-muted);
+  background: var(--bg-card); border: 0.5px solid var(--border); border-radius: 20px; padding: 5px 12px;
+}
+.rk-chip b { color: var(--text); font-weight: 600; }
+.rk-chip .ms { font-size: 0.7rem; }
+/* Tabla */
+.rk-tabla-wrap {
+  background: var(--bg-card); border: 0.5px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow); overflow-x: auto;
+}
+.rk-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rk-tabla th {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600;
+  color: var(--text-faint); text-align: left; padding: 10px 12px;
+  background: var(--bg-surface); white-space: nowrap;
+}
+.rk-tabla td { padding: 9px 12px; border-top: 0.5px solid var(--border); white-space: nowrap; }
+.rk-tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.rk-fila { cursor: pointer; transition: background 0.1s; }
+.rk-fila:hover td { background: var(--bg-surface); }
+/* Fila del líder: color plano (un degradado por celda se veía a franjas) */
+.rk-fila.lider td { background: color-mix(in srgb, var(--oro) 7%, var(--bg-card)); }
+.rk-fila.lider:hover td { background: color-mix(in srgb, var(--oro) 12%, var(--bg-card)); }
+.rk-fila.lider td:first-child { box-shadow: inset 3px 0 0 var(--oro); }
+.rk-pos { font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--text-faint); display: inline-block; min-width: 16px; text-align: center; }
+.rk-pos.p1 { color: var(--oro); } .rk-pos.p2 { color: var(--plata); } .rk-pos.p3 { color: var(--bronce); }
+.rk-mov { font-size: 10.5px; font-weight: 700; margin-left: 4px; }
+.rk-mov.sube { color: #2f9e5b; } .rk-mov.baja { color: #d0553a; }
+.rk-mov.nuevo { color: var(--brand); font-weight: 600; text-transform: uppercase; font-size: 9px; letter-spacing: 0.4px; }
+.rk-jug { display: flex; align-items: center; gap: 10px; }
+.rk-jug-txt { min-width: 0; }
+.rk-nombre { font-weight: 600; color: var(--text); text-decoration: none; }
+.rk-fila:hover .rk-nombre { text-decoration: underline; }
+.rk-pip .ms { font-size: 0.62rem; }
+.rk-titulo { font-size: 11px; color: var(--text-faint); margin-top: 1px; }
+.rk-vd { font-size: 14px; display: inline-flex; gap: 3px; }
+.rk-vd i { font-style: normal; color: var(--text-faint); }
+.rk-wr { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rk-wr-barra { width: 56px; height: 6px; border-radius: 4px; background: var(--bg-surface); overflow: hidden; display: inline-block; }
+.rk-wr-barra i { display: block; height: 100%; border-radius: 4px; }
+.rk-wr.alta i { background: #2f9e5b; } .rk-wr.media i { background: var(--text-faint); } .rk-wr.baja i { background: #d0553a; }
+.rk-fila.lider .rk-wr-barra, .rk-fila:hover .rk-wr-barra { background: var(--bg-card); }
+.rk-forma { display: inline-flex; gap: 3px; }
+.rk-f { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.rk-f-V { background: #2f9e5b; } .rk-f-D { background: #d0553a; } .rk-f-E { background: var(--text-faint); }
+@media (max-width: 768px) {
+  .rk-lider { flex-wrap: wrap; gap: 12px; padding: 16px; }
+  .rk-av-lider { width: 56px; height: 56px; font-size: 1.5rem; }
+  .rk-lider-nombre { font-size: 21px; }
+  .rk-lider-info { flex: 1 1 0; }
+  .rk-lider-cifras { margin-left: 0; width: 100%; justify-content: space-around; }
+  .rk-ocultar { display: none; }
+  .rk-tabla td, .rk-tabla th { padding: 9px 7px; }
+}
+/* Móviles estrechos (≈375 px): que la tabla quepa sin desplazarla de lado */
+@media (max-width: 480px) {
+  .rk-wr-barra { display: none; }
+  .rk-tabla td, .rk-tabla th { padding: 9px 5px; }
+  .rk-tabla td:first-child, .rk-tabla th:first-child { padding-left: 10px; }
+  .rk-tabla .rk-col-elo { padding-right: 12px; } /* última columna visible (la racha se oculta) */
+  .rk-jug { gap: 7px; }
+  .rk-jug .rk-av { width: 26px; height: 26px; font-size: 0.75rem; border-width: 1.5px; }
+  .rk-titulo { max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
+  .rk-vd { font-size: 13px; }
+  .rk-tabla .elo-delta { display: none; }
+  .rk-mov { display: block; margin-left: 0; font-size: 9.5px; }
+}
 
 .jugador-cell {
   display: flex;
@@ -964,16 +1020,16 @@ hr.divider {
 }
 
 /* === CABECERAS ORDENABLES === */
-.ranking-table th.sortable {
+.sortable-table th.sortable {
   cursor: pointer;
   user-select: none;
   transition: color 0.1s;
 }
-.ranking-table th.sortable:hover { color: var(--text-muted); }
-.ranking-table th.sort-asc,
-.ranking-table th.sort-desc { color: var(--text); }
-.ranking-table th.sort-asc::after  { content: " ↑"; }
-.ranking-table th.sort-desc::after { content: " ↓"; }
+.sortable-table th.sortable:hover { color: var(--text-muted); }
+.sortable-table th.sort-asc,
+.sortable-table th.sort-desc { color: var(--text); }
+.sortable-table th.sort-asc::after  { content: " ↑"; }
+.sortable-table th.sort-desc::after { content: " ↓"; }
 
 /* === GRÁFICA (SVG) === */
 .chart-svg { width: 100%; height: auto; min-width: 460px; display: block; }
@@ -1191,16 +1247,29 @@ hr.divider {
 .tv-header { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 3vh; padding-bottom: 1.5vh; border-bottom: 1px solid var(--border); }
 .tv-header h1 { font-size: clamp(28px, 5vw, 56px); font-weight: 700; letter-spacing: -1px; }
 .tv-sub { font-size: clamp(14px, 2vw, 22px); color: var(--text-faint); }
-.tv-table { width: 100%; border-collapse: collapse; font-size: clamp(18px, 2.6vw, 34px); }
-.tv-table th { color: var(--text-faint); font-weight: 500; font-size: clamp(11px, 1.4vw, 17px); text-transform: uppercase; letter-spacing: 1px; text-align: center; padding: 1vh 1vw; border-bottom: 1px solid var(--border); }
-.tv-table td { text-align: center; padding: 1.4vh 1vw; border-bottom: 0.5px solid var(--border); }
-.tv-pos { color: var(--text-faint); font-weight: 700; }
-.tv-jug { text-align: left; font-weight: 600; display: flex; align-items: center; gap: 0.6em; }
-.tv-jug .avatar { width: 1.5em; height: 1.5em; font-size: 0.7em; flex-shrink: 0; }
-.tv-win { color: #3fae6a; font-weight: 700; }
-.tv-loss { color: #e0785a; }
-.tv-lider td { background: rgba(212,175,55,0.14); }
-.tv-lider .tv-pos::before { content: "🏆 "; }
+/* Modo TV: la misma vista de Ranking, escalada para verse de lejos */
+.tv-wrap .rk-lider { padding: 2.2vh 2vw; margin-bottom: 2.5vh; }
+.tv-wrap .rk-lider .rk-av-lider { width: clamp(64px, 7vw, 110px); height: clamp(64px, 7vw, 110px); font-size: clamp(1.8rem, 3.2vw, 3rem); }
+.tv-wrap .rk-lider-tag { font-size: clamp(11px, 1.2vw, 16px); }
+.tv-wrap .rk-lider-nombre { font-size: clamp(26px, 3.6vw, 52px); }
+.tv-wrap .rk-lider-sub { font-size: clamp(12px, 1.3vw, 18px); }
+.tv-wrap .rk-lider-cifras { gap: 3vw; }
+.tv-wrap .rk-lider-cifras b { font-size: clamp(24px, 3.2vw, 46px); }
+.tv-wrap .rk-lider-cifras span { font-size: clamp(11px, 1.1vw, 15px); }
+.tv-wrap .rk-tabla { font-size: clamp(15px, 1.9vw, 26px); }
+.tv-wrap .rk-tabla th { font-size: clamp(10px, 1vw, 14px); padding: 1.2vh 1vw; }
+.tv-wrap .rk-tabla td { padding: 1.3vh 1vw; }
+.tv-wrap .rk-av { width: 1.9em; height: 1.9em; font-size: 0.85em; }
+.tv-wrap .rk-pos { font-size: 1.1em; }
+.tv-wrap .rk-vd, .tv-wrap .rk-wr { font-size: 1em; }
+.tv-wrap .rk-wr-barra { width: 4.5em; height: 0.4em; }
+.tv-wrap .rk-f { width: 0.6em; height: 0.6em; }
+.tv-wrap .rk-titulo { font-size: 0.6em; }
+.tv-wrap .rk-pip .ms { font-size: 0.55em; }
+.tv-wrap .rk-mov { font-size: 0.6em; }
+.tv-wrap .rk-fila-tv.lider td { background: color-mix(in srgb, var(--oro) 7%, var(--bg-card)); }
+.tv-wrap .rk-fila-tv.lider td:first-child { box-shadow: inset 3px 0 0 var(--oro); }
+.tv-wrap .elo-delta, .tv-wrap .racha { font-size: 0.65em; }
 .tv-empty { text-align: center; font-size: 4vw; color: var(--text-faint); padding: 20vh 0; }
 .tv-foot { display: flex; justify-content: space-between; margin-top: 3vh; font-size: clamp(11px, 1.4vw, 16px); color: var(--text-faint); }
 .tv-salir { color: var(--text-faint); text-decoration: none; }

@@ -1,0 +1,452 @@
+package main
+
+// Pruebas de extremo a extremo contra un PostgreSQL real: esquema, consultas SQL,
+// handlers y plantillas a través del mismo router que usa la web. Cubren lo que los
+// tests unitarios no ven: un SQL mal escrito o una plantilla que parsea bien pero falla
+// al ejecutarse con datos reales (un campo mal escrito da un 500 solo en producción).
+//
+// Solo se ejecutan si MTG_TEST_DATABASE_URL apunta a una BD de pruebas, y esa BD SE
+// VACÍA en cada test: por seguridad, el nombre de la base debe contener "test".
+// En local:  ./scripts de pg_up (ver CLAUDE.md) y
+//   MTG_TEST_DATABASE_URL="postgresql://postgres@localhost:54329/mtg_test?sslmode=disable" go test ./cmd/server
+// En el CI corren con un PostgreSQL de servicio (.github/workflows/ci.yml).
+
+import (
+	"bytes"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"io"
+	"mime/multipart"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"strings"
+	"testing"
+
+	"mtg-tracker/internal/db"
+	"mtg-tracker/internal/handlers"
+	"mtg-tracker/internal/logros"
+	"mtg-tracker/internal/models"
+	"mtg-tracker/internal/version"
+)
+
+const claveAdminTest = "clave-de-pruebas"
+
+// IDs de la temporada de prueba (las tablas se vacían con RESTART IDENTITY)
+const (
+	idAna, idBeto, idCarla, idDani, idEva = 1, 2, 3, 4, 5 // Dani está inactivo
+	idTemp2025, idTemp2026                = 1, 2
+	idSesionVieja, idDraft1               = 1, 2
+)
+
+// bdPruebas conecta con la BD de pruebas (o salta el test), aplica el esquema y la deja
+// con la temporada de prueba.
+func bdPruebas(t *testing.T) *sql.DB {
+	t.Helper()
+	dsn := os.Getenv("MTG_TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("sin MTG_TEST_DATABASE_URL: se omiten las pruebas de integración")
+	}
+	if u, err := url.Parse(dsn); err != nil || !strings.Contains(strings.ToLower(u.Path), "test") {
+		t.Fatalf("MTG_TEST_DATABASE_URL debe apuntar a una base cuyo nombre contenga \"test\" (se vacía entera): %q", dsn)
+	}
+	d, err := db.Inicializar(dsn)
+	if err != nil {
+		t.Fatalf("conectar con la BD de pruebas: %v", err)
+	}
+	t.Cleanup(func() { d.Close() })
+	if err := db.ResetearTodo(d); err != nil {
+		t.Fatalf("vaciar la BD de pruebas: %v", err)
+	}
+	sembrar(t, d)
+	return d
+}
+
+// sembrar carga una temporada 2025 cerrada y una 2026 activa. En 2026 (activos): Ana 6V-2D,
+// Beto 4V-4D, Carla 1V-7D, Eva 1V-2D; Dani (inactivo) 3V-0D. Eva tiene el avatar antiguo
+// ms-snow para probar su corrección.
+func sembrar(t *testing.T, d *sql.DB) {
+	t.Helper()
+	for _, q := range []string{
+		`INSERT INTO jugadores (nombre, color, avatar, activo) VALUES
+			('Ana', '#e63946', 'ms-planeswalker', true), ('Beto', '#457b9d', 'ms-ability-flying', true),
+			('Carla', '#2a9d8f', 'ms-creature', true), ('Dani', '#f4a261', 'ms-ability-trample', false),
+			('Eva', '#9b5de5', 'ms-snow', true)`,
+		`INSERT INTO temporadas (anio, estado) VALUES (2025, 'cerrada'), (2026, 'activa')`,
+		`INSERT INTO sesiones (temporada_id, fecha, descripcion, enfrentamiento_unico) VALUES
+			(1, '2025-06-01', 'Draft viejo', false), (2, '2026-03-01', 'Draft 1', true),
+			(2, '2026-04-01', 'Draft 2', true), (2, '2026-05-01', 'Draft 3', true)`,
+		// r1-2: sesión 1 · r3-6: draft 1 · r7-10: draft 2 · r11-13: draft 3
+		`INSERT INTO resultados (sesion_id, jugador_id, notas) VALUES
+			(1,1,''), (1,2,''),
+			(2,1,'Elfos'), (2,2,''), (2,3,''), (2,4,''),
+			(3,1,'Elfos'), (3,2,'Control'), (3,3,''), (3,5,''),
+			(4,1,'Tokens'), (4,2,''), (4,3,'')`,
+		`INSERT INTO victorias (resultado_id, rival_id) VALUES
+			(1,2),
+			(3,2), (3,3), (6,1), (6,2), (6,3), (4,3),
+			(7,2), (7,3), (7,5), (8,3), (10,2), (9,5),
+			(12,1), (11,3), (12,3)`,
+		`INSERT INTO colores_jugados (resultado_id, color) VALUES
+			(3,'G'), (3,'W'), (7,'G'), (11,'G'), (4,'U'), (8,'U'), (8,'B'), (12,'U'),
+			(5,'R'), (9,'R'), (13,'R'), (13,'G'), (10,'B')`,
+	} {
+		if _, err := d.Exec(q); err != nil {
+			t.Fatalf("sembrar la BD de pruebas: %v\n%s", err, q)
+		}
+	}
+}
+
+// router monta la web completa (plantillas + handlers + rutas) sobre la BD dada.
+func router(t *testing.T, d *sql.DB) http.Handler {
+	t.Helper()
+	irARaiz(t)
+	t.Setenv("ADMIN_PASSWORD", claveAdminTest)
+	return nuevoRouter(handlers.NuevoAppHandlers(d, cargarTemplates()))
+}
+
+// pedir lanza una petición contra el router y devuelve la respuesta grabada.
+func pedir(h http.Handler, req *http.Request) *httptest.ResponseRecorder {
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	return rec
+}
+
+func get(h http.Handler, ruta string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
+	req := httptest.NewRequest("GET", ruta, nil)
+	for _, c := range cookies {
+		req.AddCookie(c)
+	}
+	return pedir(h, req)
+}
+
+func post(h http.Handler, ruta string, form url.Values, cookies ...*http.Cookie) *httptest.ResponseRecorder {
+	req := httptest.NewRequest("POST", ruta, strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	for _, c := range cookies {
+		req.AddCookie(c)
+	}
+	return pedir(h, req)
+}
+
+func TestIntegracionPaginasPublicas(t *testing.T) {
+	d := bdPruebas(t)
+	h := router(t, d)
+
+	casos := []struct {
+		ruta      string
+		estado    int
+		contiene  []string
+		noContien []string
+	}{
+		{"/", 200, []string{`rk-lider-nombre">Ana<`, "2 victorias por delante de Beto", "Rey de la mesa"}, []string{"Dani"}},
+		{fmt.Sprintf("/?temporada=%d", idTemp2025), 200, []string{"Temporada cerrada", "Campeón de la temporada"}, nil},
+		{"/historial", 200, []string{"Draft 3"}, nil},
+		{fmt.Sprintf("/sesion/%d", idDraft1), 200, []string{"Draft 1", "Dani"}, nil},
+		{"/sesion/9999", 404, nil, nil},
+		{"/estadisticas", 200, []string{"Carrera por los títulos"}, nil},
+		{fmt.Sprintf("/estadisticas?j1=%d&j2=%d", idAna, idBeto), 200, nil, nil},
+		{fmt.Sprintf("/jugador/%d", idAna), 200, []string{"#1", `class="carta marco`, "Criatura legendaria"}, nil},
+		{fmt.Sprintf("/jugador/%d", idDani), 200, []string{"fuera del ranking"}, []string{`class="carta marco`}},
+		{"/jugador/9999", 404, nil, nil},
+		{"/logros", 200, []string{"Rey de la mesa", "Las cartas de la temporada", "Provisional"}, nil},
+		{fmt.Sprintf("/logros?temporada=%d", idTemp2025), 200, []string{"Palmarés de la temporada"}, nil},
+		{"/tv", 200, []string{`rk-lider-nombre">Ana<`}, []string{"Dani"}},
+		{"/changelog", 200, []string{version.Version}, nil},
+		{fmt.Sprintf("/temporada/%d/resumen", idTemp2026), 200, []string{"Clasificación final", "Carrera por los títulos"}, nil},
+		{fmt.Sprintf("/temporada/%d/resumen", idTemp2025), 200, []string{"Palmarés"}, nil},
+		{"/temporada/9999/resumen", 404, nil, nil},
+		{"/dado", 200, nil, nil},
+		{"/vidas", 200, nil, nil},
+		{"/healthz", 200, []string{"ok"}, nil},
+		{"/version", 200, []string{version.Version}, nil},
+		{"/sw.js", 200, []string{"CACHE"}, nil},
+		{"/static/css/main.css", 200, []string{".rk-tabla"}, nil},
+		{"/no-existe", 404, nil, nil},
+	}
+	for _, c := range casos {
+		rec := get(h, c.ruta)
+		cuerpo := rec.Body.String()
+		if rec.Code != c.estado {
+			t.Errorf("GET %s: %d, quiero %d\n%s", c.ruta, rec.Code, c.estado, recortar(cuerpo))
+			continue
+		}
+		if strings.Contains(cuerpo, "Error al renderizar") {
+			t.Errorf("GET %s: la plantilla falla al ejecutarse", c.ruta)
+		}
+		for _, s := range c.contiene {
+			if !strings.Contains(cuerpo, s) {
+				t.Errorf("GET %s: no contiene %q", c.ruta, s)
+			}
+		}
+		for _, s := range c.noContien {
+			if strings.Contains(cuerpo, s) {
+				t.Errorf("GET %s: contiene %q y no debería", c.ruta, s)
+			}
+		}
+	}
+}
+
+func TestIntegracionAvatarNieveCorregido(t *testing.T) {
+	d := bdPruebas(t)
+	// El esquema se aplica en cada arranque: la corrección de ms-snow debe hacerse sola
+	if _, err := db.Inicializar(os.Getenv("MTG_TEST_DATABASE_URL")); err != nil {
+		t.Fatal(err)
+	}
+	var avatar string
+	if err := d.QueryRow(`SELECT avatar FROM jugadores WHERE id = $1`, idEva).Scan(&avatar); err != nil {
+		t.Fatal(err)
+	}
+	if avatar != "ms-s" {
+		t.Errorf("avatar de Eva tras arrancar: %q, quiero ms-s", avatar)
+	}
+}
+
+func TestIntegracionRankingYDatosDeLogros(t *testing.T) {
+	d := bdPruebas(t)
+
+	ranking, err := db.ObtenerRanking(d, idTemp2026)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ranking) == 0 || ranking[0].Jugador.Nombre != "Ana" || ranking[0].Victorias != 6 || ranking[0].Derrotas != 2 {
+		t.Fatalf("líder del ranking: %+v", ranking[0])
+	}
+	for _, f := range ranking {
+		if f.Jugador.Activo != (f.Jugador.ID != idDani) {
+			t.Errorf("%s: Activo = %v en el ranking", f.Jugador.Nombre, f.Jugador.Activo)
+		}
+	}
+
+	// Los datos del cálculo de logros cuadran con el ranking y con el Elo
+	datos, err := db.ObtenerDatosLogros(d, idTemp2026)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, dd := map[int]int{}, map[int]int{}
+	for _, s := range datos.Sesiones {
+		presentes := map[int]bool{}
+		for _, p := range s.Participaciones {
+			presentes[p.JugadorID] = true
+		}
+		for _, p := range s.Participaciones {
+			v[p.JugadorID] += len(p.Victorias)
+			for _, r := range p.Victorias {
+				if presentes[r] {
+					dd[r]++
+				}
+			}
+		}
+	}
+	for _, f := range ranking {
+		if f.Victorias != v[f.Jugador.ID] || f.Derrotas != dd[f.Jugador.ID] {
+			t.Errorf("%s: ranking %d-%d, logros %d-%d", f.Jugador.Nombre, f.Victorias, f.Derrotas, v[f.Jugador.ID], dd[f.Jugador.ID])
+		}
+	}
+	elo, err := db.ObtenerElo(d, idTemp2026)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, r := range elo {
+		if datos.EloFinal[id] != r.Rating {
+			t.Errorf("Elo del jugador %d: logros %v, ranking %v", id, datos.EloFinal[id], r.Rating)
+		}
+	}
+
+	// Y el palmarés sale de esos datos: Ana es Rey de la mesa; Dani (inactivo) no opta
+	res := logros.Calcular(datos)
+	for _, tit := range res.Titulos {
+		if tit.Clave == "rey-mesa" && (len(tit.Ganadores) != 1 || tit.Ganadores[0].Jugador.ID != idAna) {
+			t.Errorf("rey de la mesa: %+v", tit.Ganadores)
+		}
+	}
+	if res.VitrinaDe(idDani) != nil {
+		t.Error("Dani (inactivo) tiene vitrina")
+	}
+}
+
+// login entra como admin y devuelve la cookie de sesión.
+func login(t *testing.T, h http.Handler) *http.Cookie {
+	t.Helper()
+	if rec := post(h, "/admin/login", url.Values{"password": {"mala"}}); rec.Code != 200 || !strings.Contains(rec.Body.String(), "Contraseña incorrecta") {
+		t.Fatalf("login con contraseña mala: %d", rec.Code)
+	}
+	rec := post(h, "/admin/login", url.Values{"password": {claveAdminTest}})
+	if rec.Code != http.StatusFound {
+		t.Fatalf("login: %d, quiero 302", rec.Code)
+	}
+	for _, c := range rec.Result().Cookies() {
+		if c.Name == "admin_auth" {
+			return c
+		}
+	}
+	t.Fatal("el login no devuelve la cookie admin_auth")
+	return nil
+}
+
+func TestIntegracionAdmin(t *testing.T) {
+	d := bdPruebas(t)
+	h := router(t, d)
+
+	// Sin sesión, el admin redirige al login
+	if rec := get(h, "/admin"); rec.Code != http.StatusFound || rec.Header().Get("Location") != "/admin/login" {
+		t.Fatalf("GET /admin sin sesión: %d → %q", rec.Code, rec.Header().Get("Location"))
+	}
+	ck := login(t, h)
+
+	// Las páginas del admin se pintan
+	for _, ruta := range []string{"/admin", "/admin/importar", fmt.Sprintf("/admin/sesion/%d/resultados", idDraft1),
+		fmt.Sprintf("/admin/jugador/%d/editar", idAna)} {
+		if rec := get(h, ruta, ck); rec.Code != 200 || strings.Contains(rec.Body.String(), "Error al renderizar") {
+			t.Errorf("GET %s: %d\n%s", ruta, rec.Code, recortar(rec.Body.String()))
+		}
+	}
+
+	// Protección CSRF: un POST desde otra web se rechaza
+	req := httptest.NewRequest("POST", "/admin/jugador/crear", strings.NewReader("nombre=Intruso"))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("Origin", "https://otra-web.example")
+	req.AddCookie(ck)
+	if rec := pedir(h, req); rec.Code != http.StatusForbidden {
+		t.Errorf("POST con Origin ajeno: %d, quiero 403", rec.Code)
+	}
+
+	// Crear una sesión nueva en 2026
+	rec := post(h, "/admin/sesion/crear", url.Values{"temporada_id": {fmt.Sprint(idTemp2026)}, "fecha": {"2026-06-01"}, "descripcion": {"Draft 4"}}, ck)
+	if rec.Code != http.StatusFound || !strings.HasPrefix(rec.Header().Get("Location"), "/admin/sesion/") {
+		t.Fatalf("crear sesión: %d → %q\n%s", rec.Code, rec.Header().Get("Location"), recortar(rec.Body.String()))
+	}
+	var nueva int
+	fmt.Sscanf(rec.Header().Get("Location"), "/admin/sesion/%d/resultados", &nueva)
+
+	// Victorias cruzadas en modo "cada pareja una vez": se rechaza sin guardar nada
+	rec = post(h, fmt.Sprintf("/admin/sesion/%d/resultados", nueva), url.Values{
+		"fecha": {"2026-06-01"}, "descripcion": {"Draft 4"}, "enfrentamiento_unico": {"on"},
+		"jugadores_sesion":                {fmt.Sprintf("%d,%d", idAna, idBeto)},
+		fmt.Sprintf("victoria_%d", idAna): {fmt.Sprint(idBeto)}, fmt.Sprintf("victoria_%d", idBeto): {fmt.Sprint(idAna)},
+	}, ck)
+	if rec.Code != http.StatusBadRequest {
+		t.Errorf("victoria cruzada: %d, quiero 400", rec.Code)
+	}
+	if n := contar(t, d, `SELECT COUNT(*) FROM resultados WHERE sesion_id = $1`, nueva); n != 0 {
+		t.Errorf("tras un envío rechazado hay %d resultados guardados", n)
+	}
+
+	// Guardar resultados: Ana gana a Beto y a Carla (con colores y notas)
+	rec = post(h, fmt.Sprintf("/admin/sesion/%d/resultados", nueva), url.Values{
+		"fecha": {"2026-06-01"}, "descripcion": {"Draft 4"}, "enfrentamiento_unico": {"on"},
+		"jugadores_sesion":                {fmt.Sprintf("%d,%d,%d", idAna, idBeto, idCarla)},
+		fmt.Sprintf("victoria_%d", idAna): {fmt.Sprint(idBeto), fmt.Sprint(idCarla)},
+		fmt.Sprintf("color_%d", idAna):    {"G", "W"},
+		fmt.Sprintf("notas_%d", idAna):    {"Elfos"},
+	}, ck)
+	if rec.Code != http.StatusFound || rec.Header().Get("Location") != fmt.Sprintf("/sesion/%d", nueva) {
+		t.Fatalf("guardar resultados: %d → %q\n%s", rec.Code, rec.Header().Get("Location"), recortar(rec.Body.String()))
+	}
+	ranking, _ := db.ObtenerRanking(d, idTemp2026)
+	if ranking[0].Jugador.ID != idAna || ranking[0].Victorias != 8 {
+		t.Errorf("tras guardar, el líder es %s con %d victorias; quiero Ana con 8", ranking[0].Jugador.Nombre, ranking[0].Victorias)
+	}
+	if rec := get(h, fmt.Sprintf("/sesion/%d", nueva)); rec.Code != 200 || !strings.Contains(rec.Body.String(), "Elfos") {
+		t.Errorf("detalle de la sesión nueva: %d", rec.Code)
+	}
+
+	// Jugadores: crear, duplicado y desactivar
+	if rec := post(h, "/admin/jugador/crear", url.Values{"nombre": {"Fran"}, "color": {"#123456"}, "avatar": {"ms-s"}}, ck); rec.Code != http.StatusFound {
+		t.Errorf("crear jugador: %d", rec.Code)
+	}
+	if rec := post(h, "/admin/jugador/crear", url.Values{"nombre": {"Fran"}}, ck); rec.Code != http.StatusBadRequest {
+		t.Errorf("crear jugador duplicado: %d, quiero 400", rec.Code)
+	}
+	if rec := post(h, "/admin/jugador/toggle", url.Values{"id": {fmt.Sprint(idBeto)}, "activo": {"false"}}, ck); rec.Code != http.StatusFound {
+		t.Errorf("desactivar jugador: %d", rec.Code)
+	}
+	if body := get(h, "/").Body.String(); strings.Contains(body, "Beto") {
+		t.Error("Beto, recién desactivado, sigue en el ranking")
+	}
+
+	// Borrar la sesión: con contraseña mala no, con la buena sí
+	ruta := fmt.Sprintf("/admin/sesion/%d/borrar", nueva)
+	if rec := post(h, ruta, url.Values{"password": {"mala"}}, ck); rec.Code != http.StatusUnauthorized {
+		t.Errorf("borrar sesión con contraseña mala: %d, quiero 401", rec.Code)
+	}
+	if rec := post(h, ruta, url.Values{"password": {claveAdminTest}}, ck); rec.Code != http.StatusFound {
+		t.Errorf("borrar sesión: %d", rec.Code)
+	}
+	if n := contar(t, d, `SELECT COUNT(*) FROM sesiones WHERE id = $1`, nueva); n != 0 {
+		t.Error("la sesión sigue existiendo tras borrarla")
+	}
+}
+
+func TestIntegracionBackupIdaYVuelta(t *testing.T) {
+	d := bdPruebas(t)
+	h := router(t, d)
+	ck := login(t, h)
+
+	antes, _ := db.ObtenerRanking(d, idTemp2026)
+
+	rec := get(h, "/admin/exportar", ck)
+	if rec.Code != 200 || !strings.Contains(rec.Header().Get("Content-Disposition"), "attachment") {
+		t.Fatalf("exportar: %d (%q)", rec.Code, rec.Header().Get("Content-Disposition"))
+	}
+	backup := rec.Body.Bytes()
+	if !json.Valid(backup) {
+		t.Fatal("el backup no es JSON válido")
+	}
+
+	// Vaciar la BD e importar el backup por el formulario del admin
+	if err := db.ResetearTodo(d); err != nil {
+		t.Fatal(err)
+	}
+	var cuerpo bytes.Buffer
+	mw := multipart.NewWriter(&cuerpo)
+	fw, _ := mw.CreateFormFile("backup_file", "backup.json")
+	io.Copy(fw, bytes.NewReader(backup))
+	mw.Close()
+	req := httptest.NewRequest("POST", "/admin/importar", &cuerpo)
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+	req.AddCookie(ck)
+	if rec := pedir(h, req); rec.Code != 200 || strings.Contains(rec.Body.String(), "Error al importar") {
+		t.Fatalf("importar: %d\n%s", rec.Code, recortar(rec.Body.String()))
+	}
+
+	// El ranking (victorias, derrotas, Elo, estado activo) queda igual que antes. El
+	// avatar sale normalizado: el ms-snow antiguo de Eva se importa ya como ms-s
+	despues, err := db.ObtenerRanking(d, idTemp2026)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(despues) != len(antes) {
+		t.Fatalf("ranking tras importar: %d filas, antes %d", len(despues), len(antes))
+	}
+	for i := range antes {
+		a, b := antes[i], despues[i]
+		if a.Jugador.Nombre != b.Jugador.Nombre || a.Victorias != b.Victorias || a.Derrotas != b.Derrotas ||
+			a.Elo != b.Elo || a.Jugador.Activo != b.Jugador.Activo || models.NormalizarAvatar(a.Jugador.Avatar) != b.Jugador.Avatar {
+			t.Errorf("fila %d: antes %+v, después %+v", i+1, a, b)
+		}
+	}
+	// Y la web sigue funcionando con los datos importados
+	if rec := get(h, "/logros"); rec.Code != 200 || !strings.Contains(rec.Body.String(), "Rey de la mesa") {
+		t.Errorf("/logros tras importar: %d", rec.Code)
+	}
+}
+
+func contar(t *testing.T, d *sql.DB, q string, args ...any) int {
+	t.Helper()
+	var n int
+	if err := d.QueryRow(q, args...).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+// recortar deja el principio de un cuerpo de respuesta para los mensajes de error.
+func recortar(s string) string {
+	if len(s) > 400 {
+		return s[:400] + "…"
+	}
+	return s
+}

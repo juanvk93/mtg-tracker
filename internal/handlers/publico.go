@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"mtg-tracker/internal/db"
 	"mtg-tracker/internal/logros"
@@ -56,36 +57,35 @@ func (a *AppHandlers) Inicio(w http.ResponseWriter, r *http.Request) {
 	colorWR, wrPct := db.ObtenerColorMasWinRate(a.DB, temporada.ID)
 	sesiones := db.ContarSesionesPorTemporada(a.DB, temporada.ID)
 
-	// KPIs de líderes, derivados del ranking ya calculado (sin consultas extra).
-	// El ranking viene ordenado por victorias desc, así que el primero con victorias
-	// es el líder por victorias.
-	var liderVict, liderWR *models.FilaRanking
-	for i := range ranking {
-		f := &ranking[i]
-		if f.Victorias > 0 && (liderVict == nil || f.Victorias > liderVict.Victorias) {
-			liderVict = f
-		}
-		if f.Partidas > 0 && (liderWR == nil ||
-			f.WinRate > liderWR.WinRate ||
-			(f.WinRate == liderWR.WinRate && f.Partidas > liderWR.Partidas)) {
-			liderWR = f
-		}
+	// Solo jugadores activos, con su forma, movimiento y título principal
+	evolucion, err := db.ObtenerEvolucionVictorias(a.DB, temporada.ID)
+	if err != nil {
+		log.Println("Error al obtener la evolución para el ranking:", err)
+	}
+	filas := construirFilas(ranking, evolucion, a.logrosTemporada(temporada.ID))
+	var ultimoDraft time.Time
+	if len(evolucion) > 0 {
+		ultimoDraft = evolucion[len(evolucion)-1].Fecha
 	}
 
-	a.renderizar(w, "inicio.html", map[string]interface{}{
+	datos := map[string]interface{}{
 		"Temporada":      temporada,
 		"Temporadas":     temporadas,
-		"Ranking":        ranking,
-		"LiderVict":      liderVict,
-		"LiderWR":        liderWR,
+		"Filas":          filas,
 		"ColorTop":       colorTop,
 		"ColorTopNombre": models.NombreColor(colorTop),
 		"ColorWR":        colorWR,
 		"ColorWRNombre":  models.NombreColor(colorWR),
 		"ColorWRPct":     wrPct,
 		"Sesiones":       sesiones,
-		"SinDatos":       len(ranking) == 0,
-	})
+		"UltimoDraft":    ultimoDraft,
+		"SinDatos":       len(filas) == 0,
+	}
+	if len(filas) > 0 {
+		datos["Lider"] = filas[0]
+		datos["Ventaja"] = ventajaLider(filas)
+	}
+	a.renderizar(w, "inicio.html", datos)
 }
 
 // Historial muestra el historial de sesiones de la temporada activa
@@ -318,13 +318,20 @@ func (a *AppHandlers) PerfilJugador(w http.ResponseWriter, r *http.Request) {
 	stats, _ := db.ObtenerEstadisticasCompletasJugador(a.DB, jugador, temporada.ID)
 	historial, _ := db.ObtenerHistorialJugador(a.DB, id, temporada.ID)
 
-	// Posición y fila en el ranking de la temporada
+	// Fila del ranking (también para inactivos: sus cifras se ven igual) y posición,
+	// contada solo entre activos como en la vista de Ranking (0 = inactivo, sin puesto)
 	ranking, _ := db.ObtenerRanking(a.DB, temporada.ID)
 	var fila *models.FilaRanking
-	posicion := 0
 	for i := range ranking {
 		if ranking[i].Jugador.ID == id {
 			fila = &ranking[i]
+			break
+		}
+	}
+	activos := soloActivos(ranking)
+	posicion := 0
+	for i := range activos {
+		if activos[i].Jugador.ID == id {
 			posicion = i + 1
 			break
 		}
@@ -335,7 +342,7 @@ func (a *AppHandlers) PerfilJugador(w http.ResponseWriter, r *http.Request) {
 	var carta *CartaVista
 	if palmares := a.logrosTemporada(temporada.ID); palmares != nil {
 		if vitrina = palmares.VitrinaDe(id); vitrina != nil {
-			c := nuevaCartaVista(vitrina, posicion, len(ranking), temporada)
+			c := nuevaCartaVista(vitrina, posicion, len(activos), temporada)
 			carta = &c
 		}
 	}
@@ -367,12 +374,23 @@ func (a *AppHandlers) ModoTV(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Error interno", http.StatusInternalServerError)
 		return
 	}
-	a.renderizar(w, "tv.html", map[string]interface{}{
+	// Igual que la vista de Ranking: solo activos, con forma, movimiento y título
+	evolucion, err := db.ObtenerEvolucionVictorias(a.DB, temporada.ID)
+	if err != nil {
+		log.Println("Error al obtener la evolución para el modo TV:", err)
+	}
+	filas := construirFilas(ranking, evolucion, a.logrosTemporada(temporada.ID))
+	datos := map[string]interface{}{
 		"Temporada": temporada,
-		"Ranking":   ranking,
+		"Filas":     filas,
 		"Sesiones":  db.ContarSesionesPorTemporada(a.DB, temporada.ID),
-		"SinDatos":  len(ranking) == 0,
-	})
+		"SinDatos":  len(filas) == 0,
+	}
+	if len(filas) > 0 {
+		datos["Lider"] = filas[0]
+		datos["Ventaja"] = ventajaLider(filas)
+	}
+	a.renderizar(w, "tv.html", datos)
 }
 
 // ========== HELPERS ==========

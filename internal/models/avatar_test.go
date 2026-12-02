@@ -27,3 +27,18 @@ func TestNormalizarYRenderAvatar(t *testing.T) {
 		t.Errorf("emoji legacy sin escapar: %s", html)
 	}
 }
+
+func TestAvatarNieveRenombrado(t *testing.T) {
+	// ms-snow no existe en Mana Font: se guarda y se pinta como ms-s
+	if got := NormalizarAvatar("ms-snow"); got != "ms-s" {
+		t.Errorf("NormalizarAvatar(ms-snow) = %q, quiero ms-s", got)
+	}
+	if html := string(RenderAvatar("ms-snow")); !strings.Contains(html, `class="ms ms-s"`) {
+		t.Errorf("RenderAvatar(ms-snow) = %s", html)
+	}
+	for _, ic := range IconosJugador() {
+		if _, viejo := clasesRenombradas[ic.Clase]; viejo {
+			t.Errorf("el catálogo ofrece %s, que no existe en Mana Font", ic.Clase)
+		}
+	}
+}

@@ -257,7 +257,7 @@ func IconosJugador() []IconoJugador {
 		{Clase: "ms-dfc-spark", Nombre: "Chispa"},
 		{Clase: "ms-dfc-night", Nombre: "Noche"},
 		{Clase: "ms-dfc-moon", Nombre: "Luna"},
-		{Clase: "ms-snow", Nombre: "Nieve"},
+		{Clase: "ms-s", Nombre: "Nieve"},
 		{Clase: "ms-infinity", Nombre: "Infinito"},
 	}
 }
@@ -299,6 +299,13 @@ const AvatarPorDefecto = "ms-planeswalker"
 // reClaseMana es el formato de una clase de Mana Font ("ms-" + letras, números y guiones)
 var reClaseMana = regexp.MustCompile(`^ms-[a-z0-9-]+$`)
 
+// clasesRenombradas traduce clases de avatar que el catálogo ofreció con un nombre que no
+// existe en Mana Font (se veían vacías) a la clase correcta. db.aplicarEsquema corrige
+// también las ya guardadas; esto cubre los backups antiguos que se importen.
+var clasesRenombradas = map[string]string{
+	"ms-snow": "ms-s", // nieve
+}
+
 // NormalizarAvatar valida un avatar antes de guardarlo (formulario o backup):
 //   - Clases de Mana Font: solo si tienen formato de clase válido (ms-…). Cualquier
 //     otra cosa que empiece por "ms-" podría inyectar HTML en el atributo class.
@@ -311,6 +318,9 @@ func NormalizarAvatar(avatar string) string {
 	case avatar == "":
 		return AvatarPorDefecto
 	case strings.HasPrefix(avatar, "ms-"):
+		if nueva, ok := clasesRenombradas[avatar]; ok {
+			return nueva
+		}
 		if reClaseMana.MatchString(avatar) {
 			return avatar
 		}
@@ -329,6 +339,9 @@ func RenderAvatar(avatar string) template.HTML {
 		avatar = AvatarPorDefecto
 	}
 	if strings.HasPrefix(avatar, "ms-") {
+		if nueva, ok := clasesRenombradas[avatar]; ok {
+			avatar = nueva
+		}
 		if !reClaseMana.MatchString(avatar) {
 			avatar = AvatarPorDefecto
 		}

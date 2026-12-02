@@ -37,8 +37,8 @@
 <div class="stats-grid">
   {{if .Fila}}
   <div class="stat-card">
-    <div class="stat-value">#{{.Posicion}}</div>
-    <div class="stat-label">Posición</div>
+    <div class="stat-value">{{if .Posicion}}#{{.Posicion}}{{else}}—{{end}}</div>
+    <div class="stat-label">{{if .Posicion}}Posición{{else}}Inactivo · fuera del ranking{{end}}</div>
   </div>
   <div class="stat-card">
     <div class="stat-value"><span class="vs-win">{{.Fila.Victorias}}</span><span style="color:var(--text-faint);font-size:1rem"> / </span><span class="vs-loss">{{.Fila.Derrotas}}</span></div>

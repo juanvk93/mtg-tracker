@@ -46,6 +46,32 @@ func main() {
 	h := handlers.NuevoAppHandlers(database, tmpl)
 
 	// Configurar rutas
+	mux := nuevoRouter(h)
+
+	// Keep-alive: solo genera actividad mientras el admin lo tenga encendido
+	go keepAlive(database, h.KeepAlive)
+
+	// Iniciar servidor
+	addr := ":" + puerto
+	// Timeouts para que conexiones lentas o colgadas (p. ej. slowloris) no agoten el
+	// servidor. ReadTimeout deja margen para subir un backup de hasta 10 MB.
+	servidor := &http.Server{
+		Addr:              addr,
+		Handler:           mux,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       60 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
+	log.Printf("🃏 MTG Tracker iniciado en http://localhost%s", addr)
+	if err := servidor.ListenAndServe(); err != nil {
+		log.Fatal("Error al iniciar el servidor:", err)
+	}
+}
+
+// nuevoRouter registra todas las rutas de la web. Está fuera de main para que los tests
+// de integración monten exactamente el mismo router.
+func nuevoRouter(h *handlers.AppHandlers) *http.ServeMux {
 	mux := http.NewServeMux()
 
 	// Archivos estáticos
@@ -110,25 +136,7 @@ func main() {
 	// Keep-alive bajo demanda
 	mux.HandleFunc("POST /admin/keepalive", handlers.MiddlewareAdmin(h.AdminKeepAlive))
 
-	// Keep-alive: solo genera actividad mientras el admin lo tenga encendido
-	go keepAlive(database, h.KeepAlive)
-
-	// Iniciar servidor
-	addr := ":" + puerto
-	// Timeouts para que conexiones lentas o colgadas (p. ej. slowloris) no agoten el
-	// servidor. ReadTimeout deja margen para subir un backup de hasta 10 MB.
-	servidor := &http.Server{
-		Addr:              addr,
-		Handler:           mux,
-		ReadHeaderTimeout: 10 * time.Second,
-		ReadTimeout:       60 * time.Second,
-		WriteTimeout:      60 * time.Second,
-		IdleTimeout:       120 * time.Second,
-	}
-	log.Printf("🃏 MTG Tracker iniciado en http://localhost%s", addr)
-	if err := servidor.ListenAndServe(); err != nil {
-		log.Fatal("Error al iniciar el servidor:", err)
-	}
+	return mux
 }
 
 // intervaloKeepAlive: muy por debajo de los 15 min de inactividad tras los que Render

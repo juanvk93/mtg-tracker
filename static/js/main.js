@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Tablas ordenables (ranking) y modo matriz de resultados
   initSortableTables();
+  initFilasEnlace();
   initMatrizResultados();
   initEnfrentamientoUnico();
   initVaciarSesion();
@@ -241,6 +242,18 @@ function sortTableByHeader(table, th) {
 
   // Renumerar la columna de posición (#) según el nuevo orden visible
   tbody.querySelectorAll('tr .rank-num').forEach(function(c, i) { c.textContent = i + 1; });
+}
+
+// Filas que llevan a otra página (tr[data-href]): toda la fila es "tocable", no solo el
+// enlace del nombre. Los clics en enlaces o botones de la fila siguen funcionando igual.
+function initFilasEnlace() {
+  document.querySelectorAll('tr[data-href]').forEach(function(tr) {
+    tr.addEventListener('click', function(e) {
+      if (e.target.closest('a, button')) return;
+      if (e.ctrlKey || e.metaKey) { window.open(tr.dataset.href, '_blank'); return; }
+      location.href = tr.dataset.href;
+    });
+  });
 }
 
 // === MODO MATRIZ DE RESULTADOS ===

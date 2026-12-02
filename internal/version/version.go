@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.19.0"
+const Version = "1.20.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,18 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.20.0",
+			Fecha:   "2026-12-02",
+			Cambios: []string{
+				"Ranking renovado: el líder destacado arriba (con su título y su ventaja sobre el segundo) y una tabla más limpia con V–D, win rate en barra, forma de los últimos 5 drafts, Elo y racha",
+				"Flechas ▲▼ con los puestos que cada jugador ganó o perdió en el último draft",
+				"Toda la fila lleva al perfil del jugador, no solo el nombre",
+				"Los jugadores inactivos ya no salen en el ranking (ni en el modo TV); el puesto del perfil y de las cartas se cuenta solo entre activos",
+				"Modo TV con el mismo estilo que el ranking",
+				"Corregido: el avatar \"Nieve\" se veía vacío",
+			},
+		},
 		{
 			Version: "1.19.0",
 			Fecha:   "2026-12-02",

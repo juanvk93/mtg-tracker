@@ -299,13 +299,16 @@ body {
 }
 /* Banner del líder */
 .rk-lider {
+  /* Tinte fijo en dorado pastel (no el color del jugador: con colores oscuros como el
+     azul el banner quedaba apagado). El avatar sí conserva el color del jugador. */
+  --lider-tinte: #d9c591;
   display: flex; align-items: center; gap: 18px;
   padding: 18px 22px; margin-bottom: 12px;
   border-radius: 18px; color: var(--text); text-decoration: none;
   background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--pc) 28%, transparent), transparent 60%),
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--lider-tinte) 30%, transparent), transparent 60%),
     var(--bg-card);
-  border: 0.5px solid color-mix(in srgb, var(--pc) 45%, var(--border));
+  border: 0.5px solid color-mix(in srgb, var(--lider-tinte) 55%, var(--border));
   box-shadow: var(--shadow);
   transition: transform 0.12s, box-shadow 0.12s;
 }
@@ -1275,44 +1278,81 @@ hr.divider {
 .tv-salir { color: var(--text-faint); text-decoration: none; }
 
 /* === MENÚ DESPLEGABLE DEL NAV (Extras) === */
-.nav-menu { position: relative; margin-left: auto; }
+/* Menú de extras (engranaje). El panel se posiciona respecto a la barra (.nav, sticky y a
+   todo el ancho), no respecto al botón: así sale centrado en la pantalla, justo debajo. */
+.nav-menu { position: static; margin-left: auto; }
 .nav-menu + .nav-admin { margin-left: 0; }
 .nav-menu-btn {
   list-style: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
   cursor: pointer;
-  font-size: 12px;
   color: var(--text-faint);
-  padding: 5px 12px;
   border: 0.5px solid var(--border);
   border-radius: var(--radius-sm);
-  white-space: nowrap;
   user-select: none;
-  transition: border-color 0.1s, color 0.1s;
+  transition: color 0.1s, border-color 0.1s, background 0.1s, transform 0.1s;
 }
 .nav-menu-btn::-webkit-details-marker { display: none; }
+.nav-menu-btn::marker { content: ""; }
 .nav-menu-btn:hover,
-.nav-menu[open] .nav-menu-btn { color: var(--text); border-color: var(--border-hover); }
+.nav-menu[open] .nav-menu-btn { color: var(--text); border-color: var(--border-hover); background: var(--bg-surface); }
+.nav-menu-btn:active { transform: scale(0.92); }
+.nav-engranaje { display: block; transition: transform 0.35s ease; }
+.nav-menu[open] .nav-engranaje { transform: rotate(60deg); }
 .nav-menu-list {
   position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  min-width: 170px;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 290px;
+  max-width: calc(100vw - 24px);
   background: var(--bg-card);
-  border: 0.5px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-hover);
-  padding: 4px;
+  border: 0.5px solid var(--border-hover);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.08);
+  padding: 6px 8px 8px;
   z-index: 200;
+  animation: nav-menu-entra 0.16s ease-out;
 }
-.nav-menu-list a {
-  display: block;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
+@keyframes nav-menu-entra {
+  from { opacity: 0; transform: translate(-50%, -6px) scale(0.97); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+.nav-menu-cab { font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-faint); padding: 6px 4px 8px; }
+.nav-menu-rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.nav-menu-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 4px 10px;
+  border-radius: 12px;
+  border: 0.5px solid var(--border);
+  background: color-mix(in srgb, var(--bg-surface) 50%, transparent);
   color: var(--text);
   text-decoration: none;
-  font-size: 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: border-color 0.1s, background 0.1s, transform 0.1s;
 }
-.nav-menu-list a:hover { background: var(--bg-surface); }
+.nav-menu-tile:hover { border-color: var(--border-hover); background: var(--bg-surface); }
+.nav-menu-tile:active { transform: scale(0.96); }
+.nav-menu-tile.activo { border-color: color-mix(in srgb, var(--brand) 55%, var(--border)); background: var(--brand-bg); }
+.nav-menu-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 15%, transparent);
+}
+.nav-menu-ico svg { width: 24px; height: 24px; }
+.nav-admin { display: inline-flex; align-items: center; gap: 5px; }
 
 /* === DADO === */
 .dado-main {

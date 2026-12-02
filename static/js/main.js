@@ -177,10 +177,16 @@ function initEnfrentamientoUnico() {
 // === MENÚ DESPLEGABLE DEL NAV ===
 // Cierra el <details> al pulsar fuera de él
 function initNavMenu() {
-  document.addEventListener('click', function(e) {
+  const cerrarMenus = function(salvo) {
     document.querySelectorAll('details.nav-menu[open]').forEach(function(menu) {
-      if (!menu.contains(e.target)) menu.removeAttribute('open');
+      if (!salvo || !menu.contains(salvo)) menu.removeAttribute('open');
     });
+  };
+  document.addEventListener('click', function(e) { cerrarMenus(e.target); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') cerrarMenus(null); });
+  // Marca la herramienta de la página en la que estás
+  document.querySelectorAll('.nav-menu-tile').forEach(function(a) {
+    if (a.getAttribute('href') === location.pathname) a.classList.add('activo');
   });
 }
 

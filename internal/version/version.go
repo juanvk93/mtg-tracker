@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.20.0"
+const Version = "1.21.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,15 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.21.0",
+			Fecha:   "2026-12-02",
+			Cambios: []string{
+				"Nuevo menú de extras: un engranaje en la barra abre, centrado en la pantalla, accesos grandes al Dado, al contador de Vidas y al Modo TV (que antes solo se abría desde el Ranking)",
+				"El botón de Admin lleva ahora un candado, para no confundirlo con el engranaje",
+				"Ranking: el banner del líder tiene siempre un tono dorado suave, sea cual sea el color del jugador",
+			},
+		},
 		{
 			Version: "1.20.0",
 			Fecha:   "2026-12-02",

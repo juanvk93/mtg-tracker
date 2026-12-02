@@ -47,6 +47,11 @@ func bdPruebas(t *testing.T) *sql.DB {
 	t.Helper()
 	dsn := os.Getenv("MTG_TEST_DATABASE_URL")
 	if dsn == "" {
+		// En el CI la BD de servicio debe existir: si falta, que falle en vez de dar un
+		// verde engañoso con todas las pruebas de integración saltadas
+		if os.Getenv("CI") == "true" {
+			t.Fatal("en el CI falta MTG_TEST_DATABASE_URL (ver .github/workflows/ci.yml)")
+		}
 		t.Skip("sin MTG_TEST_DATABASE_URL: se omiten las pruebas de integración")
 	}
 	if u, err := url.Parse(dsn); err != nil || !strings.Contains(strings.ToLower(u.Path), "test") {
@@ -158,7 +163,7 @@ func TestIntegracionPaginasPublicas(t *testing.T) {
 		{fmt.Sprintf("/temporada/%d/resumen", idTemp2026), 200, []string{"Clasificación final", "Carrera por los títulos"}, nil},
 		{fmt.Sprintf("/temporada/%d/resumen", idTemp2025), 200, []string{"Palmarés"}, nil},
 		{"/temporada/9999/resumen", 404, nil, nil},
-		{"/dado", 200, nil, nil},
+		{"/dado", 200, []string{`aria-label="Extras`, `href="/tv" class="nav-menu-tile"`, `href="/vidas" class="nav-menu-tile"`}, nil},
 		{"/vidas", 200, nil, nil},
 		{"/healthz", 200, []string{"ok"}, nil},
 		{"/version", 200, []string{version.Version}, nil},

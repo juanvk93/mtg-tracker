@@ -13,7 +13,7 @@
 
 <div class="page-header" style="display:flex;align-items:center;gap:1rem">
   <div>
-    <h1 class="page-title">⚙ Panel de Administración</h1>
+    <h1 class="page-title"><svg width="0.75em" height="0.75em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.05em"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg> Panel de Administración</h1>
     <p class="page-subtitle">Gestiona temporadas, sesiones y jugadores</p>
   </div>
   <a href="/admin/logout" class="btn btn-secondary btn-sm" style="margin-left:auto">Cerrar sesión</a>
@@ -48,17 +48,6 @@
       {{end}}
     </div>
 
-    <div class="card">
-      <div class="section-title">Nueva temporada</div>
-      <form method="POST" action="/admin/temporada/crear">
-        <div class="form-group">
-          <label class="form-label">Año</label>
-          <input type="number" name="anio" class="form-input" value="{{.AnioActual}}" min="2000" max="2100" required>
-        </div>
-        <button type="submit" class="btn btn-primary w-full" style="justify-content:center">+ Crear temporada</button>
-      </form>
-    </div>
-
     {{if .TemporadaActiva.ID}}
     <div class="card">
       <div class="section-title">Nueva sesión</div>
@@ -83,6 +72,17 @@
       </form>
     </div>
     {{end}}
+
+    <div class="card">
+      <div class="section-title">Nueva temporada</div>
+      <form method="POST" action="/admin/temporada/crear">
+        <div class="form-group">
+          <label class="form-label">Año</label>
+          <input type="number" name="anio" class="form-input" value="{{.AnioActual}}" min="2000" max="2100" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center">+ Crear temporada</button>
+      </form>
+    </div>
 
     <div class="card">
       <div class="section-title">Nuevo jugador</div>

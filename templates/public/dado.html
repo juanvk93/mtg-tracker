@@ -25,11 +25,11 @@
   <div id="dado-msg" class="dado-msg">Toca la pantalla para tirar</div>
 </div>
 
+<div id="dado-historial" class="dado-historial" aria-label="Tiradas anteriores"></div>
+
 <div class="dado-acciones">
   <button type="button" id="dado-tirar" class="btn btn-primary dado-tirar">TIRAR</button>
 </div>
-
-<div id="dado-historial" class="dado-historial"></div>
 
 </main>
 <script src="/static/js/main.js?v={{appVersion}}"></script>
@@ -53,7 +53,35 @@
   var msg = document.getElementById('dado-msg');
   var hist = document.getElementById('dado-historial');
   var tirando = false;
-  var historial = [];
+  var historial = []; // { caras, valor }, la más reciente primero (la [0] es la que se ve en el dado)
+  var FICHAS = 6;     // tiradas anteriores que se muestran (caben en una línea en un móvil de 375 px)
+
+  // Fichas con las tiradas anteriores: número grande y tipo de dado debajo; máximos en
+  // dorado y pifias en rojo, como el dado
+  function pintarHistorial() {
+    hist.textContent = '';
+    var anteriores = historial.slice(1, FICHAS + 1);
+    if (!anteriores.length) {
+      var vacio = document.createElement('span');
+      vacio.className = 'dado-hist-vacio';
+      vacio.textContent = 'Aquí verás tus tiradas anteriores';
+      hist.appendChild(vacio);
+      return;
+    }
+    var etq = document.createElement('small');
+    etq.className = 'dado-hist-etq';
+    etq.textContent = 'Anteriores';
+    hist.appendChild(etq);
+    anteriores.forEach(function (t) {
+      var ficha = document.createElement('span');
+      ficha.className = 'dado-ficha' + (t.valor === t.caras ? ' critico' : t.valor === 1 ? ' pifia' : '');
+      ficha.title = 'd' + t.caras + ': ' + t.valor;
+      var n = document.createElement('b'); n.textContent = t.valor;
+      var d = document.createElement('i'); d.textContent = 'd' + t.caras;
+      ficha.append(n, d);
+      hist.appendChild(ficha);
+    });
+  }
 
   function dibujar() {
     var f = FORMAS[caras];
@@ -98,9 +126,9 @@
         if (resultado === caras) { svg.classList.add('critico'); msg.textContent = '¡Máximo!'; }
         else if (resultado === 1) { svg.classList.add('pifia'); msg.textContent = 'Pifia…'; }
         else msg.textContent = 'd' + caras;
-        historial.unshift('d' + caras + ': ' + resultado);
-        historial = historial.slice(0, 10);
-        hist.textContent = historial.length > 1 ? 'Últimas: ' + historial.slice(1).join(' · ') : '';
+        historial.unshift({ caras: caras, valor: resultado });
+        historial = historial.slice(0, FICHAS + 1);
+        pintarHistorial();
         if (navigator.vibrate) navigator.vibrate(30);
         tirando = false;
       }
@@ -125,6 +153,7 @@
   });
 
   dibujar();
+  pintarHistorial();
 })();
 </script>
 </body>

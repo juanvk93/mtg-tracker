@@ -309,6 +309,11 @@ func TestIntegracionAdmin(t *testing.T) {
 		}
 	}
 
+	// En el panel, "Nueva sesión" (lo más usado) va antes que "Nueva temporada"
+	if panel := get(h, "/admin", ck).Body.String(); !antesQue(panel, ">Nueva sesión<", ">Nueva temporada<") {
+		t.Error("en el panel de admin, \"Nueva sesión\" debe ir antes que \"Nueva temporada\"")
+	}
+
 	// Protección CSRF: un POST desde otra web se rechaza
 	req := httptest.NewRequest("POST", "/admin/jugador/crear", strings.NewReader("nombre=Intruso"))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -436,6 +441,23 @@ func TestIntegracionBackupIdaYVuelta(t *testing.T) {
 	// Y la web sigue funcionando con los datos importados
 	if rec := get(h, "/logros"); rec.Code != 200 || !strings.Contains(rec.Body.String(), "Rey de la mesa") {
 		t.Errorf("/logros tras importar: %d", rec.Code)
+	}
+}
+
+// antesQue indica si a aparece en s antes que b (y ambos aparecen).
+func antesQue(s, a, b string) bool {
+	ia, ib := strings.Index(s, a), strings.Index(s, b)
+	return ia >= 0 && ib >= 0 && ia < ib
+}
+
+func TestIntegracionDadoHistorialVisible(t *testing.T) {
+	d := bdPruebas(t)
+	h := router(t, d)
+	// El historial va entre el dado y el botón TIRAR (al final de la página lo tapaba la
+	// barra inferior del móvil)
+	cuerpo := get(h, "/dado").Body.String()
+	if !antesQue(cuerpo, `id="dado-zona"`, `id="dado-historial"`) || !antesQue(cuerpo, `id="dado-historial"`, `id="dado-tirar"`) {
+		t.Error("en /dado el historial debe ir entre el dado y el botón TIRAR")
 	}
 }
 

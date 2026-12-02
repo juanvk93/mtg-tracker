@@ -1354,18 +1354,24 @@ hr.divider {
 .nav-menu-ico svg { width: 24px; height: 24px; }
 .nav-admin { display: inline-flex; align-items: center; gap: 5px; }
 
-/* === DADO === */
+/* === DADO ===
+   Todo cabe en la pantalla visible: alto con dvh (100vh en móvil cuenta también la barra
+   del navegador), el dado encoge con el alto (40dvh) y en móvil se reserva el hueco de la
+   barra inferior fija. El historial va bajo el dado, encima del botón. */
 .dado-main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: calc(100vh - 52px);
+  min-height: calc(100vh - 53px);  /* 53 = barra superior (52) + su borde */
+  min-height: calc(100dvh - 53px);
+  padding-top: 1.25rem;
+  padding-bottom: 1.5rem;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
 }
-.dado-caras { display: flex; gap: 6px; margin-bottom: 1.5rem; cursor: default; }
+.dado-caras { display: flex; gap: 6px; margin-bottom: 0.5rem; cursor: default; }
 .dado-cara-btn {
   font-family: var(--font-display);
   font-weight: 700;
@@ -1378,8 +1384,8 @@ hr.divider {
   cursor: pointer;
 }
 .dado-cara-btn.activo { border-color: var(--brand); color: var(--brand); background: var(--brand-bg); }
-.dado-zona { display: flex; flex-direction: column; align-items: center; flex: 1; justify-content: center; }
-.dado-svg { width: min(70vw, 300px); height: auto; overflow: visible; transition: transform 0.2s; }
+.dado-zona { display: flex; flex-direction: column; align-items: center; flex: 1; justify-content: center; min-height: 0; }
+.dado-svg { width: min(70vw, 300px); width: min(70vw, 300px, 40dvh); height: auto; overflow: visible; transition: transform 0.2s; }
 .dado-cuerpo { fill: var(--bg-card); stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; filter: drop-shadow(0 6px 18px var(--brand-glow)); }
 .dado-arista { fill: none; stroke: var(--brand); stroke-width: 1; opacity: 0.45; stroke-linejoin: round; }
 #dado-num { font-family: var(--font-display); font-weight: 700; font-size: 24px; fill: var(--text); }
@@ -1389,10 +1395,45 @@ hr.divider {
 .dado-svg.pifia .dado-cuerpo { stroke: #c0392b; fill: color-mix(in srgb, #c0392b 12%, var(--bg-card)); }
 .dado-svg.pifia #dado-num { fill: #c0392b; }
 @keyframes dado-rodar { from { transform: rotate(0deg) scale(0.92); } to { transform: rotate(360deg) scale(0.92); } }
-.dado-msg { margin-top: 1rem; color: var(--text-muted); font-size: 14px; min-height: 1.5em; }
-.dado-acciones { margin: 1.5rem 0 0.75rem; }
+.dado-msg { margin-top: 0.6rem; color: var(--text-muted); font-size: 14px; min-height: 1.5em; }
+/* Historial: fichas con las tiradas anteriores (alto fijo para que nada salte) */
+.dado-historial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  margin: 0.75rem 0 0.25rem;
+  max-width: 100%;
+}
+.dado-hist-etq { font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-faint); margin-right: 2px; }
+.dado-hist-vacio { font-size: 12px; color: var(--text-faint); }
+.dado-ficha {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 40px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 0.5px solid var(--border);
+  line-height: 1;
+}
+.dado-ficha b { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--text); }
+.dado-ficha i { font-style: normal; font-size: 9px; color: var(--text-faint); margin-top: 3px; }
+.dado-ficha:nth-of-type(n+4) { opacity: 0.7; } /* las más antiguas, más tenues */
+.dado-ficha.critico { border-color: var(--oro); background: color-mix(in srgb, var(--oro) 12%, var(--bg-card)); }
+.dado-ficha.critico b { color: var(--oro); }
+.dado-ficha.pifia { border-color: #c0392b; background: color-mix(in srgb, #c0392b 10%, var(--bg-card)); }
+.dado-ficha.pifia b { color: #c0392b; }
+.dado-acciones { margin: 0.5rem 0 0; }
 .dado-tirar { font-size: 16px; letter-spacing: 2px; padding: 12px 42px; font-weight: 700; }
-.dado-historial { color: var(--text-faint); font-size: 12px; text-align: center; min-height: 1.5em; }
+@media (max-width: 768px) {
+  /* Hueco para la barra inferior fija (~36 px) y la zona segura del móvil */
+  .dado-main { padding-top: 1rem; padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+}
 @media (prefers-reduced-motion: reduce) { .dado-svg.rodando { animation: none; } }
 
 /* === MODO ENFRENTAMIENTO ÚNICO === */

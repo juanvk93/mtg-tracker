@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.25.1"
+const Version = "1.25.2"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,13 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.25.2",
+			Fecha:   "2026-12-05",
+			Cambios: []string{
+				"Reglamento: el escenario de emerger explica también qué pasa al sacrificar una ficha que es copia de otra criatura",
+			},
+		},
 		{
 			Version: "1.25.1",
 			Fecha:   "2026-12-05",

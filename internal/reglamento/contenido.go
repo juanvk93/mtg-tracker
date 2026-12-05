@@ -2609,10 +2609,10 @@ var contenido = []Entrada{
 		Relacionadas: []string{"inminente", "mareo-de-invocacion"},
 	},
 	{
-		ID: "e102", Tipo: Escenario, Nombre: "Lanzo una criatura con «Emerger {6}{U}» sacrificando una criatura de valor de maná 3. ¿Cuánto pago? ¿Y si sacrifico una ficha?",
+		ID: "e102", Tipo: Escenario, Nombre: "Lanzo una criatura con «Emerger {6}{U}» sacrificando una criatura de valor de maná 3. ¿Cuánto pago? ¿Y si sacrifico una ficha, o una ficha que es copia de otra criatura?",
 		Secciones: []Seccion{
-			solucion("Con la criatura de valor 3 pagas **{3}{U}**. Con una ficha que no copia nada pagas **{6}{U}** entero, y con una criatura de valor 6 o más, solo **{U}**."),
-			porQue("Emerger rebaja tanto maná genérico como valor de maná tenga la criatura sacrificada (702.119a), pero nunca el de color, y una ficha que no copia nada vale 0 (ruling oficial)."),
+			solucion("Con la criatura de valor 3 pagas **{3}{U}**. Con una ficha que no copia nada pagas **{6}{U}** entero. Con una ficha que es copia de una criatura de coste 3, pagas **{3}{U}**, igual que con la original. Con una criatura de valor 6 o más, solo **{U}**."),
+			porQue("Emerger rebaja tanto maná genérico como valor de maná tenga la criatura sacrificada (702.119a), pero nunca el de color. Una ficha que no copia nada vale 0 (ruling oficial). Una copia toma el coste de maná del original (707.2), y el valor de maná sale de ese coste (202.3). Las tierras no se pueden sacrificar para emerger, porque pide una criatura, pero sí puedes girarlas para pagar lo que quede (702.119a)."),
 		},
 		Relacionadas: []string{"emerger", "sacrificar"},
 	},

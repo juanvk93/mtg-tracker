@@ -85,6 +85,7 @@ func TestPlantillaReglamento(t *testing.T) {
 		`id="toque-mortal"`, `lang="en">Deathtouch<`, `data-clave="adivinar scry`,
 		`<span class="rg-etq">E1</span>`, `class="ms ms-2 ms-cost"`, `<span class="rg-ref">(702.2b)</span>`,
 		`href="/reglamento" class="nav-menu-tile"`, `id="rg-q"`, reglamento.VersionReglas,
+		`data-tipo="palabra"`, `id="pertrechar"`, `lang="en">Station<`, `<span class="rg-ref">(ruling oficial)</span>`,
 	} {
 		if !strings.Contains(html, quiero) {
 			t.Errorf("reglamento.html no contiene %q", quiero)

@@ -1,6 +1,7 @@
 package reglamento
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 	"testing"
@@ -10,7 +11,8 @@ import (
 var (
 	reID          = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 	reIDEscenario = regexp.MustCompile(`^e[1-9][0-9]*$`)
-	reReglaSola   = regexp.MustCompile(`^(\d{3}\.\d+[a-z]?(–[a-z])?|Glosario)$`)
+	reReglaCampo  = regexp.MustCompile(`^(\d{3}\.\d+[a-z]?|Glosario)$`)                         // campo Reglas
+	reReglaSola   = regexp.MustCompile(`^(\d{3}\.\d+[a-z]?(–[a-z])?|Glosario|ruling oficial)$`) // referencias en el texto
 	reCarta       = regexp.MustCompile(`^.+ \([A-Z0-9]{3,5}\)$`)
 	reParentesis  = regexp.MustCompile(`\(([^()]*)\)`)
 )
@@ -35,12 +37,13 @@ func porID() map[string]Entrada {
 
 func TestEntradasBienFormadas(t *testing.T) {
 	vistos := map[string]bool{}
-	primera := map[Tipo]string{Habilidad: "Qué hace", Accion: "Qué hace", Concepto: "Qué es", Escenario: "Solución"}
+	primera := map[Tipo]string{Habilidad: "Qué hace", Accion: "Qué hace", PalabraHabilidad: "Qué hace", Concepto: "Qué es", Escenario: "Solución"}
 	titulos := map[Tipo][]string{
-		Habilidad: {"Qué hace", "Detalles", "Ojo"},
-		Accion:    {"Qué hace", "Detalles", "Ojo"},
-		Concepto:  {"Qué es", "Cómo funciona", "Detalles", "Ojo"},
-		Escenario: {"Solución", "Por qué"},
+		Habilidad:        {"Qué hace", "Detalles", "Ojo"},
+		Accion:           {"Qué hace", "Detalles", "Ojo"},
+		PalabraHabilidad: {"Qué hace", "Detalles", "Ojo"},
+		Concepto:         {"Qué es", "Cómo funciona", "Detalles", "Ojo"},
+		Escenario:        {"Solución", "Por qué"},
 	}
 	for _, e := range contenido {
 		if !reID.MatchString(e.ID) {
@@ -98,11 +101,11 @@ func TestEntradasBienFormadas(t *testing.T) {
 			t.Errorf("%q: faltan las reglas", e.ID)
 		}
 		for _, r := range strings.Split(e.Reglas, ", ") {
-			if !reReglaSola.MatchString(r) {
-				t.Errorf("%q: regla mal escrita %q en %q", e.ID, r, e.Reglas)
+			if !reReglaCampo.MatchString(r) {
+				t.Errorf("%q: regla mal escrita %q en %q (un ruling no vale aquí: va en el texto)", e.ID, r, e.Reglas)
 			}
 		}
-		familia := map[Tipo]string{Habilidad: "702.", Accion: "701."}[e.Tipo]
+		familia := map[Tipo]string{Habilidad: "702.", Accion: "701.", PalabraHabilidad: "207.2c"}[e.Tipo]
 		if familia != "" && !strings.HasPrefix(e.Reglas, familia) {
 			t.Errorf("%q: una %s está en la regla %s…, no en %q", e.ID, e.Tipo, familia, e.Reglas)
 		}
@@ -112,8 +115,8 @@ func TestEntradasBienFormadas(t *testing.T) {
 			if e.Impreso != "" || e.Carta != "" {
 				t.Errorf("%q: un término habitual no lleva carta", e.ID)
 			}
-			if e.Tipo == Habilidad || e.Tipo == Accion {
-				t.Errorf("%q: las habilidades y acciones salen impresas: busca la carta", e.ID)
+			if e.Tipo == Habilidad || e.Tipo == Accion || e.Tipo == PalabraHabilidad {
+				t.Errorf("%q: las habilidades, acciones y palabras de habilidad salen impresas: busca la carta", e.ID)
 			}
 		} else {
 			if e.Impreso == "" || !reCarta.MatchString(e.Carta) {
@@ -122,6 +125,16 @@ func TestEntradasBienFormadas(t *testing.T) {
 		}
 		if e.Nota != "" && !e.Habitual {
 			t.Errorf("%q: la nota es para aclarar un término habitual", e.ID)
+		}
+		// Una palabra de habilidad no tiene reglas propias: la ficha debe avisarlo
+		if e.Tipo == PalabraHabilidad {
+			avisa := false
+			for _, s := range e.Secciones {
+				avisa = avisa || (s.Titulo == "Ojo" && strings.Contains(s.Texto, "(207.2c)"))
+			}
+			if !avisa {
+				t.Errorf("%q: una palabra de habilidad debe avisar en «Ojo» de que no tiene reglas propias (207.2c)", e.ID)
+			}
 		}
 	}
 }
@@ -276,6 +289,22 @@ func TestBuscadorBilingue(t *testing.T) {
 		"pista": "investigar", "aura": "encantar", "equipo": "equipar", "exilio": "exiliar",
 		"mano inicial": "mulligan", "lethal damage": "dano-letal",
 		"tramp": "arrolla", // se busca mientras se escribe: vale el principio de la palabra
+		// Tanda 2: Star Trek, Reality Fracture y The Hobbit
+		"station": "pertrechar", "spacecraft": "pertrechar", "astronave": "pertrechar",
+		"beam me up": "transporteme", "transporteme": "transporteme", "storied": "historiado",
+		"historia sempiterna": "historiado", "cycling": "ciclo", "landcycling": "ciclo",
+		"habilidad de ciclo": "ciclo", "kicker": "estimulo", "estimulado": "estimulo",
+		"flashback": "retrospectiva", "prowess": "destreza", "empower jace": "empoderar-a-jace",
+		"amass": "enrolar", "ejercito": "enrolar", "recruit": "alistar", "assimilate": "asimilar",
+		"borg": "asimilar", "behold": "contemplar", "prepared": "preparada", "se prepara": "preparada",
+		"face a dilemma": "dilema", "dilema": "dilema", "treasure": "tesoro", "landfall": "aterrizaje",
+		"strange new worlds": "mundos-desconocidos", "federation": "federacion",
+		"threshold": "umbral", "ferocious": "ferocidad",
+		// Tanda 2: mecánicas de pocas cartas
+		"double": "duplicar", "food": "comida", "heal": "curar", "explore": "explorar",
+		"discover": "descubrir", "affinity": "afinidad", "sunburst": "estallido-solar",
+		"exhaust": "agotar", "convoke": "convocar", "domain": "dominio", "gift": "regalar",
+		"regalo": "regalar", "crew": "tripular", "vehiculo": "tripular",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {
@@ -346,6 +375,18 @@ func TestPagina(t *testing.T) {
 				t.Errorf("%q: el texto de búsqueda debe incluir la clave", f.ID)
 			}
 		}
+		// Por orden alfabético, salvo los escenarios, que van por número
+		for i := 1; i < len(g.Fichas); i++ {
+			a, b := g.Fichas[i-1], g.Fichas[i]
+			if g.Tipo != Escenario && Normalizar(a.Nombre) > Normalizar(b.Nombre) {
+				t.Errorf("grupo %q: %q va antes que %q", g.Tipo, a.Nombre, b.Nombre)
+			}
+		}
+	}
+	for i, f := range p.Grupos[len(p.Grupos)-1].Fichas {
+		if f.Etiqueta() != fmt.Sprintf("E%d", i+1) {
+			t.Errorf("los escenarios deben ir en orden E1, E2…: en la posición %d está %s", i+1, f.Etiqueta())
+		}
 	}
 }
 
@@ -357,6 +398,30 @@ func TestHabilidadesEvergreen(t *testing.T) {
 		"amenaza", "proteccion", "alcance", "arrolla", "vigilancia", "rebatir"} {
 		if e, ok := m[id]; !ok || e.Tipo != Habilidad {
 			t.Errorf("falta la habilidad evergreen %q", id)
+		}
+	}
+}
+
+// Las mecánicas de la tanda 2 (Star Trek, Reality Fracture y The Hobbit) deben estar siempre.
+func TestMecanicasTanda2(t *testing.T) {
+	m := porID()
+	quiero := map[Tipo][]string{
+		Habilidad: {"pertrechar", "transporteme", "historiado", "ciclo", "estimulo", "retrospectiva", "destreza",
+			"afinidad", "estallido-solar", "agotar", "convocar", "regalar", "tripular"},
+		Accion:           {"empoderar-a-jace", "enrolar", "alistar", "asimilar", "contemplar", "duplicar", "curar", "explorar", "descubrir"},
+		PalabraHabilidad: {"aterrizaje", "mundos-desconocidos", "federacion", "umbral", "ferocidad", "dominio"},
+		Concepto:         {"preparada", "dilema", "tesoro", "comida"},
+	}
+	for tipo, ids := range quiero {
+		for _, id := range ids {
+			if e, ok := m[id]; !ok || e.Tipo != tipo {
+				t.Errorf("falta %q (%s)", id, tipo)
+			}
+		}
+	}
+	for i := 15; i <= 37; i++ {
+		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
+			t.Errorf("falta el escenario E%d", i)
 		}
 	}
 }

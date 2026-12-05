@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.22.0"
+const Version = "1.23.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,16 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.23.0",
+			Fecha:   "2026-12-05",
+			Cambios: []string{
+				"Reglamento: mecánicas de Star Trek, Reality Fracture y The Hobbit, como pertrechar (station), empoderar a Jace, preparada, enrolar, alistar, transpórteme, historiado o tesoro, y también las que salen en pocas cartas (tripular, convocar, regalar, duplicar…)",
+				"Nuevo grupo «Palabras de habilidad»: aterrizaje, umbral, ferocidad, federación, mundos desconocidos y dominio, avisando de que no tienen reglas propias",
+				"23 escenarios nuevos: pertrechar con una criatura recién jugada, la ficha 0/0 de enrolar, la copia de una criatura preparada, tripular, convocar…",
+				"Las fichas van por orden alfabético y los matices sacados de las aclaraciones oficiales de Wizards se marcan como «ruling oficial»",
+			},
+		},
 		{
 			Version: "1.22.0",
 			Fecha:   "2026-12-05",

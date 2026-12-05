@@ -164,7 +164,7 @@ func TestIntegracionPaginasPublicas(t *testing.T) {
 		{fmt.Sprintf("/temporada/%d/resumen", idTemp2025), 200, []string{"Palmarés"}, nil},
 		{"/temporada/9999/resumen", 404, nil, nil},
 		{"/dado", 200, []string{`aria-label="Extras`, `href="/tv" class="nav-menu-tile"`, `href="/vidas" class="nav-menu-tile"`, `href="/reglamento" class="nav-menu-tile"`}, nil},
-		{"/reglamento", 200, []string{`id="toque-mortal"`, "Deathtouch", `id="e14"`, `id="rg-q"`}, nil},
+		{"/reglamento", 200, []string{`id="toque-mortal"`, "Deathtouch", `id="e14"`, `id="rg-q"`, `id="pertrechar"`, `data-tipo="palabra"`, `id="e37"`}, nil},
 		{"/reglamento?q=scry", 200, []string{`id="adivinar"`}, nil},
 		{"/vidas", 200, nil, nil},
 		{"/healthz", 200, []string{"ok"}, nil},

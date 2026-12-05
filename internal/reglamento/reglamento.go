@@ -4,6 +4,8 @@
 // El contenido vive en contenido.go y se escribe con un método fijo para no inventar nada:
 //   - Cada afirmación cita la regla de las Reglas Completas (Comprehensive Rules) que la
 //     respalda, con la versión de VersionReglas. Las explicaciones son propias, no copia.
+//     Un matiz que no está en ninguna regla numerada pero sí en las aclaraciones oficiales
+//     de Wizards sobre una carta (rulings) se cita como "(ruling oficial)".
 //   - Los nombres en español salen del texto impreso de cartas en español (Scryfall), y cada
 //     ficha guarda una carta donde aparece así (Impreso + Carta). Si un término no está
 //     impreso en ninguna carta, se marca como Habitual.
@@ -15,6 +17,7 @@ package reglamento
 import (
 	"html/template"
 	"regexp"
+	"sort"
 	"strings"
 	"sync"
 )
@@ -26,13 +29,15 @@ const VersionReglas = "6 de noviembre de 2026"
 type Tipo string
 
 const (
-	Habilidad Tipo = "habilidad" // habilidad de palabra clave (regla 702)
-	Accion    Tipo = "accion"    // acción de palabra clave (regla 701)
-	Concepto  Tipo = "concepto"  // término general de las reglas
-	Escenario Tipo = "escenario" // situación dudosa con su solución
+	Habilidad        Tipo = "habilidad" // habilidad de palabra clave (regla 702)
+	Accion           Tipo = "accion"    // acción de palabra clave (regla 701)
+	PalabraHabilidad Tipo = "palabra"   // palabra de habilidad (207.2c): sin reglas propias
+	Concepto         Tipo = "concepto"  // término general de las reglas
+	Escenario        Tipo = "escenario" // situación dudosa con su solución
 )
 
-// Tipos en el orden en que se muestran, con su título y su descripción.
+// Tipos en el orden en que se muestran, con su título y su descripción. Dentro de cada
+// grupo las fichas van por orden alfabético, salvo los escenarios (por número).
 var Tipos = []struct {
 	Tipo        Tipo
 	Titulo      string
@@ -40,6 +45,7 @@ var Tipos = []struct {
 }{
 	{Habilidad, "Habilidades", "Palabras clave que aparecen en las cartas: vuela, arrolla, toque mortal…"},
 	{Accion, "Acciones", "Verbos con reglas propias: adivina, muele, lucha contra…"},
+	{PalabraHabilidad, "Palabras de habilidad", "Nombres en cursiva que agrupan cartas parecidas: aterrizaje, umbral… No tienen reglas propias."},
 	{Concepto, "Conceptos", "Términos de las reglas que conviene tener claros."},
 	{Escenario, "Escenarios", "Situaciones dudosas en la mesa, con su solución."},
 }
@@ -143,7 +149,7 @@ func (e Entrada) Texto(porID map[string]Entrada) string {
 
 var (
 	reNegrita   = regexp.MustCompile(`\*\*(.+?)\*\*`)
-	reRegla     = `(?:\d{3}\.\d+[a-z]?(?:–[a-z])?|Glosario)`
+	reRegla     = `(?:\d{3}\.\d+[a-z]?(?:–[a-z])?|Glosario|ruling oficial)`
 	reRefs      = regexp.MustCompile(`\(` + reRegla + `(?:, ` + reRegla + `)*\)`)
 	reSimbolo   = regexp.MustCompile(`\{([^{}]+)\}([.,;:)»]*)`)
 	reEscenario = regexp.MustCompile(`escenario E(\d+)`)
@@ -161,7 +167,7 @@ var simbolos = map[string][2]string{
 }
 
 // Formatear convierte un texto del contenido en HTML seguro: escapa todo y luego marca
-// **negrita**, atenúa las referencias a reglas "(702.2b)", pinta los símbolos {T} {2}… con
+// **negrita**, atenúa las referencias a reglas "(702.2b)" y "(ruling oficial)", pinta los símbolos {T} {2}… con
 // Mana Font y enlaza "escenario E2" con su ficha.
 func Formatear(s string) template.HTML {
 	h := template.HTMLEscapeString(s)
@@ -268,6 +274,11 @@ func construirPagina() PaginaVista {
 				f.Enlaces = append(f.Enlaces, Enlace{ID: id, Nombre: porID[id].Nombre})
 			}
 			g.Fichas = append(g.Fichas, f)
+		}
+		if t.Tipo != Escenario {
+			sort.SliceStable(g.Fichas, func(i, j int) bool {
+				return Normalizar(g.Fichas[i].Nombre) < Normalizar(g.Fichas[j].Nombre)
+			})
 		}
 		p.Total += len(g.Fichas)
 		p.Grupos = append(p.Grupos, g)

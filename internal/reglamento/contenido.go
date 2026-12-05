@@ -10,6 +10,9 @@ package reglamento
 //   - Alias: términos con los que alguien lo buscaría, en inglés y en español.
 //
 // Tanda 1 (v1.22.0): las 18 habilidades evergreen, 11 acciones, 10 conceptos y 14 escenarios.
+// Tanda 2 (v1.23.0): mecánicas de Star Trek (TRK), Reality Fracture (FRA) y The Hobbit (HOB),
+// incluidas las de pocas cartas: 13 habilidades, 9 acciones, 6 palabras de habilidad,
+// 4 conceptos y los escenarios E15–E37. Matices de los rulings oficiales: "(ruling oficial)".
 
 func queHace(t string, lista ...string) Seccion {
 	return Seccion{Titulo: "Qué hace", Texto: t, Lista: lista}
@@ -21,7 +24,11 @@ func comoFunciona(t string) Seccion { return Seccion{Titulo: "Cómo funciona", T
 func detalles(t string) Seccion     { return Seccion{Titulo: "Detalles", Texto: t} }
 func ojo(t string) Seccion          { return Seccion{Titulo: "Ojo", Texto: t} }
 func solucion(t string) Seccion     { return Seccion{Titulo: "Solución", Texto: t} }
-func porQue(t string) Seccion       { return Seccion{Titulo: "Por qué", Texto: t} }
+
+// ojoPalabra es el aviso de toda palabra de habilidad (lo exige TestEntradasBienFormadas).
+const ojoPalabra = "Es una palabra de habilidad: no tiene reglas propias y lo que manda es el texto de cada carta (207.2c)."
+
+func porQue(t string) Seccion { return Seccion{Titulo: "Por qué", Texto: t} }
 
 var contenido = []Entrada{
 	// ===================== HABILIDADES (702) =====================
@@ -207,6 +214,141 @@ var contenido = []Entrada{
 		Relacionadas: []string{"antimaleficio", "contrarrestar", "objetivo"},
 	},
 
+	// --- Tanda 2 (v1.23.0): Star Trek (TRK), Reality Fracture (FRA) y The Hobbit (HOB) ---
+	{
+		ID: "pertrechar", Tipo: Habilidad, Nombre: "Pertrechar", Ingles: "Station", Reglas: "702.184, 722.2",
+		Impreso: "Pertrechar. (Girar otra criatura que controlas: Pon una cantidad de contadores de carga igual a su fuerza sobre esta Astronave. Pertrecha esto solo como un conjuro. Es una criatura artefacto mientras tenga 6+.)", Carta: "Lanzadera de clase F (TRK)",
+		Secciones: []Seccion{
+			queHace("Giras otra criatura tuya que esté enderezada y pones sobre este permanente tantos contadores de carga como fuerza tenga esa criatura. Solo como un conjuro (702.184a): en tu fase principal y con la pila vacía (602.5d)."),
+			detalles("Las cartas con pertrechar (las Astronaves) tienen franjas marcadas con «N+»: mientras tengan N o más contadores de carga, tienen las habilidades de esa franja y, si la franja trae fuerza y resistencia, además son una criatura (722.2a, 722.2b). Los contadores se acumulan y puedes seguir pertrechando aunque ya haya llegado al máximo (722.4). Fuera del campo de batalla no tiene fuerza ni resistencia (722.2c). Una criatura con fuerza negativa no pone contadores (ruling oficial)."),
+			ojo("La criatura que giras puede haber llegado este turno. Ver escenario E15."),
+		},
+		Alias:        []string{"pertrechar", "pertrecha", "station", "astronave", "spacecraft", "contadores de carga", "charge counters"},
+		Relacionadas: []string{"mareo-de-invocacion", "tripular"},
+	},
+	{
+		ID: "transporteme", Tipo: Habilidad, Nombre: "Transpórteme", Ingles: "Beam me up", Reglas: "702.196",
+		Impreso: "Transpórteme {3}{U}. (Puedes lanzar esta carta desde tu cementerio pagando {3}{U} si también regresas una criatura que controlas a la mano de su propietario. Luego, exilia este hechizo.)", Carta: "Energizar (TRK)",
+		Secciones: []Seccion{
+			queHace("Puedes lanzar el instantáneo o conjuro desde tu cementerio. En vez de su coste de maná, pagas el coste de transpórteme y además devuelves a la mano de su propietario una criatura que controlas (702.196a)."),
+			detalles("Sin una criatura que devolver no puedes usarlo. Lanzado así, cuando sale de la pila se exilia en lugar de ir a otro sitio, se resuelva o lo contrarresten (702.196a)."),
+			ojo("Se lanza en el momento normal de su tipo: un conjuro, solo en tu fase principal con la pila vacía (117.1a). Ver escenario E19."),
+		},
+		Alias:        []string{"transpórteme", "transportar", "beam me up"},
+		Relacionadas: []string{"retrospectiva"},
+	},
+	{
+		ID: "historiado", Tipo: Habilidad, Nombre: "Historiado", Ingles: "Storied", Reglas: "702.195",
+		Impreso: "Historiado. (Si controlas tres o más artefactos, permanentes legendarios y/o Sagas, tienes una historia sempiterna durante el resto del juego.)", Carta: "Balin, maestro sabio (HOB)",
+		Secciones: []Seccion{
+			queHace("En cuanto controlas tres o más permanentes que sean artefactos, Sagas y/o legendarios, consigues una **historia sempiterna** para el resto de la partida (702.195a). Las cartas de HOB te dan algo extra si la tienes."),
+			detalles("Es una habilidad estática: tienes que controlar un permanente con historiado en ese momento (702.195a). Cada permanente cuenta una vez, aunque sea, por ejemplo, un artefacto legendario (ruling oficial). La historia sempiterna es solo una marca del jugador y la pueden tener varios a la vez (702.195b)."),
+			ojo("Una vez conseguida no se pierde, aunque te quedes con menos de tres. Ver escenario E27."),
+		},
+		Alias: []string{"historiado", "historia sempiterna", "storied", "enduring story"},
+	},
+	{
+		ID: "ciclo", Tipo: Habilidad, Nombre: "Ciclo", Ingles: "Cycling", Reglas: "702.29",
+		Impreso: "Ciclo {2}. ({2}, descartar esta carta: Roba una carta.)", Carta: "Expansión umbrática (TRC)",
+		Secciones: []Seccion{
+			queHace("Con la carta en tu mano, pagas el coste y la descartas para robar una carta (702.29a)."),
+			detalles("Las variantes «ciclo de [tipo]» te dejan buscar en tu biblioteca una carta de ese tipo, mostrarla y ponerla en tu mano en vez de robar; después barajas (702.29e). Por ejemplo, «Ciclo de tierras básicas {2}.» (Tripulación de sangre fría, TRK), «Ciclo de montaña» o «Ciclo de Mediano» (HOB). Las variantes también cuentan como ciclo (702.29f)."),
+			ojo("Solo funciona desde la mano (702.29a)."),
+		},
+		Alias: []string{"ciclo", "ciclar", "cycling", "habilidad de ciclo", "ciclo de tierras", "ciclo de tierras básicas", "landcycling", "typecycling"},
+	},
+	{
+		ID: "estimulo", Tipo: Habilidad, Nombre: "Estímulo", Ingles: "Kicker", Reglas: "702.33",
+		Impreso: "Estímulo {1}{U}. (Puedes pagar {1}{U} adicionales al lanzar este hechizo.)", Carta: "Bastante ilógico (TRK)",
+		Secciones: []Seccion{
+			queHace("Es un coste adicional opcional que pagas al lanzar el hechizo (702.33a). Si lo pagas, el hechizo «fue estimulado» y hace lo extra que diga la carta (702.33d, 702.33e)."),
+			detalles("El coste no tiene por qué ser maná: por ejemplo, «Estímulo—Sacrificar un artefacto o criatura» (Expulsar el núcleo de curvatura, TRK). Si la parte que solo ocurre estimulado tiene un objetivo, solo lo eliges si lo estimulas (702.33g)."),
+		},
+		Alias: []string{"estímulo", "estimulado", "estimular", "kicker", "kicked"},
+	},
+	{
+		ID: "retrospectiva", Tipo: Habilidad, Nombre: "Retrospectiva", Ingles: "Flashback", Reglas: "702.34",
+		Impreso: "Retrospectiva {5}{G}. (Puedes lanzar esta carta desde tu cementerio pagando su coste de retrospectiva. Luego exíliala.)", Carta: "Incursión bestial (FRA)",
+		Secciones: []Seccion{
+			queHace("Puedes lanzar el instantáneo o conjuro desde tu cementerio pagando el coste de retrospectiva en lugar de su coste de maná (702.34a)."),
+			detalles("Lanzado así, cuando sale de la pila se exilia en lugar de ir a otro sitio, también si lo contrarrestan (702.34a). Se lanza en el momento normal de su tipo (117.1a)."),
+		},
+		Alias:        []string{"retrospectiva", "flashback"},
+		Relacionadas: []string{"transporteme"},
+	},
+	{
+		ID: "destreza", Tipo: Habilidad, Nombre: "Destreza", Ingles: "Prowess", Reglas: "702.108",
+		Impreso: "Destreza. (Siempre que lances un hechizo que no sea criatura, esta criatura obtiene +1/+1 hasta el final del turno.)", Carta: "Adepta en crioteoría (FRA)",
+		Secciones: []Seccion{
+			queHace("Cada vez que lanzas un hechizo que no sea de criatura, esta criatura obtiene +1/+1 hasta el final del turno (702.108a)."),
+			detalles("Se dispara al lanzar el hechizo, así que da igual que luego lo contrarresten (601.2i). Si una criatura tiene destreza varias veces, cada una se dispara por separado (702.108b)."),
+			ojo("Lanzar la copia del hechizo de una criatura preparada también la dispara. Ver escenario E26."),
+		},
+		Alias:        []string{"destreza", "prowess"},
+		Relacionadas: []string{"preparada"},
+	},
+
+	// --- Tanda 2: mecánicas de pocas cartas en esas colecciones ---
+	{
+		ID: "afinidad", Tipo: Habilidad, Nombre: "Afinidad", Ingles: "Affinity", Reglas: "702.41",
+		Impreso: "Afinidad por Elfos. (Te cuesta {1} menos lanzar este hechizo por cada Elfo que controlas.)", Carta: "Guardas con mal genio (HOB)",
+		Secciones: []Seccion{
+			queHace("«Afinidad por [algo]»: el hechizo cuesta {1} menos por cada [algo] que controles (702.41a)."),
+			detalles("Solo rebaja el maná genérico: los símbolos de color hay que pagarlos, y su valor de maná no cambia (ruling oficial). Si un hechizo tiene varias afinidades, se aplican todas (702.41b)."),
+		},
+		Alias: []string{"afinidad", "affinity"},
+	},
+	{
+		ID: "estallido-solar", Tipo: Habilidad, Nombre: "Estallido solar", Ingles: "Sunburst", Reglas: "702.44",
+		Impreso: "Estallido solar. (Este artefacto entra con un contador de carga sobre él por cada color de maná usado para lanzarlo.)", Carta: "Explosivos diseñados (TRK)",
+		Secciones: []Seccion{
+			queHace("Entra con un contador por cada color de maná que usaste para lanzarlo: contadores +1/+1 si entra como criatura y contadores de carga si no (702.44a)."),
+			detalles("Solo funciona si entra desde la pila al resolverse como hechizo (702.44b). Como hay cinco colores, como mucho son 5 contadores (105.1). El maná incoloro no es un color y no suma (ruling oficial)."),
+		},
+		Alias: []string{"estallido solar", "sunburst"},
+	},
+	{
+		ID: "agotar", Tipo: Habilidad, Nombre: "Agotar", Ingles: "Exhaust", Reglas: "702.177",
+		Impreso: "Agotar — {5}{B}: Regresa la carta de criatura o planeswalker objetivo de tu cementerio al campo de batalla. Pon un contador +1/+1 sobre Liliana. Activa esto solo como un conjuro. (Activa cada habilidad de agotar solo una vez.)", Carta: "Liliana, la Arrepentida (FRA)",
+		Secciones: []Seccion{
+			queHace("La habilidad activada que empieza por «Agotar —» solo se puede activar una vez (702.177a)."),
+			detalles("Si el permanente sale del campo de batalla y vuelve, es un objeto nuevo y puedes volver a activarla (400.7, ruling oficial). Por lo demás, se activa en el momento normal de cualquier habilidad (ruling oficial)."),
+		},
+		Alias: []string{"agotar", "exhaust"},
+	},
+	{
+		ID: "convocar", Tipo: Habilidad, Nombre: "Convocar", Ingles: "Convoke", Reglas: "702.51",
+		Impreso: "Convocar. (Tus criaturas pueden ayudar a lanzar este hechizo. Cada criatura que gires al lanzar este hechizo cuenta como un pago de {1} o de un maná del color de esa criatura.)", Carta: "Winter, buen compañero (FRA)",
+		Secciones: []Seccion{
+			queHace("Al lanzar el hechizo, por cada maná de color de su coste puedes girar una criatura tuya enderezada de ese color en vez de pagarlo, y por cada maná genérico, cualquier criatura tuya enderezada (702.51a)."),
+			detalles("No es un coste alternativo: se aplica cuando ya se sabe el coste total (702.51b). Una criatura multicolor paga {1} o un maná de uno de sus colores (ruling oficial)."),
+			ojo("Puedes girar criaturas que acaban de llegar, y girar una criatura que ataca o bloquea no la saca del combate. Ver escenario E34."),
+		},
+		Alias:        []string{"convocar", "convoke"},
+		Relacionadas: []string{"mareo-de-invocacion"},
+	},
+	{
+		ID: "regalar", Tipo: Habilidad, Nombre: "Regalar", Ingles: "Gift", Reglas: "702.174",
+		Impreso: `Regala un Tesoro. (Puedes ofrecer un regalo a un oponente al lanzar este hechizo. Si lo haces, ese oponente crea una ficha de Tesoro antes de los otros efectos. Es un artefacto con "{T}, sacrificar esta ficha: Agrega un maná de cualquier color".)`, Carta: "Plan de Bilbo (HOB)",
+		Secciones: []Seccion{
+			queHace("Al lanzar el hechizo puedes elegir a un oponente como coste adicional: le ofreces el regalo (702.174a, 702.174k). A cambio, la carta hace algo más, como dice su texto."),
+			detalles("En un instantáneo o conjuro, el oponente recibe el regalo al resolverse, antes que el resto de efectos; en un permanente, cuando entra (702.174b, 702.174j). Según la carta, el oponente crea un Tesoro (702.174h) o una Comida (702.174d), roba una carta (702.174e)… Ver escenario E37."),
+		},
+		Alias:        []string{"regalar", "regala", "regalo", "ofrecer un regalo", "gift"},
+		Relacionadas: []string{"tesoro", "comida"},
+	},
+	{
+		ID: "tripular", Tipo: Habilidad, Nombre: "Tripular", Ingles: "Crew", Reglas: "702.122",
+		Impreso: "Tripular 2. (Girar cualquier cantidad de criaturas que controlas con una fuerza total de 2 o más: Este Vehículo se convierte en una criatura artefacto hasta el final del turno.)", Carta: "Barcaza dorada (HOB)",
+		Secciones: []Seccion{
+			queHace("«Tripular N»: giras otras criaturas tuyas enderezadas con fuerza total N o más y el Vehículo pasa a ser una criatura artefacto hasta el final del turno (702.122a)."),
+			detalles("Se puede activar siempre que tengas prioridad (117.1b). Para atacar con él tiene que ser una criatura al empezar el paso de declarar atacantes: tripúlalo como muy tarde en el inicio del combate (ruling oficial)."),
+			ojo("Puedes tripular con criaturas que acaban de llegar, pero el Vehículo solo ataca si lo controlas desde el comienzo de tu turno. Ver escenario E35."),
+		},
+		Alias:        []string{"tripular", "tripula", "crew", "vehículo", "vehicle"},
+		Relacionadas: []string{"mareo-de-invocacion", "pertrechar"},
+	},
+
 	// ===================== ACCIONES (701) =====================
 	{
 		ID: "adivinar", Tipo: Accion, Nombre: "Adivinar", Ingles: "Scry", Reglas: "701.22",
@@ -317,6 +459,162 @@ var contenido = []Entrada{
 		Relacionadas: []string{"ficha", "investigar"},
 	},
 
+	// --- Tanda 2 (v1.23.0) ---
+	{
+		ID: "empoderar-a-jace", Tipo: Accion, Nombre: "Empoderar a Jace", Ingles: "Empower Jace", Reglas: "701.71",
+		Impreso: `Empodera a Jace 2. (Pon dos contadores de lealtad sobre una ficha de Jace que controlas. Si no controlas una, primero crea una ficha de planeswalker Jace azul con "[−1]: Escruta 1" y "[−3]: Roba una carta".)`, Carta: "Ascenso académico (FRA)",
+		Secciones: []Seccion{
+			queHace("Si no controlas una ficha de planeswalker Jace, creas una azul con 0 lealtad y dos habilidades: «[−1]: Escruta 1» y «[−3]: Roba una carta». Después eliges una ficha de Jace que controles y le pones N contadores de lealtad (701.71a)."),
+			detalles("Si ya tienes una ficha de Jace, no creas otra: tu ficha recibe los contadores (701.71a). No sirve para poner contadores en un Jace que sea una carta (ruling oficial). Sus habilidades se usan como las de cualquier planeswalker: en tu fase principal, con la pila vacía y una por turno (606.3). Ver escenario E24."),
+		},
+		Alias:        []string{"empoderar a jace", "empodera", "empower jace", "jace", "ficha de jace"},
+		Relacionadas: []string{"escrutar", "ficha"},
+	},
+	{
+		ID: "enrolar", Tipo: Accion, Nombre: "Enrolar", Ingles: "Amass", Reglas: "701.47",
+		Impreso: "Siempre que una carta de criatura deje tu cementerio, enrola 1 Trasgo.", Carta: "Por un camino tortuoso (HOB)",
+		Secciones: []Seccion{
+			queHace("«Enrola N [tipo]»: si no controlas una criatura Ejército, creas una ficha de criatura Ejército negra 0/0 de ese tipo. Después eliges un Ejército que controles y le pones N contadores +1/+1; si no era de ese tipo, pasa a serlo además de lo que ya era (701.47a)."),
+			detalles("La ficha 0/0 no muere antes de recibir los contadores: ver escenario E22. Cuenta como que enrolaste aunque algo no se pudiera hacer (701.47b)."),
+		},
+		Alias:        []string{"enrolar", "enrola", "amass", "ejército", "army"},
+		Relacionadas: []string{"ficha", "acciones-basadas-en-estado"},
+	},
+	{
+		ID: "alistar", Tipo: Accion, Nombre: "Alistar", Ingles: "Recruit", Reglas: "701.70",
+		Impreso: "Siempre que esta criatura entre o ataque, alista. (Roba una carta y luego descarta una carta. Si descartaste una carta que no sea tierra, crea una ficha de criatura Soldado Humano blanca 1/1.)", Carta: "Compañía de Bardo (HOB)",
+		Secciones: []Seccion{
+			queHace("Robas una carta y luego descartas una. Si la que descartas no es una tierra, creas una ficha de criatura Soldado Humano blanca 1/1 (701.70a)."),
+			ojo("Si descartas una tierra, no hay ficha (701.70a)."),
+		},
+		Alias:        []string{"alistar", "alista", "recruit"},
+		Relacionadas: []string{"ficha"},
+	},
+	{
+		ID: "asimilar", Tipo: Accion, Nombre: "Asimilar", Ingles: "Assimilate", Reglas: "701.72",
+		Impreso: "Al comienzo de tu paso final, asimila la carta de criatura objetivo de un cementerio. (Ponla en el campo de batalla bajo tu control con un contador +1/+1. Es una criatura artefacto Borg y pierde todos los otros tipos de criatura.)", Carta: "La muerte es irrelevante (TRK)",
+		Secciones: []Seccion{
+			queHace("Asimilar un permanente es ganar su control y ponerle un contador +1/+1; pasa a ser una criatura artefacto Borg (701.72a). Si es una carta de otra zona, como un cementerio, la pones en el campo de batalla bajo tu control con un contador +1/+1, como criatura artefacto Borg (701.72b)."),
+			detalles("Pierde sus otros tipos de criatura, pero conserva el resto de sus tipos (205.1b). Si después sale del campo de batalla, va a la zona de su propietario (400.3)."),
+			ojo("Si acabas de ganar su control, no puede atacar este turno salvo que tenga prisa. Ver escenario E28."),
+		},
+		Alias:        []string{"asimilar", "asimila", "assimilate", "borg"},
+		Relacionadas: []string{"mareo-de-invocacion"},
+	},
+	{
+		ID: "contemplar", Tipo: Accion, Nombre: "Contemplar", Ingles: "Behold", Reglas: "701.4",
+		Impreso: "Como coste adicional para lanzar este hechizo, contempla un Jace o paga {1}. (Para contemplar un Jace, elige un Jace que controlas o muestra una carta de Jace de tu mano.)", Carta: "Contraesculpir (FRA)",
+		Secciones: []Seccion{
+			queHace("«Contemplar un [algo]» es mostrar una carta así de tu mano o elegir un permanente así que controles (701.4a)."),
+			detalles("La carta que muestras se queda en tu mano. Lo que cuenta es si cumplía la condición al contemplarla, aunque después cambie (701.4b)."),
+		},
+		Alias:        []string{"contemplar", "contempla", "behold"},
+		Relacionadas: []string{"empoderar-a-jace"},
+	},
+
+	// --- Tanda 2: mecánicas de pocas cartas en esas colecciones ---
+	{
+		ID: "duplicar", Tipo: Accion, Nombre: "Duplicar", Ingles: "Double", Reglas: "701.10",
+		Impreso: "Duplica tu total de vidas.", Carta: "Larga vida y prosperidad (TRK)",
+		Secciones: []Seccion{
+			queHace("Duplicar la fuerza de una criatura le da +X/+0, donde X es su fuerza en ese momento; con la resistencia, igual (701.10b). Duplicar tu total de vidas es ganar (o perder) lo necesario para que quede en el doble (701.10d). Duplicar unos contadores es recibir tantos como ya había (701.10e)."),
+			detalles("La fuerza duplicada no queda fijada: es un +X/+0 calculado una vez, así que lo que la criatura gane después no se duplica (701.10a, 701.10b). Ver escenario E36. Con la vida en negativo, duplicarla te deja aún más abajo (701.10d)."),
+		},
+		Alias: []string{"duplicar", "duplica", "doblar", "double"},
+	},
+	{
+		ID: "curar", Tipo: Accion, Nombre: "Curar (daño)", Ingles: "Heal", Reglas: "701.69",
+		Impreso: "…todo el daño que ya se le hubiera hecho se cura.", Carta: "Dr. McCoy, cirujano arisco (TRK)",
+		Secciones: []Seccion{
+			queHace("Curar el daño de un permanente es quitarle el daño que tiene marcado. Si un efecto dice que el daño «se cura», se le quita todo (701.69a)."),
+			detalles("El daño marcado se borra solo al final de cada turno (514.2); curarlo antes sirve para que aguante más daño ese mismo turno."),
+		},
+		Alias:        []string{"curar", "cura", "se cura", "heal", "daño marcado"},
+		Relacionadas: []string{"dano-letal"},
+	},
+	{
+		ID: "explorar", Tipo: Accion, Nombre: "Explorar", Ingles: "Explore", Reglas: "701.44",
+		Impreso: "…esa criatura explora. (Muestra la primera carta de tu biblioteca. Pon esa carta en tu mano si es una tierra. De lo contrario, pon un contador +1/+1 sobre la criatura y luego devuelve la carta a su sitio o ponla en tu cementerio.)", Carta: "Capitana Kathryn Janeway (TRK)",
+		Secciones: []Seccion{
+			queHace("Muestras la primera carta de tu biblioteca. Si es una tierra, va a tu mano. Si no, la criatura que explora recibe un contador +1/+1 y eliges si dejas la carta encima o la pones en tu cementerio (701.44a)."),
+			detalles("Si la criatura ya no está en el campo de batalla, explora igual, pero no recibe el contador (701.44c, ruling oficial). Cuenta como que exploró aunque algo no se pudiera hacer (701.44b)."),
+		},
+		Alias: []string{"explorar", "explora", "explore"},
+	},
+	{
+		ID: "descubrir", Tipo: Accion, Nombre: "Descubrir", Ingles: "Discover", Reglas: "701.57",
+		Impreso: "…descubre 5. (Exilia cartas de la parte superior de tu biblioteca hasta que exilies una carta que no sea tierra con valor de maná de 5 o menos. Lánzala sin pagar su coste de maná o ponla en tu mano. Pon el resto en el fondo en un orden aleatorio.)", Carta: "USS Discovery, en alerta negra (TRK)",
+		Secciones: []Seccion{
+			queHace("«Descubre N»: exilias cartas de arriba de tu biblioteca hasta exiliar una que no sea tierra con valor de maná N o menos. Puedes lanzarla sin pagar su coste de maná; si no, va a tu mano. El resto va al fondo en orden aleatorio (701.57a)."),
+			detalles("Cuenta como que descubriste aunque algo no se pudiera hacer (701.57b). La última carta exiliada, si tiene valor de maná N o menos, es la «carta descubierta», la lances o no (701.57c)."),
+		},
+		Alias: []string{"descubrir", "descubre", "discover"},
+	},
+
+	// ===================== PALABRAS DE HABILIDAD (207.2c) =====================
+	// No tienen reglas propias: se explica qué piden las cartas que las llevan (texto Oracle)
+	// y la ficha lo avisa en «Ojo» (ojoPalabra).
+	{
+		ID: "aterrizaje", Tipo: PalabraHabilidad, Nombre: "Aterrizaje", Ingles: "Landfall", Reglas: "207.2c",
+		Impreso: "Aterrizaje — Siempre que una tierra que controlas entre, …", Carta: "Capitana Michael Burnham (TRK)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que se disparan cada vez que una tierra que controlas entra al campo de batalla."),
+			detalles("Vale cualquier tierra que entre bajo tu control, no solo la que juegas en tu turno: también las que pone en el campo un efecto."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"aterrizaje", "landfall"},
+	},
+	{
+		ID: "mundos-desconocidos", Tipo: PalabraHabilidad, Nombre: "Mundos desconocidos", Ingles: "Strange new worlds", Reglas: "207.2c",
+		Impreso: "Mundos desconocidos — Muestra las X primeras cartas de tu biblioteca, donde X es la cantidad de tierras con un nombre distinto que controlas…", Carta: "Línea temporal ramificada (TRK)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que cuentan cuántas tierras con nombre distinto controlas."),
+			detalles("Dos tierras con el mismo nombre, como dos Islas básicas, cuentan una sola vez (201.2a). Ver escenario E31."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"mundos desconocidos", "strange new worlds", "tierras con nombre distinto"},
+	},
+	{
+		ID: "federacion", Tipo: PalabraHabilidad, Nombre: "Federación", Ingles: "Federation", Reglas: "207.2c",
+		Impreso: "Federación — Cuando Hoshi Sato entre, mira las X primeras cartas de tu biblioteca, donde X es la cantidad de tipos de criatura entre las criaturas que no sean Borg que controlas…", Carta: "Hoshi Sato, exolingüista (TRK)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que cuentan cuántos tipos de criatura distintos hay entre tus criaturas que no son Borg."),
+			detalles("Cada tipo cuenta una vez, y las criaturas Borg no aportan nada aunque tengan otros tipos (ruling oficial). Ver escenario E32."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"federación", "federation", "tipos de criatura"},
+	},
+	{
+		ID: "umbral", Tipo: PalabraHabilidad, Nombre: "Umbral", Ingles: "Threshold", Reglas: "207.2c, Glosario",
+		Impreso: "Umbral — Mientras haya siete o más cartas en tu cementerio, …", Carta: "Invocadora de lo nulo (FRA)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que solo funcionan si tienes siete o más cartas en tu cementerio."),
+			detalles("Solo cuenta tu cementerio. Antes era una palabra clave; hoy es una palabra de habilidad y las cartas antiguas tienen el texto actualizado (Glosario)."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"umbral", "threshold", "siete cartas"},
+	},
+	{
+		ID: "ferocidad", Tipo: PalabraHabilidad, Nombre: "Ferocidad", Ingles: "Ferocious", Reglas: "207.2c",
+		Impreso: "Ferocidad — Al comienzo del combate en tu turno, si controlas una criatura con fuerza de 4 o más, …", Carta: "Conejo pequeño y travieso (HOB)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que piden que controles una criatura con fuerza 4 o más."),
+			detalles("Vale cualquier criatura que controles con fuerza 4 o más, incluida la propia carta si la tiene."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"ferocidad", "ferocious", "fuerza 4"},
+	},
+	{
+		ID: "dominio", Tipo: PalabraHabilidad, Nombre: "Dominio", Ingles: "Domain", Reglas: "207.2c",
+		Impreso: "Dominio — La fuerza de Fblthp es igual a la cantidad de tipos de tierra básica entre las tierras que controlas.", Carta: "Fblthp, se sabe el camino (FRA)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que cuentan cuántos tipos de tierra básica (Llanura, Isla, Pantano, Montaña y Bosque) hay entre las tierras que controlas."),
+			detalles("Se cuentan tipos, no tierras: como mucho 5. Una tierra con dos tipos básicos aporta los dos, y los tipos de tierra que no son básicos no suman (205.3i, ruling oficial)."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"dominio", "domain", "tipos de tierra básica"},
+	},
+
 	// ===================== CONCEPTOS =====================
 	{
 		ID: "pila", Tipo: Concepto, Nombre: "Pila", Ingles: "Stack", Reglas: "405.1, 405.2, 405.5",
@@ -419,6 +717,49 @@ var contenido = []Entrada{
 			detalles("Primero decide el jugador que empieza y luego los demás. Puedes repetir hasta que tu mano fuera a quedarse en 0 cartas (103.5)."),
 		},
 		Alias: []string{"mulligan", "mano inicial"},
+	},
+
+	// --- Tanda 2 (v1.23.0) ---
+	{
+		ID: "preparada", Tipo: Concepto, Nombre: "Preparada", Ingles: "Prepared", Reglas: "723.3a, 723.3c",
+		Impreso: "Esta criatura entra preparada. (Mientras esta criatura esté preparada, puedes lanzar una copia de su hechizo. Si lo haces, deja de estarlo.)", Carta: "Ángel bendito por las flores (FRA)",
+		Secciones: []Seccion{
+			queEs("Algunas cartas de criatura de FRA llevan dentro un segundo recuadro con un hechizo, un conjuro o un instantáneo (723.1, 723.2a). Mientras la criatura está preparada, puedes lanzar una copia de ese hechizo, que espera en el exilio; al lanzarla, la criatura deja de estar preparada (723.3c)."),
+			comoFunciona("Se prepara cuando un efecto lo dice: «entra preparada», «se prepara» (723.3a). No puede prepararse si ya lo está (723.3a), y algunos efectos le quitan la preparación (723.3b). La carta nunca se lanza como su hechizo: lo que se lanza es la copia (723.3); en cualquier otra zona es solo una carta de criatura (723.4)."),
+			detalles("La copia sigue las reglas normales de su tipo: un conjuro, en tu fase principal con la pila vacía (117.1a). Solo puede lanzarla quien controla ahora la criatura (ruling oficial)."),
+			ojo("Si la criatura sale del campo de batalla o deja de estar preparada, la copia desaparece. Ver escenario E25."),
+		},
+		Alias:        []string{"preparada", "preparado", "preparar", "se prepara", "prepared", "prepare"},
+		Relacionadas: []string{"destreza"},
+	},
+	{
+		ID: "dilema", Tipo: Concepto, Nombre: "Enfrentarse a un dilema", Ingles: "Face a dilemma", Reglas: "700.17",
+		Impreso: "Siempre que te enfrentes a un dilema, cada oponente pierde 2 vidas y tú ganas 2 vidas. (Te enfrentas a un dilema en cuanto eliges uno o más modos para un hechizo o habilidad.)", Carta: "Elim Garak, un simple sastre (TRK)",
+		Secciones: []Seccion{
+			queEs("Te enfrentas a un dilema cada vez que eliges uno o más modos para un hechizo o habilidad (700.17), por ejemplo en uno que dice «elige uno:»."),
+			detalles("Lo que se cuenta son los hechizos y habilidades en los que eliges modos, no los modos (700.17). Ver escenario E29. Da igual que luego el hechizo se resuelva o no (ruling oficial)."),
+		},
+		Alias: []string{"dilema", "enfrentarse a un dilema", "te enfrentas a un dilema", "face a dilemma", "modos", "modal"},
+	},
+	{
+		ID: "tesoro", Tipo: Concepto, Nombre: "Tesoro", Ingles: "Treasure", Reglas: "111.10a",
+		Impreso: `Siempre que otra criatura muera, crea una ficha de Tesoro. (Es un artefacto con "{T}, sacrificar esta ficha: Agrega un maná de cualquier color".)`, Carta: "Gran Nagus Zek (TRK)",
+		Secciones: []Seccion{
+			queEs("Una ficha de artefacto incolora con «{T}, sacrificar esta ficha: Agrega un maná de cualquier color» (111.10a)."),
+			detalles("No es una criatura, así que puedes usarla el mismo turno en que la creas. Ver escenario E33."),
+		},
+		Alias:        []string{"tesoro", "treasure"},
+		Relacionadas: []string{"ficha", "sacrificar", "comida"},
+	},
+	{
+		ID: "comida", Tipo: Concepto, Nombre: "Comida", Ingles: "Food", Reglas: "111.10b",
+		Impreso: `Cuando Neelix entre, crea una ficha de Comida. (Es un artefacto con "{2}, {T}, sacrificar esta ficha: Ganas 3 vidas".)`, Carta: "Neelix, da apoyo moral (TRK)",
+		Secciones: []Seccion{
+			queEs("Una ficha de artefacto incolora con «{2}, {T}, sacrificar esta ficha: Ganas 3 vidas» (111.10b)."),
+			detalles("Como el Tesoro, no es una criatura: puedes usarla el mismo turno en que la creas (302.6)."),
+		},
+		Alias:        []string{"comida", "food"},
+		Relacionadas: []string{"tesoro", "ficha"},
 	},
 
 	// ===================== ESCENARIOS =====================
@@ -533,5 +874,191 @@ var contenido = []Entrada{
 			porQue("El daño de luchar no es daño de combate (701.14d), y arrolla solo funciona con daño de combate al atacar (702.19a). Toque mortal se aplica a cualquier daño (702.2b)."),
 		},
 		Relacionadas: []string{"luchar", "arrolla", "toque-mortal"},
+	},
+
+	// --- Tanda 2 (v1.23.0) ---
+	{
+		ID: "e15", Tipo: Escenario, Nombre: "Acabo de jugar una criatura. ¿Puedo girarla para pertrechar mi Astronave?",
+		Secciones: []Seccion{
+			solucion("**Sí.** El mareo de invocación no lo impide."),
+			porQue("El mareo solo impide atacar y activar habilidades de la propia criatura con {T} o {Q} en su coste (302.6). Pertrechar es una habilidad de la Astronave y su coste es girar otra criatura (702.184a)."),
+		},
+		Relacionadas: []string{"pertrechar", "mareo-de-invocacion"},
+	},
+	{
+		ID: "e16", Tipo: Escenario, Nombre: "Mi Astronave llega este turno a 6+ y pasa a ser una criatura. La tengo desde el turno pasado. ¿Puede atacar?",
+		Secciones: []Seccion{
+			solucion("**Sí.** Lo que cuenta es desde cuándo la controlas, no desde cuándo es una criatura."),
+			porQue("Una criatura puede atacar si la controlas de forma continua desde el comienzo de tu turno (302.6). Con N o más contadores de carga es una criatura además de sus otros tipos (722.2b)."),
+		},
+		Relacionadas: []string{"pertrechar", "mareo-de-invocacion"},
+	},
+	{
+		ID: "e17", Tipo: Escenario, Nombre: "¿Puedo pertrechar varias veces en el mismo turno?",
+		Secciones: []Seccion{
+			solucion("**Sí**, girando cada vez una criatura distinta que esté enderezada. Los contadores se suman."),
+			porQue("Pertrechar no tiene límite por turno: solo exige girar otra criatura enderezada y hacerlo como un conjuro (702.184a, 602.5d). Se puede activar tenga los contadores que tenga (722.4)."),
+		},
+		Relacionadas: []string{"pertrechar"},
+	},
+	{
+		ID: "e18", Tipo: Escenario, Nombre: "Lanzo un conjuro con transpórteme desde mi cementerio y me lo contrarrestan. ¿Vuelve al cementerio?",
+		Secciones: []Seccion{
+			solucion("**No, se exilia.** Y la criatura que devolviste a tu mano se queda en tu mano."),
+			porQue("Si pagaste el coste de transpórteme, la carta se exilia en vez de ir a cualquier otro sitio cuando sale de la pila (702.196a). Devolver la criatura era parte del coste, y lo pagado no se recupera (701.6b)."),
+		},
+		Relacionadas: []string{"transporteme", "contrarrestar"},
+	},
+	{
+		ID: "e19", Tipo: Escenario, Nombre: "¿Puedo lanzar en el turno del rival un conjuro con retrospectiva o transpórteme?",
+		Secciones: []Seccion{
+			solucion("**No.** Se lanza desde el cementerio, pero en el momento normal de su tipo: un conjuro, solo en tu fase principal con la pila vacía. Un instantáneo, sí, cuando quieras."),
+			porQue("Retrospectiva y transpórteme solo cambian desde dónde se lanza y qué cuesta (702.34a, 702.196a). Cuándo se puede lanzar lo marcan las reglas normales (117.1a)."),
+		},
+		Relacionadas: []string{"retrospectiva", "transporteme"},
+	},
+	{
+		ID: "e20", Tipo: Escenario, Nombre: "Tengo una criatura con destreza y me contrarrestan el instantáneo que lancé. ¿Recibe el +1/+1?",
+		Secciones: []Seccion{
+			solucion("**Sí.** Destreza se dispara al lanzar el hechizo, así que el +1/+1 llega aunque el hechizo no se resuelva."),
+			porQue("Destreza se dispara cuando lanzas un hechizo que no es de criatura (702.108a), y eso ocurre en cuanto el hechizo queda lanzado, antes de que nadie pueda responder (601.2i)."),
+		},
+		Relacionadas: []string{"destreza", "contrarrestar"},
+	},
+	{
+		ID: "e21", Tipo: Escenario, Nombre: "Mi carta dice «siempre que actives una habilidad de ciclo». ¿Cuenta el ciclo de tierras básicas?",
+		Secciones: []Seccion{
+			solucion("**Sí.**"),
+			porQue("Las variantes «ciclo de [tipo]» son habilidades de ciclo y sus costes son costes de ciclo (702.29f)."),
+		},
+		Relacionadas: []string{"ciclo"},
+	},
+	{
+		ID: "e22", Tipo: Escenario, Nombre: "Enrolo 2 Trasgos sin tener un Ejército. ¿La ficha 0/0 muere antes de recibir los contadores?",
+		Secciones: []Seccion{
+			solucion("**No.** La ficha se crea y recibe los dos contadores en el mismo efecto: acaba siendo una 2/2."),
+			porQue("Enrolar crea la ficha y le pone los contadores en un solo proceso (701.47a). Las acciones basadas en estado, que son las que mandan una 0/0 al cementerio, solo se comprueban cuando alguien fuera a recibir prioridad (704.3, 704.5f)."),
+		},
+		Relacionadas: []string{"enrolar", "acciones-basadas-en-estado"},
+	},
+	{
+		ID: "e23", Tipo: Escenario, Nombre: "Ya tengo un Ejército y enrolo Trasgos. ¿Creo otro Ejército?",
+		Secciones: []Seccion{
+			solucion("**No.** Los contadores van al Ejército que ya tienes, que, si no era Trasgo, pasa a serlo también."),
+			porQue("La ficha solo se crea si no controlas ningún Ejército. Si controlas uno, recibe los contadores y se le añade el tipo (701.47a)."),
+		},
+		Relacionadas: []string{"enrolar"},
+	},
+	{
+		ID: "e24", Tipo: Escenario, Nombre: "Acabo de crear la ficha de Jace. ¿Puedo usar ya su habilidad?",
+		Secciones: []Seccion{
+			solucion("**Sí, si estás en tu fase principal con la pila vacía**: los planeswalkers no tienen mareo de invocación. Si la creaste en el turno del rival, espera a tu fase principal."),
+			porQue("Una habilidad de lealtad se activa en tu fase principal, con la pila vacía y solo una por turno en cada planeswalker (606.3). El mareo de invocación solo afecta a criaturas (302.6)."),
+		},
+		Relacionadas: []string{"empoderar-a-jace", "mareo-de-invocacion"},
+	},
+	{
+		ID: "e25", Tipo: Escenario, Nombre: "Mi criatura preparada muere sin que haya lanzado su hechizo. ¿Puedo lanzarlo después?",
+		Secciones: []Seccion{
+			solucion("**No.** La copia solo espera en el exilio mientras la criatura siga en el campo de batalla y preparada. Si no, desaparece."),
+			porQue("La copia permanece en el exilio solo mientras el permanente siga preparado en el campo de batalla (723.3c). Después se aplica la regla general: una copia de un hechizo fuera de la pila deja de existir (704.5e)."),
+		},
+		Relacionadas: []string{"preparada"},
+	},
+	{
+		ID: "e26", Tipo: Escenario, Nombre: "Lanzo la copia del hechizo de mi criatura preparada. ¿Dispara la destreza de mis criaturas?",
+		Secciones: []Seccion{
+			solucion("**Sí.** Lanzar la copia es lanzar un hechizo, y en FRA esos hechizos son conjuros o instantáneos, no criaturas."),
+			porQue("La copia se lanza (723.3c), y destreza se dispara cada vez que lanzas un hechizo que no es de criatura (702.108a)."),
+		},
+		Relacionadas: []string{"preparada", "destreza"},
+	},
+	{
+		ID: "e27", Tipo: Escenario, Nombre: "Ya tengo una historia sempiterna y pierdo dos de mis artefactos. ¿La pierdo?",
+		Secciones: []Seccion{
+			solucion("**No.** Es para el resto de la partida."),
+			porQue("Historiado te da la historia sempiterna «durante el resto del juego» (702.195a), y es una marca del jugador (702.195b)."),
+		},
+		Relacionadas: []string{"historiado"},
+	},
+	{
+		ID: "e28", Tipo: Escenario, Nombre: "Asimilo una criatura del rival. ¿Puede atacar este turno? Y si muere, ¿a qué cementerio va?",
+		Secciones: []Seccion{
+			solucion("**No puede atacar este turno** (salvo que tenga prisa), porque acabas de ganar su control. Si muere, va **al cementerio del rival**, su propietario."),
+			porQue("Asimilar te da su control (701.72a), y una criatura no puede atacar si no la controlas desde el comienzo de tu turno (302.6). Todo va al cementerio de su propietario (400.3)."),
+		},
+		Relacionadas: []string{"asimilar", "mareo-de-invocacion", "prisa"},
+	},
+	{
+		ID: "e29", Tipo: Escenario, Nombre: "Lanzo un hechizo modal y elijo dos modos. ¿Me enfrento a dos dilemas?",
+		Secciones: []Seccion{
+			solucion("**No, a uno.** Cuenta cada hechizo o habilidad en el que eliges modos, no cada modo."),
+			porQue("Te enfrentas a un dilema cuando eliges uno o más modos para un hechizo o habilidad (700.17)."),
+		},
+		Relacionadas: []string{"dilema"},
+	},
+	{
+		ID: "e30", Tipo: Escenario, Nombre: "Alisto y descarto una tierra. ¿Creo el Soldado?",
+		Secciones: []Seccion{
+			solucion("**No.** La ficha solo se crea si descartas una carta que no sea tierra. Puedes descartar la carta que acabas de robar."),
+			porQue("Alistar es robar y luego descartar una carta, y solo si la descartada no es tierra creas la ficha (701.70a)."),
+		},
+		Relacionadas: []string{"alistar"},
+	},
+	{
+		ID: "e31", Tipo: Escenario, Nombre: "Tengo dos Islas básicas y un Bosque. ¿Cuántas tierras con nombre distinto cuento para mundos desconocidos?",
+		Secciones: []Seccion{
+			solucion("**Dos.** Las dos Islas tienen el mismo nombre y cuentan una vez."),
+			porQue("Dos objetos tienen el mismo nombre si comparten alguno (201.2a). El nombre que cuenta es el inglés, aunque la carta esté en otro idioma (201.2)."),
+		},
+		Relacionadas: []string{"mundos-desconocidos"},
+	},
+	{
+		ID: "e32", Tipo: Escenario, Nombre: "Controlo una criatura que es Humano y Soldado, otra que es Humano y Oficial, y una criatura Borg. ¿Cuánto vale X en federación?",
+		Secciones: []Seccion{
+			solucion("**3**: Humano, Soldado y Oficial. Humano cuenta una sola vez y la criatura Borg no cuenta."),
+			porQue("Federación no tiene reglas propias (207.2c). Las cartas cuentan los «tipos de criatura entre las criaturas que no sean Borg», y cada tipo distinto suma una vez (ruling oficial)."),
+		},
+		Relacionadas: []string{"federacion"},
+	},
+	{
+		ID: "e33", Tipo: Escenario, Nombre: "¿Puedo usar un Tesoro el mismo turno en que lo creo?",
+		Secciones: []Seccion{
+			solucion("**Sí.**"),
+			porQue("El mareo de invocación solo afecta a criaturas (302.6), y el Tesoro es un artefacto (111.10a)."),
+		},
+		Relacionadas: []string{"tesoro", "mareo-de-invocacion"},
+	},
+	{
+		ID: "e34", Tipo: Escenario, Nombre: "¿Puedo girar para convocar una criatura que acabo de jugar? ¿Y una que está atacando?",
+		Secciones: []Seccion{
+			solucion("**Sí a las dos.** Y la que está atacando sigue en el combate y hace su daño."),
+			porQue("Convocar te deja girar criaturas tuyas enderezadas para pagar el hechizo (702.51a); no es una habilidad con {T} de la criatura, así que el mareo no lo impide (302.6). Girar una criatura que ya ataca no la saca del combate ni evita su daño (506.4b)."),
+		},
+		Relacionadas: []string{"convocar", "mareo-de-invocacion"},
+	},
+	{
+		ID: "e35", Tipo: Escenario, Nombre: "Acabo de jugar una criatura. ¿Puedo tripular con ella? ¿Y puede atacar el Vehículo?",
+		Secciones: []Seccion{
+			solucion("**Sí puedes tripular** con ella. El Vehículo puede atacar si lo controlas desde el comienzo de tu turno, aunque acabe de convertirse en criatura."),
+			porQue("El coste de tripular es girar otras criaturas tuyas, no una habilidad con {T} de esas criaturas (702.122a, 302.6). Para atacar, lo que cuenta es desde cuándo controlas el Vehículo (302.6, ruling oficial)."),
+		},
+		Relacionadas: []string{"tripular", "mareo-de-invocacion"},
+	},
+	{
+		ID: "e36", Tipo: Escenario, Nombre: "Duplico la fuerza de mi 3/3 y después le doy +2/+0. ¿Tiene fuerza 10 u 8?",
+		Secciones: []Seccion{
+			solucion("**8.** Duplicar le dio +3/+0 (se queda en 6) y el +2/+0 posterior no se duplica."),
+			porQue("Duplicar la fuerza da +X/+0, con X igual a la fuerza en el momento de duplicarla (701.10b). No fija la fuerza: es una modificación más que se suma a las otras (701.10a, 613.4c)."),
+		},
+		Relacionadas: []string{"duplicar"},
+	},
+	{
+		ID: "e37", Tipo: Escenario, Nombre: "Ofrezco el regalo y me contrarrestan el hechizo. ¿El rival recibe el regalo?",
+		Secciones: []Seccion{
+			solucion("**No.** Si el hechizo no se resuelve, no hay regalo."),
+			porQue("En un instantáneo o conjuro, el regalo se entrega al resolverse; si el hechizo es contrarrestado o sale de la pila sin resolverse, no ocurre (702.174j)."),
+		},
+		Relacionadas: []string{"regalar", "contrarrestar"},
 	},
 }

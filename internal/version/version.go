@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.21.1"
+const Version = "1.22.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,17 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.22.0",
+			Fecha:   "2026-12-05",
+			Cambios: []string{
+				"Nuevo Reglamento, cuarto acceso del menú del engranaje: las 18 habilidades evergreen, acciones como adivinar, escrutar o luchar, conceptos (pila, prioridad, mareo de invocación…) y 14 escenarios dudosos con su solución",
+				"Buscador en español y en inglés: «scry» encuentra Adivinar y «trample» Arrolla con sus escenarios; también sin tildes, mientras escribes y por número de regla",
+				"Cada explicación cita su regla de las Reglas Completas oficiales y cada nombre en español va con una carta en la que aparece impreso así",
+				"Funciona sin conexión, como el dado y el contador de vidas",
+				"Corregido el nombre del avatar «Arrollar», que ponía «Arroyar»",
+			},
+		},
 		{
 			Version: "1.21.1",
 			Fecha:   "2026-12-02",

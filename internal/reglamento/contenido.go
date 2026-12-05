@@ -1,0 +1,537 @@
+package reglamento
+
+// Contenido del reglamento, revisado por el usuario por tandas antes de programarlo.
+//
+// Para añadir una ficha (ver el método en reglamento.go):
+//   - Reglas: Comprehensive Rules vigentes (VersionReglas); cita la regla de cada afirmación
+//     entre paréntesis, "(702.19b)", y explícalo con palabras propias.
+//   - Nombre en español: búscalo impreso en cartas en español (Scryfall, lang:es) y guarda
+//     el texto en Impreso y la carta en Carta. Si no sale en ninguna carta: Habitual.
+//   - Alias: términos con los que alguien lo buscaría, en inglés y en español.
+//
+// Tanda 1 (v1.22.0): las 18 habilidades evergreen, 11 acciones, 10 conceptos y 14 escenarios.
+
+func queHace(t string, lista ...string) Seccion {
+	return Seccion{Titulo: "Qué hace", Texto: t, Lista: lista}
+}
+func queEs(t string, lista ...string) Seccion {
+	return Seccion{Titulo: "Qué es", Texto: t, Lista: lista}
+}
+func comoFunciona(t string) Seccion { return Seccion{Titulo: "Cómo funciona", Texto: t} }
+func detalles(t string) Seccion     { return Seccion{Titulo: "Detalles", Texto: t} }
+func ojo(t string) Seccion          { return Seccion{Titulo: "Ojo", Texto: t} }
+func solucion(t string) Seccion     { return Seccion{Titulo: "Solución", Texto: t} }
+func porQue(t string) Seccion       { return Seccion{Titulo: "Por qué", Texto: t} }
+
+var contenido = []Entrada{
+	// ===================== HABILIDADES (702) =====================
+	{
+		ID: "toque-mortal", Tipo: Habilidad, Nombre: "Toque mortal", Ingles: "Deathtouch", Reglas: "702.2",
+		Impreso: "Toque mortal.", Carta: "Moopsy (TRK)",
+		Secciones: []Seccion{
+			queHace("Cualquier cantidad de daño que haga a una criatura, aunque sea 1, la destruye (702.2b)."),
+			detalles("Vale para cualquier daño, no solo el de combate (702.2b). En combate y con arrolla, 1 punto ya cuenta como daño letal para poder pasar el resto (702.2c). Tenerlo dos veces no suma nada (702.2f)."),
+			ojo("No destruye criaturas indestructibles (702.12b). Al jugador solo le hace el daño normal."),
+		},
+		Alias:        []string{"toque mortal", "deathtouch"},
+		Relacionadas: []string{"arrolla", "indestructible", "luchar", "dano-letal"},
+	},
+	{
+		ID: "defensor", Tipo: Habilidad, Nombre: "Defensor", Ingles: "Defender", Reglas: "702.3",
+		Impreso: "Defensor.", Carta: "Manitas de la Flota Estelar (TRK)",
+		Secciones: []Seccion{
+			queHace("La criatura no puede atacar (702.3b)."),
+			ojo("Solo le impide atacar: puede bloquear y usar sus habilidades."),
+		},
+		Alias:        []string{"defensor", "defender"},
+		Relacionadas: []string{"vigilancia"},
+	},
+	{
+		ID: "dana-dos-veces", Tipo: Habilidad, Nombre: "Daña dos veces", Ingles: "Double strike", Reglas: "702.4",
+		Impreso: "Daña dos veces.", Carta: "Colona feroz (TRC)",
+		Secciones: []Seccion{
+			queHace("Hace su daño de combate dos veces: primero en un paso de daño extra (junto a las que dañan primero) y otra vez en el paso normal (702.4b)."),
+			detalles("Si le quitan la habilidad durante el primer paso, ya no hace daño en el segundo (702.4c). Con vínculo vital, ganas vida las dos veces, porque son dos daños (702.15b)."),
+		},
+		Alias:        []string{"daña dos veces", "doble daño", "double strike"},
+		Relacionadas: []string{"dana-primero", "arrolla"},
+	},
+	{
+		ID: "encantar", Tipo: Habilidad, Nombre: "Encantar", Ingles: "Enchant", Reglas: "702.5",
+		Impreso: "Encantar criatura.", Carta: "Involucionar (TRK)",
+		Secciones: []Seccion{
+			queHace("En las Auras, dice a qué se puede anexar y, por tanto, qué puede ser su objetivo al lanzarla (702.5a)."),
+			detalles("Si lo encantado deja de ser válido o desaparece, el Aura va al cementerio como acción basada en estado (704.5m)."),
+		},
+		Alias:        []string{"encantar", "aura", "enchant"},
+		Relacionadas: []string{"proteccion", "acciones-basadas-en-estado"},
+	},
+	{
+		ID: "equipar", Tipo: Habilidad, Nombre: "Equipar", Ingles: "Equip", Reglas: "702.6",
+		Impreso: "Equipar {2}.", Carta: "Bat'leth (TRK)",
+		Secciones: []Seccion{
+			queHace("«Equipar [coste]»: pagas el coste para anexar el Equipo a una criatura objetivo que controlas, solo cuando podrías lanzar un conjuro (702.6a): en tu fase principal y con la pila vacía (307.1)."),
+			detalles("Si la criatura equipada desaparece o deja de ser válida, el Equipo se queda en el campo de batalla sin anexar (704.5n) y puedes volver a equiparlo pagando el coste."),
+		},
+		Alias:        []string{"equipar", "equipo", "equip"},
+		Relacionadas: []string{"proteccion"},
+	},
+	{
+		ID: "dana-primero", Tipo: Habilidad, Nombre: "Daña primero", Ingles: "First strike", Reglas: "702.7",
+		Impreso: "Daña primero.", Carta: "Sulu, espadachín espacial (TRK)",
+		Secciones: []Seccion{
+			queHace("Hace su daño de combate en un paso de daño anterior, antes que las criaturas que no dañan primero (702.7b)."),
+			detalles("Si su daño mata a la otra criatura en ese primer paso, la otra ya no llega a hacer daño. Ver escenario E2."),
+		},
+		Alias:        []string{"daña primero", "primer golpe", "first strike"},
+		Relacionadas: []string{"dana-dos-veces"},
+	},
+	{
+		ID: "destello", Tipo: Habilidad, Nombre: "Destello", Ingles: "Flash", Reglas: "702.8",
+		Impreso: "Destello.", Carta: `Dr. Leonard "Bones" McCoy (TRK)`,
+		Secciones: []Seccion{
+			queHace("Puedes lanzar la carta en cualquier momento en que podrías lanzar un instantáneo (702.8a): en el turno del rival, durante el combate, en respuesta a algo…"),
+		},
+		Alias:        []string{"destello", "flash"},
+		Relacionadas: []string{"pila", "prioridad"},
+	},
+	{
+		ID: "vuela", Tipo: Habilidad, Nombre: "Vuela", Ingles: "Flying", Reglas: "702.9",
+		Impreso: "Vuela.", Carta: "Entidad cristalina (TRK)",
+		Secciones: []Seccion{
+			queHace("Solo puede ser bloqueada por criaturas que vuelan o tienen alcance (702.9b)."),
+			ojo("Una criatura que vuela sí puede bloquear a criaturas que no vuelan (702.9b)."),
+		},
+		Alias:        []string{"vuela", "volar", "flying", "voladora"},
+		Relacionadas: []string{"alcance", "amenaza"},
+	},
+	{
+		ID: "prisa", Tipo: Habilidad, Nombre: "Prisa", Ingles: "Haste", Reglas: "702.10",
+		Impreso: "Prisa.", Carta: "Tasha Yar, sin tiempo (TRK)",
+		Secciones: []Seccion{
+			queHace("Puede atacar y usar habilidades con {T} desde el turno en que la controlas, sin esperar (702.10b, 702.10c)."),
+		},
+		Alias:        []string{"prisa", "haste"},
+		Relacionadas: []string{"mareo-de-invocacion"},
+	},
+	{
+		ID: "antimaleficio", Tipo: Habilidad, Nombre: "Antimaleficio", Ingles: "Hexproof", Reglas: "702.11",
+		Impreso: "Antimaleficio, prisa.", Carta: "Enorme oso gigante (HOB)",
+		Secciones: []Seccion{
+			queHace("No puede ser objetivo de hechizos ni habilidades que controlan tus oponentes (702.11b)."),
+			detalles("Tú sí puedes hacerla objetivo de tus hechizos. Existe la variante «hexproof from [cualidad]», que solo protege de hechizos y habilidades con esa cualidad (702.11d)."),
+			ojo("Los efectos que no usan la palabra «objetivo» (p. ej. «destruye todas las criaturas») sí le afectan."),
+		},
+		Alias:        []string{"antimaleficio", "hexproof"},
+		Relacionadas: []string{"rebatir", "proteccion", "objetivo"},
+	},
+	{
+		ID: "indestructible", Tipo: Habilidad, Nombre: "Indestructible", Ingles: "Indestructible", Reglas: "702.12",
+		Impreso: "Vuela, indestructible.", Carta: "Asesino de planetas (TRC)",
+		Secciones: []Seccion{
+			queHace("No puede ser destruido: ni por efectos que dicen «destruye» ni por daño letal (702.12b)."),
+			ojo("Sí va al cementerio si su resistencia queda en 0 o menos (704.5f). También se puede exiliar o sacrificar, porque eso no es destruir (701.8b, 701.21a)."),
+		},
+		Alias:        []string{"indestructible"},
+		Relacionadas: []string{"destruir", "sacrificar", "exiliar", "toque-mortal"},
+	},
+	{
+		ID: "vinculo-vital", Tipo: Habilidad, Nombre: "Vínculo vital", Ingles: "Lifelink", Reglas: "702.15",
+		Impreso: "Vínculo vital.", Carta: "Vampira de sal (TRK)",
+		Secciones: []Seccion{
+			queHace("Cada vez que hace daño, ganas esa misma cantidad de vidas (702.15b)."),
+			detalles("Cuenta cualquier daño, no solo el de combate."),
+		},
+		Alias:        []string{"vínculo vital", "lifelink"},
+		Relacionadas: []string{"dana-dos-veces", "luchar"},
+	},
+	{
+		ID: "amenaza", Tipo: Habilidad, Nombre: "Amenaza", Ingles: "Menace", Reglas: "702.111",
+		Impreso: "Amenaza. (Esta criatura no puede ser bloqueada excepto por dos o más criaturas.)", Carta: "Domador de targs (TRK)",
+		Secciones: []Seccion{
+			queHace("No puede ser bloqueada salvo por dos o más criaturas (702.111b)."),
+		},
+		Alias:        []string{"amenaza", "menace"},
+		Relacionadas: []string{"vuela"},
+	},
+	{
+		ID: "proteccion", Tipo: Habilidad, Nombre: "Protección", Ingles: "Protection", Reglas: "702.16",
+		Impreso: "Vuela, protección contra negro.", Carta: "Guía kármica (SOC)",
+		Secciones: []Seccion{
+			queHace("«Protección contra [cualidad]» (normalmente un color) significa que, frente a lo que tenga esa cualidad:",
+				"No puede ser objetivo de sus hechizos ni de habilidades de sus fuentes (702.16b).",
+				"No puede ser encantada por Auras de esa cualidad (702.16c) ni equipada por Equipos de esa cualidad (702.16d).",
+				"Se previene todo el daño que le harían fuentes de esa cualidad (702.16e).",
+				"Si ataca, no puede ser bloqueada por criaturas de esa cualidad (702.16f)."),
+			ojo("Solo hace esas cosas. Un «destruye todas las criaturas» de ese color sí le afecta, porque ni hace objetivo ni hace daño."),
+		},
+		Alias:        []string{"protección", "protection"},
+		Relacionadas: []string{"antimaleficio", "encantar", "equipar"},
+	},
+	{
+		ID: "alcance", Tipo: Habilidad, Nombre: "Alcance", Ingles: "Reach", Reglas: "702.17",
+		Impreso: "Alcance.", Carta: "Médico fotosintético (TRK)",
+		Secciones: []Seccion{
+			queHace("Puede bloquear a criaturas que vuelan (702.17b)."),
+		},
+		Alias:        []string{"alcance", "reach"},
+		Relacionadas: []string{"vuela"},
+	},
+	{
+		ID: "arrolla", Tipo: Habilidad, Nombre: "Arrolla", Ingles: "Trample", Reglas: "702.19",
+		Impreso: "Arrolla.", Carta: "Khan, déspota designado (TRK)",
+		Secciones: []Seccion{
+			queHace("Cuando ataca y es bloqueada, una vez asignado daño letal a todos sus bloqueadores, el daño que sobra puede ir al jugador, planeswalker o batalla al que ataca (702.19b)."),
+			detalles("Si la bloquearon pero sus bloqueadores ya no están cuando se asigna el daño, todo el daño va al defensor (702.19d). Solo funciona atacando y con daño de combate (702.19a)."),
+		},
+		Alias:        []string{"arrolla", "arrollar", "trample"},
+		Relacionadas: []string{"toque-mortal", "dano-letal"},
+	},
+	{
+		ID: "vigilancia", Tipo: Habilidad, Nombre: "Vigilancia", Ingles: "Vigilance", Reglas: "702.20",
+		Impreso: "Vigilancia.", Carta: "Fuerza de ataque del Dominio (TRK)",
+		Secciones: []Seccion{
+			queHace("Atacar no hace que se gire (702.20b), así que en el turno del rival puede bloquear."),
+		},
+		Alias:        []string{"vigilancia", "vigilance"},
+		Relacionadas: []string{"defensor"},
+	},
+	{
+		ID: "rebatir", Tipo: Habilidad, Nombre: "Rebatir", Ingles: "Ward", Reglas: "702.21",
+		Impreso: "Vigilancia, rebatir {2}.", Carta: "El Custodio (TRK)",
+		Secciones: []Seccion{
+			queHace("Es una habilidad disparada: cuando un hechizo o habilidad de un oponente la hace objetivo, ese hechizo o habilidad se contrarresta salvo que su controlador pague el coste de rebatir (702.21a)."),
+			detalles("Solo se dispara con cosas de los oponentes, nunca con las tuyas (702.21a)."),
+		},
+		Alias:        []string{"rebatir", "ward"},
+		Relacionadas: []string{"antimaleficio", "contrarrestar", "objetivo"},
+	},
+
+	// ===================== ACCIONES (701) =====================
+	{
+		ID: "adivinar", Tipo: Accion, Nombre: "Adivinar", Ingles: "Scry", Reglas: "701.22",
+		Impreso: "Cuando esta tierra entre, adivina 1.", Carta: "Templo de la abundancia (TRC)",
+		Secciones: []Seccion{
+			queHace("Miras las N primeras cartas de tu biblioteca. Pones las que quieras en el fondo, en el orden que quieras, y el resto encima, también en el orden que quieras (701.22a)."),
+			detalles("Puedes dejarlas todas encima o mandarlas todas al fondo. «Adivina 0» no hace nada y no dispara lo que se dispara «cuando adivinas» (701.22b)."),
+		},
+		Alias:        []string{"adivinar", "adivina", "scry"},
+		Relacionadas: []string{"escrutar", "moler"},
+	},
+	{
+		ID: "escrutar", Tipo: Accion, Nombre: "Escrutar", Ingles: "Surveil", Reglas: "701.25",
+		Impreso: "Escruta 1.", Carta: "L'Rell, visionaria fiera (TRK)",
+		Secciones: []Seccion{
+			queHace("Miras las N primeras cartas de tu biblioteca. Pones las que quieras en tu cementerio y el resto encima, en el orden que quieras (701.25a)."),
+			detalles("Se diferencia de adivinar en que las que descartas van al cementerio, no al fondo. «Escruta 0» no hace nada (701.25c)."),
+		},
+		Alias:        []string{"escrutar", "escruta", "surveil"},
+		Relacionadas: []string{"adivinar", "moler"},
+	},
+	{
+		ID: "moler", Tipo: Accion, Nombre: "Moler", Ingles: "Mill", Reglas: "701.17",
+		Impreso: "Muele cuatro cartas.", Carta: "Primer contacto (TRK)",
+		Secciones: []Seccion{
+			queHace("Pones esa cantidad de cartas de la parte superior de tu biblioteca en tu cementerio (701.17a)."),
+			detalles("No puedes moler más cartas de las que tienes. Si te obligan, mueles las que queden (701.17b)."),
+		},
+		Alias:        []string{"moler", "muele", "mill"},
+		Relacionadas: []string{"escrutar"},
+	},
+	{
+		ID: "luchar", Tipo: Accion, Nombre: "Luchar", Ingles: "Fight", Reglas: "701.14",
+		Impreso: "…otra criatura objetivo que controlas lucha contra hasta una criatura objetivo que controla un oponente", Carta: "Yoshimaru, callejero peleón (FRA)",
+		Secciones: []Seccion{
+			queHace("Cada una de las dos criaturas hace a la otra daño igual a su fuerza (701.14a)."),
+			detalles("No es daño de combate (701.14d), así que arrolla y daña primero no influyen. Toque mortal y vínculo vital sí funcionan, porque se aplican a cualquier daño (702.2b, 702.15b). Si una de las dos deja de estar en el campo o deja de ser un objetivo legal, ninguna lucha (701.14b)."),
+		},
+		Alias:        []string{"luchar", "lucha", "pelear", "fight"},
+		Relacionadas: []string{"toque-mortal", "vinculo-vital"},
+	},
+	{
+		ID: "investigar", Tipo: Accion, Nombre: "Investigar", Ingles: "Investigate", Reglas: "701.16",
+		Impreso: "Para investigar, crea una ficha de Pista", Carta: "Agente Odo (TRK)",
+		Secciones: []Seccion{
+			queHace("Creas una ficha de Pista (701.16a): un artefacto incoloro con «{2}, sacrificar esta ficha: Roba una carta» (111.10f)."),
+		},
+		Alias:        []string{"investigar", "investiga", "pista", "clue", "investigate"},
+		Relacionadas: []string{"ficha", "sacrificar"},
+	},
+	{
+		ID: "proliferar", Tipo: Accion, Nombre: "Proliferar", Ingles: "Proliferate", Reglas: "701.34",
+		Impreso: "Prolifera X veces.", Carta: "Algoritmo de expansión (SOC)",
+		Secciones: []Seccion{
+			queHace("Eliges cualquier cantidad de permanentes o jugadores que tengan contadores, y cada uno recibe un contador más de cada tipo que ya tenga (701.34a)."),
+			detalles("Puedes elegir solo los que te convengan, por ejemplo tus criaturas con contadores +1/+1 y no las del rival."),
+		},
+		Alias:        []string{"proliferar", "prolifera", "proliferate"},
+		Relacionadas: []string{"ficha"},
+	},
+	{
+		ID: "sacrificar", Tipo: Accion, Nombre: "Sacrificar", Ingles: "Sacrifice", Reglas: "701.21",
+		Impreso: "{1}, sacrificar una criatura: …", Carta: "General Chang, guerrero con frialdad (TRK)",
+		Secciones: []Seccion{
+			queHace("Mueves un permanente que controlas del campo de batalla al cementerio de su propietario (701.21a)."),
+			detalles("Solo puedes sacrificar permanentes que controlas. Sacrificar no es destruir, así que indestructible no lo impide (701.21a)."),
+		},
+		Alias:        []string{"sacrificar", "sacrifica", "sacrifice"},
+		Relacionadas: []string{"destruir", "indestructible"},
+	},
+	{
+		ID: "destruir", Tipo: Accion, Nombre: "Destruir", Ingles: "Destroy", Reglas: "701.8",
+		Impreso: "…destruye todas las criaturas que no sean artefacto.", Carta: "Entidad cristalina (TRK)",
+		Secciones: []Seccion{
+			queHace("Mueves un permanente del campo de batalla al cementerio de su propietario (701.8a)."),
+			detalles("Un permanente solo se «destruye» por un efecto que dice «destruye», por daño letal o por daño con toque mortal (701.8b). Ir al cementerio por cualquier otro motivo (sacrificarlo, resistencia 0, regla de legendarios…) no es destruirlo."),
+		},
+		Alias:        []string{"destruir", "destruye", "destroy"},
+		Relacionadas: []string{"indestructible", "sacrificar", "exiliar"},
+	},
+	{
+		ID: "exiliar", Tipo: Accion, Nombre: "Exiliar", Ingles: "Exile", Reglas: "701.13",
+		Impreso: "…exilia la carta de criatura objetivo…", Carta: "Blastoneurona (TRK)",
+		Secciones: []Seccion{
+			queHace("Mueves el objeto a la zona de exilio desde donde esté (701.13a)."),
+			detalles("No es destruir, así que indestructible no lo evita (701.8b)."),
+		},
+		Alias:        []string{"exiliar", "exilia", "exilio", "exile"},
+		Relacionadas: []string{"destruir", "indestructible"},
+	},
+	{
+		ID: "contrarrestar", Tipo: Accion, Nombre: "Contrarrestar", Ingles: "Counter", Reglas: "701.6",
+		Impreso: "Este hechizo no puede ser contrarrestado.", Carta: "Esfinge de la palabra final (FDN)",
+		Secciones: []Seccion{
+			queHace("Cancelas un hechizo o habilidad que está en la pila: no se resuelve y no hace nada. Un hechizo contrarrestado va al cementerio de su propietario (701.6a)."),
+			detalles("No se devuelve nada de lo que se pagó (701.6b)."),
+		},
+		Alias:        []string{"contrarrestar", "contrarresta", "counter"},
+		Relacionadas: []string{"pila", "rebatir"},
+	},
+	{
+		ID: "crear", Tipo: Accion, Nombre: "Crear (fichas)", Ingles: "Create", Reglas: "701.7",
+		Impreso: "…crea una ficha de criatura Guerrero Klingon roja 2/1…", Carta: "L'Rell, visionaria fiera (TRK)",
+		Secciones: []Seccion{
+			queHace("Pones en el campo de batalla las fichas que diga el efecto, con esas características (701.7a)."),
+		},
+		Alias:        []string{"crear", "crea", "ficha", "token", "create"},
+		Relacionadas: []string{"ficha", "investigar"},
+	},
+
+	// ===================== CONCEPTOS =====================
+	{
+		ID: "pila", Tipo: Concepto, Nombre: "Pila", Ingles: "Stack", Reglas: "405.1, 405.2, 405.5",
+		Impreso: "…si la Tormenta de relámpagos está en la pila", Carta: "Tormenta de relámpagos (CSP)",
+		Secciones: []Seccion{
+			queEs("La zona donde esperan los hechizos y las habilidades hasta resolverse (Glosario). Cada cosa nueva se pone encima de lo anterior (405.2)."),
+			comoFunciona("Cuando todos los jugadores pasan seguidos sin hacer nada, se resuelve lo de arriba, lo último que se puso (405.5). Por eso lo último en jugarse es lo primero en resolverse."),
+		},
+		Alias:        []string{"pila", "stack", "responder", "en respuesta"},
+		Relacionadas: []string{"prioridad", "destello", "contrarrestar"},
+	},
+	{
+		ID: "prioridad", Tipo: Concepto, Nombre: "Prioridad", Ingles: "Priority", Reglas: "117.1, 117.3, 117.4",
+		Habitual: true,
+		Secciones: []Seccion{
+			queEs("El sistema que decide quién puede jugar algo en cada momento. El jugador con prioridad puede lanzar hechizos y activar habilidades (117.1)."),
+			comoFunciona("El jugador del turno recibe prioridad al empezar la mayoría de los pasos y después de que algo se resuelva (117.3a, 117.3b). Si todos pasan seguidos, se resuelve lo de arriba de la pila o, si está vacía, termina el paso (117.4)."),
+		},
+		Alias:        []string{"prioridad", "priority", "pasar"},
+		Relacionadas: []string{"pila"},
+	},
+	{
+		ID: "mareo-de-invocacion", Tipo: Concepto, Nombre: "Mareo de invocación", Ingles: "Summoning sickness", Reglas: "302.6",
+		Habitual: true, Nota: "El propio reglamento (en inglés) lo llama así de manera informal: «summoning sickness».",
+		Secciones: []Seccion{
+			queEs("Una criatura no puede atacar ni usar habilidades con {T} o {Q} en su coste salvo que la controles de forma continua desde el comienzo de tu último turno (302.6)."),
+			detalles("También afecta a criaturas de las que acabas de ganar el control. Prisa lo ignora (702.10b, 702.10c)."),
+			ojo("No impide bloquear ni usar habilidades sin {T}."),
+		},
+		Alias:        []string{"mareo de invocación", "mareo", "summoning sickness"},
+		Relacionadas: []string{"prisa"},
+	},
+	{
+		ID: "acciones-basadas-en-estado", Tipo: Concepto, Nombre: "Acciones basadas en estado", Ingles: "State-based actions", Reglas: "704.3, 704.5",
+		Habitual: true,
+		Secciones: []Seccion{
+			queEs("Cosas que el juego hace solo, sin usar la pila, cada vez que alguien fuera a recibir prioridad (704.3). Por ejemplo:",
+				"Una criatura con resistencia 0 o menos va al cementerio (704.5f).",
+				"Una criatura con daño letal marcado se destruye (704.5g), y también si le hizo daño una fuente con toque mortal (704.5h).",
+				"La regla de legendarios (704.5j).",
+				"Un Aura anexada a algo ilegal va al cementerio (704.5m)."),
+		},
+		Alias:        []string{"acciones basadas en estado", "state-based actions", "sba"},
+		Relacionadas: []string{"dano-letal", "regla-de-legendarios", "indestructible"},
+	},
+	{
+		ID: "ficha", Tipo: Concepto, Nombre: "Ficha", Ingles: "Token", Reglas: "111.1",
+		Impreso: "Crea una ficha de Pista", Carta: "Jake Sisko, corresponsal de guerra (TRK)",
+		Secciones: []Seccion{
+			queEs("Un marcador que representa un permanente que no es una carta (111.1)."),
+		},
+		Alias:        []string{"ficha", "token"},
+		Relacionadas: []string{"crear", "investigar"},
+	},
+	{
+		ID: "objetivo", Tipo: Concepto, Nombre: "Objetivo", Ingles: "Target", Reglas: "115.1, 608.2b",
+		Impreso: "…exilia la carta de criatura objetivo…", Carta: "Blastoneurona (TRK)",
+		Secciones: []Seccion{
+			queEs("Los objetos o jugadores que eliges al jugar un hechizo o habilidad que dice «objetivo» (115.1)."),
+			detalles("Al resolverse se comprueba si los objetivos siguen siendo legales. Si ya no lo es ninguno, no hace nada y se va (608.2b). Ver escenario E9."),
+		},
+		Alias:        []string{"objetivo", "target"},
+		Relacionadas: []string{"antimaleficio", "rebatir", "proteccion"},
+	},
+	{
+		ID: "morir", Tipo: Concepto, Nombre: "Morir", Ingles: "Dies", Reglas: "700.4",
+		Impreso: "Siempre que otra criatura muera…", Carta: "Gowron, ansioso por luchar (TRK)",
+		Secciones: []Seccion{
+			queEs("«Morir» significa ir al cementerio desde el campo de batalla (700.4)."),
+			detalles("Da igual el motivo: destruida, sacrificada, con resistencia 0 o por la regla de legendarios. Una criatura exiliada no muere."),
+		},
+		Alias:        []string{"morir", "muere", "dies"},
+		Relacionadas: []string{"destruir", "sacrificar"},
+	},
+	{
+		ID: "dano-letal", Tipo: Concepto, Nombre: "Daño letal", Ingles: "Lethal damage", Reglas: "Glosario, 704.5g, 510.1",
+		Habitual: true,
+		Secciones: []Seccion{
+			queEs("Daño igual o mayor que la resistencia de la criatura (Glosario)."),
+			detalles("Con toque mortal, en combate, cualquier daño distinto de cero cuenta como letal a efectos de arrolla (702.2c)."),
+		},
+		Alias:        []string{"daño letal", "lethal damage"},
+		Relacionadas: []string{"arrolla", "toque-mortal", "acciones-basadas-en-estado"},
+	},
+	{
+		ID: "regla-de-legendarios", Tipo: Concepto, Nombre: "Regla de legendarios", Ingles: "Legend rule", Reglas: "704.5j",
+		Habitual: true,
+		Secciones: []Seccion{
+			queEs("Si controlas dos o más permanentes legendarios con el mismo nombre, eliges uno y el resto va al cementerio (704.5j)."),
+			detalles("No es destruir, así que indestructible no lo evita (701.8b)."),
+		},
+		Alias:        []string{"regla de legendarios", "legendario", "legend rule"},
+		Relacionadas: []string{"acciones-basadas-en-estado"},
+	},
+	{
+		ID: "mulligan", Tipo: Concepto, Nombre: "Mulligan", Ingles: "Mulligan", Reglas: "103.5",
+		Habitual: true,
+		Secciones: []Seccion{
+			queEs("Si no te gusta tu mano inicial, barajas, robas otra vez 7 cartas y después pones en el fondo de tu biblioteca tantas cartas como mulligans lleves (103.5)."),
+			detalles("Primero decide el jugador que empieza y luego los demás. Puedes repetir hasta que tu mano fuera a quedarse en 0 cartas (103.5)."),
+		},
+		Alias: []string{"mulligan", "mano inicial"},
+	},
+
+	// ===================== ESCENARIOS =====================
+	{
+		ID: "e1", Tipo: Escenario, Nombre: "Mi criatura con toque mortal y arrolla es bloqueada por una 1/5. ¿Cuánto daño tengo que asignarle?",
+		Secciones: []Seccion{
+			solucion("Basta con **1**. El resto puede ir al jugador (o al planeswalker o batalla) al que ataca."),
+			porQue("Con arrolla hay que asignar daño letal a los bloqueadores antes de pasar el sobrante (702.19b), y con toque mortal cualquier daño de combate distinto de cero cuenta como letal a esos efectos (702.2c)."),
+		},
+		Relacionadas: []string{"toque-mortal", "arrolla", "dano-letal"},
+	},
+	{
+		ID: "e2", Tipo: Escenario, Nombre: "Mi 2/2 con daña primero bloquea a una 2/2 normal. ¿Mueren las dos?",
+		Secciones: []Seccion{
+			solucion("No, **solo muere la del rival**. La tuya hace su daño en un paso anterior y la otra muere antes de poder hacer el suyo."),
+			porQue("En el primer paso de daño solo hacen daño las criaturas con daña primero o daña dos veces (702.7b). Antes del siguiente paso, la 2/2 del rival tiene daño letal y se destruye como acción basada en estado (704.3, 704.5g)."),
+		},
+		Relacionadas: []string{"dana-primero", "acciones-basadas-en-estado"},
+	},
+	{
+		ID: "e3", Tipo: Escenario, Nombre: "Mi 3/3 con daña dos veces es bloqueada por una 4/4. ¿Qué pasa?",
+		Secciones: []Seccion{
+			solucion("**Mueren las dos.** En el primer paso tu criatura hace 3, que no basta. En el segundo vuelve a hacer 3, ya son 6, y a la vez la 4/4 hace sus 4 a la tuya."),
+			porQue("Daña dos veces hace daño en el paso extra y en el normal (702.4b). En el paso normal hacen daño a la vez las criaturas sin daña primero y las que dañan dos veces (702.4b)."),
+		},
+		Relacionadas: []string{"dana-dos-veces", "dana-primero"},
+	},
+	{
+		ID: "e4", Tipo: Escenario, Nombre: "Le doy −3/−3 a una 3/3 indestructible. ¿Sobrevive?",
+		Secciones: []Seccion{
+			solucion("**No, va al cementerio.**"),
+			porQue("Indestructible solo impide ser destruida (702.12b). Con resistencia 0, la criatura va al cementerio por una acción basada en estado que no es destruir (704.5f, 701.8b)."),
+		},
+		Relacionadas: []string{"indestructible", "acciones-basadas-en-estado", "destruir"},
+	},
+	{
+		ID: "e5", Tipo: Escenario, Nombre: "Mi criatura con toque mortal hace daño a una criatura indestructible. ¿Muere?",
+		Secciones: []Seccion{
+			solucion("**No.**"),
+			porQue("El toque mortal destruye la criatura que recibe el daño (702.2b, 704.5h), y una indestructible no puede ser destruida (702.12b)."),
+		},
+		Relacionadas: []string{"toque-mortal", "indestructible"},
+	},
+	{
+		ID: "e6", Tipo: Escenario, Nombre: "Mi criatura tiene protección contra rojo. ¿Qué le puede hacer el rival con cartas rojas?",
+		Secciones: []Seccion{
+			solucion("No puede hacerla objetivo con hechizos rojos ni con habilidades de fuentes rojas, no puede anexarle Auras ni Equipos rojos, el daño rojo se previene y, si ataca, no la pueden bloquear criaturas rojas. **Pero un efecto rojo que no hace objetivo ni daño, como «destruye todas las criaturas», sí le afecta.**"),
+			porQue("La protección solo impide esas cosas (702.16b–f)."),
+		},
+		Relacionadas: []string{"proteccion"},
+	},
+	{
+		ID: "e7", Tipo: Escenario, Nombre: "El rival lanza un hechizo para destruir mi criatura con rebatir {2}. ¿Qué pasa?",
+		Secciones: []Seccion{
+			solucion("Se dispara rebatir. Cuando se resuelve, el rival elige si paga {2}: si no paga (o no puede), su hechizo se contrarresta."),
+			porQue("Rebatir es una habilidad disparada que contrarresta el hechizo o habilidad del oponente que la hace objetivo, salvo que pague el coste (702.21a). Tus propios hechizos no lo disparan."),
+		},
+		Relacionadas: []string{"rebatir", "contrarrestar", "objetivo"},
+	},
+	{
+		ID: "e8", Tipo: Escenario, Nombre: "¿Puedo hacer objetivo de mi propio hechizo a mi criatura con antimaleficio?",
+		Secciones: []Seccion{
+			solucion("**Sí.** Antimaleficio solo impide que la hagan objetivo los oponentes."),
+			porQue("Antimaleficio impide ser objetivo de hechizos y habilidades que controlan tus oponentes (702.11b)."),
+		},
+		Relacionadas: []string{"antimaleficio", "objetivo"},
+	},
+	{
+		ID: "e9", Tipo: Escenario, Nombre: "Lanzo un truco de combate sobre mi criatura y el rival la destruye en respuesta. ¿Qué pasa con mi truco?",
+		Secciones: []Seccion{
+			solucion("**No hace nada** y va al cementerio. El maná gastado se pierde."),
+			porQue("Al resolverse se comprueba si los objetivos siguen siendo legales. Si ya no lo es ninguno, el hechizo no se resuelve y se va al cementerio (608.2b). Si tenía varios objetivos y solo algunos son ilegales, se resuelve para los que siguen siendo legales (608.2b)."),
+		},
+		Relacionadas: []string{"objetivo", "pila"},
+	},
+	{
+		ID: "e10", Tipo: Escenario, Nombre: "Acabo de jugar una criatura. ¿Puede atacar? ¿Y bloquear?",
+		Secciones: []Seccion{
+			solucion("**Atacar no** (ni usar habilidades con {T}) hasta tu próximo turno, salvo que tenga prisa. **Bloquear sí.**"),
+			porQue("El mareo de invocación solo impide atacar y usar habilidades con {T} o {Q} (302.6). Prisa lo ignora (702.10b, 702.10c)."),
+		},
+		Relacionadas: []string{"mareo-de-invocacion", "prisa"},
+	},
+	{
+		ID: "e11", Tipo: Escenario, Nombre: "Giro tierras en mi primera fase principal para usar el maná en combate. ¿Me lo puedo guardar?",
+		Secciones: []Seccion{
+			solucion("**No.** El maná que no gastas se pierde al terminar cada paso y cada fase."),
+			porQue("Al final de cada paso y fase se vacía el maná no gastado (500.5)."),
+		},
+		Relacionadas: []string{"prioridad"},
+	},
+	{
+		ID: "e12", Tipo: Escenario, Nombre: "Juego una segunda copia de mi criatura legendaria. ¿Qué pasa?",
+		Secciones: []Seccion{
+			solucion("Eliges con cuál te quedas y la otra va al cementerio (cuenta como que muere). Indestructible no lo evita."),
+			porQue("Regla de legendarios (704.5j). No es destruir (701.8b). Ir del campo al cementerio es «morir» (700.4)."),
+		},
+		Relacionadas: []string{"regla-de-legendarios", "morir", "acciones-basadas-en-estado"},
+	},
+	{
+		ID: "e13", Tipo: Escenario, Nombre: "El rival ataca con una criatura que vuela y tiene amenaza. Tengo una criatura con alcance. ¿Puedo bloquearla?",
+		Secciones: []Seccion{
+			solucion("**Solo si bloqueas con dos o más criaturas, y todas deben volar o tener alcance.** Con una sola, no."),
+			porQue("Amenaza exige dos o más bloqueadoras (702.111b) y vuela exige que cada bloqueadora vuele o tenga alcance (702.9b). Al declarar bloqueadoras hay que cumplir todas las restricciones (509.1b)."),
+		},
+		Relacionadas: []string{"amenaza", "vuela", "alcance"},
+	},
+	{
+		ID: "e14", Tipo: Escenario, Nombre: "Mi criatura con arrolla y toque mortal lucha contra otra. ¿Influye el arrolla? ¿Y el toque mortal?",
+		Secciones: []Seccion{
+			solucion("El arrolla **no** influye, porque luchar no es combate. El toque mortal **sí**: si hace daño a la otra criatura, la destruye."),
+			porQue("El daño de luchar no es daño de combate (701.14d), y arrolla solo funciona con daño de combate al atacar (702.19a). Toque mortal se aplica a cualquier daño (702.2b)."),
+		},
+		Relacionadas: []string{"luchar", "arrolla", "toque-mortal"},
+	},
+}

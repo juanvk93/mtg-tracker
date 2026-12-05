@@ -3,8 +3,12 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"regexp"
+	"strings"
 	"sync"
 	"testing"
+
+	"mtg-tracker/internal/reglamento"
 )
 
 var (
@@ -47,10 +51,47 @@ func TestCargarTemplates(t *testing.T) {
 	tmpl := cargarTemplates()
 	for _, nombre := range []string{"nav", "head", "selectorTemporada", "eloDelta", "logroTitulo", "logroInsignia", "cartaTemporada",
 		"inicio.html", "historial.html", "sesion.html", "estadisticas.html", "logros.html", "perfil_jugador.html",
-		"tv.html", "changelog.html", "resumen_temporada.html", "dado.html", "vidas.html",
+		"tv.html", "changelog.html", "resumen_temporada.html", "dado.html", "vidas.html", "reglamento.html",
 		"login.html", "panel.html", "resultados.html", "editar_jugador.html", "importar.html"} {
 		if tmpl.Lookup(nombre) == nil {
 			t.Errorf("falta la plantilla %q", nombre)
 		}
+	}
+}
+
+// El reglamento no necesita BD: se ejecuta la plantilla con el contenido real para que un
+// campo mal escrito (500 en producción) o un enlace #id roto fallen aquí.
+func TestPlantillaReglamento(t *testing.T) {
+	irARaiz(t)
+	var b strings.Builder
+	if err := cargarTemplates().ExecuteTemplate(&b, "reglamento.html", reglamento.Pagina()); err != nil {
+		t.Fatalf("reglamento.html falla al ejecutarse: %v", err)
+	}
+	html := b.String()
+
+	ids := map[string]bool{}
+	for _, m := range regexp.MustCompile(`<details class="rg-ficha[^"]*" id="([^"]+)"`).FindAllStringSubmatch(html, -1) {
+		ids[m[1]] = true
+	}
+	if len(ids) != len(reglamento.Todas()) {
+		t.Errorf("la página tiene %d fichas y el contenido %d", len(ids), len(reglamento.Todas()))
+	}
+	for _, m := range regexp.MustCompile(`href="#([^"]+)"`).FindAllStringSubmatch(html, -1) {
+		if !ids[m[1]] {
+			t.Errorf("enlace a #%s, que no es ninguna ficha", m[1])
+		}
+	}
+	for _, quiero := range []string{
+		`id="toque-mortal"`, `lang="en">Deathtouch<`, `data-clave="adivinar scry`,
+		`<span class="rg-etq">E1</span>`, `class="ms ms-2 ms-cost"`, `<span class="rg-ref">(702.2b)</span>`,
+		`href="/reglamento" class="nav-menu-tile"`, `id="rg-q"`, reglamento.VersionReglas,
+	} {
+		if !strings.Contains(html, quiero) {
+			t.Errorf("reglamento.html no contiene %q", quiero)
+		}
+	}
+	// Las comillas del texto impreso no deben salir escapadas dos veces
+	if strings.Contains(html, "&amp;#34;") || strings.Contains(html, "&amp;lt;") {
+		t.Error("reglamento.html tiene texto escapado dos veces")
 	}
 }

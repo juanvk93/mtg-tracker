@@ -242,7 +242,7 @@ func IconosJugador() []IconoJugador {
 		{Clase: "ms-ability-haste", Nombre: "Prisa"},
 		{Clase: "ms-ability-hexproof", Nombre: "Antimaleficio"},
 		{Clase: "ms-ability-lifelink", Nombre: "Vínculo vital"},
-		{Clase: "ms-ability-trample", Nombre: "Arroyar"},
+		{Clase: "ms-ability-trample", Nombre: "Arrollar"},
 		{Clase: "ms-ability-vigilance", Nombre: "Vigilancia"},
 		{Clase: "ms-ability-menace", Nombre: "Amenaza"},
 		{Clase: "ms-ability-first-strike", Nombre: "Daño primero"},

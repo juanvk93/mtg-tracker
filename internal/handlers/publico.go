@@ -15,6 +15,7 @@ import (
 	"mtg-tracker/internal/db"
 	"mtg-tracker/internal/logros"
 	"mtg-tracker/internal/models"
+	"mtg-tracker/internal/reglamento"
 	"mtg-tracker/internal/version"
 )
 
@@ -442,6 +443,13 @@ func (a *AppHandlers) Dado(w http.ResponseWriter, r *http.Request) {
 // Vidas muestra el contador de vidas a pantalla completa para 2 jugadores (todo en el cliente)
 func (a *AppHandlers) Vidas(w http.ResponseWriter, r *http.Request) {
 	a.renderizar(w, "vidas.html", nil)
+}
+
+// Reglamento muestra el reglamento de consulta (habilidades, acciones, conceptos y
+// escenarios). El contenido vive en internal/reglamento y la búsqueda se hace en el
+// navegador: la página no toca la BD y el service worker la guarda para usarla sin conexión.
+func (a *AppHandlers) Reglamento(w http.ResponseWriter, r *http.Request) {
+	a.renderizar(w, "reglamento.html", reglamento.Pagina())
 }
 
 // Version devuelve la versión desplegada. La consulta main.js para avisar de que hay

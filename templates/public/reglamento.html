@@ -1,0 +1,223 @@
+{{define "reglamento.html"}}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reglamento — MTG Draft Tracker</title>
+  <link rel="stylesheet" href="/static/css/main.css?v={{appVersion}}">
+  {{template "head" .}}
+</head>
+<body>
+{{template "nav" .}}
+<main class="main rg-main">
+
+<div class="page-header rg-cabecera">
+  <div>
+    <h1 class="page-title">Reglamento</h1>
+    <p class="page-subtitle">Habilidades, acciones, conceptos y casos dudosos · busca en español o en inglés</p>
+  </div>
+</div>
+
+<div id="rg-ancla"></div>
+<div class="rg-buscador">
+  <label class="rg-caja">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input type="search" id="rg-q" class="rg-input" placeholder="Busca: arrolla, trample, scry…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar en el reglamento">
+  </label>
+  <div class="rg-filtros" role="group" aria-label="Filtrar por tipo">
+    <button type="button" class="rg-chip activo" data-tipo="todo" aria-pressed="true">Todo <span class="rg-chip-n">{{.Total}}</span></button>
+    {{- range .Grupos}}
+    <button type="button" class="rg-chip" data-tipo="{{.Tipo}}" aria-pressed="false">{{.Titulo}} <span class="rg-chip-n">{{len .Fichas}}</span></button>
+    {{- end}}
+  </div>
+</div>
+
+<p id="rg-info" class="rg-info" aria-live="polite"></p>
+<div id="rg-vacio" class="empty-state rg-vacio" hidden>
+  <div class="empty-title">Nada para «<span id="rg-vacio-q"></span>»</div>
+  <p>Prueba con el nombre en inglés o en español, o con otra palabra.</p>
+</div>
+
+{{range .Grupos}}
+<section class="rg-grupo" data-tipo="{{.Tipo}}" aria-labelledby="rg-g-{{.Tipo}}">
+  <h2 class="section-title" id="rg-g-{{.Tipo}}">{{.Titulo}}</h2>
+  <p class="rg-grupo-desc">{{.Descripcion}}</p>
+  <div class="rg-lista">
+    {{- range .Fichas}}
+    <details class="rg-ficha{{if .EsEscenario}} rg-escenario{{end}}" id="{{.ID}}" data-clave="{{.ClaveBusca}}" data-texto="{{.TextoBusca}}">
+      <summary>
+        <span class="rg-cab">
+          {{- if .EsEscenario}}<span class="rg-etq">{{.Etiqueta}}</span><span class="rg-nombre rg-pregunta">{{.NombreVista}}</span>
+          {{- else}}<span class="rg-nombre">{{.NombreVista}}</span>{{if ne .Ingles .Nombre}}<span class="rg-en" lang="en">{{.Ingles}}</span>{{end}}{{end -}}
+        </span>
+        <span class="rg-resumen">{{if .EsEscenario}}<span class="rg-sol">Solución</span>{{end}}{{.Resumen.Texto}}</span>
+        {{- if .Resumen.Lista}}
+        <span class="rg-pts">{{range .Resumen.Lista}}<span class="rg-pt">{{.}}</span>{{end}}</span>
+        {{- end}}
+      </summary>
+      <div class="rg-cuerpo">
+        {{- range .Resto}}
+        <div class="rg-sec{{if .Ojo}} rg-ojo{{end}}">
+          <span class="rg-sec-tit">{{.Titulo}}</span>
+          <p>{{.Texto}}</p>
+          {{- if .Lista}}<ul>{{range .Lista}}<li>{{.}}</li>{{end}}</ul>{{end}}
+        </div>
+        {{- end}}
+        {{- if not .EsEscenario}}
+        <div class="rg-fuente">
+          <div><span class="rg-sec-tit">Reglas Completas</span>{{.Reglas}}</div>
+          {{- if .Habitual}}
+          <div><span class="rg-sec-tit">En español</span>término habitual, no sale impreso en las cartas.{{if .Nota}} {{.Nota}}{{end}}</div>
+          {{- else}}
+          <div><span class="rg-sec-tit">En las cartas</span>«{{.ImpresoVista}}» <span class="rg-carta">— {{.Carta}}</span></div>
+          {{- end}}
+        </div>
+        {{- end}}
+        {{- if .Enlaces}}
+        <div class="rg-rel"><span class="rg-sec-tit">Relacionadas</span>{{range .Enlaces}}<a href="#{{.ID}}" class="rg-rel-a">{{.Nombre}}</a>{{end}}</div>
+        {{- end}}
+      </div>
+    </details>
+    {{- end}}
+  </div>
+</section>
+{{end}}
+
+<p class="rg-pie">
+  Fuente: Reglas Completas de Magic (<span lang="en">Comprehensive Rules</span>) del {{.VersionReglas}}. Los números entre
+  paréntesis son sus reglas. Los nombres en español son los que aparecen impresos en las cartas en español.
+  Se irán añadiendo más mecánicas.
+</p>
+
+</main>
+<script src="/static/js/main.js?v={{appVersion}}"></script>
+<script>
+(function () {
+  var input = document.getElementById('rg-q');
+  var info = document.getElementById('rg-info');
+  var vacio = document.getElementById('rg-vacio');
+  var vacioQ = document.getElementById('rg-vacio-q');
+  var ancla = document.getElementById('rg-ancla');
+  var nav = document.querySelector('.nav');
+  var chips = [].slice.call(document.querySelectorAll('.rg-chip'));
+  var grupos = [].slice.call(document.querySelectorAll('.rg-grupo')).map(function (g) {
+    var lista = g.querySelector('.rg-lista');
+    return { el: g, tipo: g.dataset.tipo, lista: lista, fichas: [].slice.call(lista.children) };
+  });
+  var tipo = 'todo';
+  var destino = null;
+
+  // Igual que reglamento.Normalizar (Go): minúsculas, sin acentos ni ñ, y todo lo que no
+  // sea letra o cifra pasa a ser un espacio. data-clave y data-texto ya vienen así.
+  function normalizar(s) {
+    return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  // ¿Alguna palabra del texto empieza por "palabra"? (se busca mientras se escribe)
+  function empieza(texto, palabra) { return (' ' + texto).indexOf(' ' + palabra) !== -1; }
+  // 3: la búsqueda entera está en el nombre o los alias · 2: todas sus palabras lo están ·
+  // 1: están en el texto de la ficha · 0: no aparece
+  function puntuar(f, frase, palabras) {
+    if (!frase) return 1;
+    var clave = f.dataset.clave;
+    if (empieza(clave, frase)) return 3;
+    if (palabras.every(function (p) { return empieza(clave, p); })) return 2;
+    var texto = f.dataset.texto;
+    return palabras.every(function (p) { return empieza(texto, p); }) ? 1 : 0;
+  }
+
+  function aplicar() {
+    var frase = normalizar(input.value);
+    var palabras = frase ? frase.split(' ') : [];
+    var cuenta = { todo: 0 };
+    var visibles = 0;
+    grupos.forEach(function (g) {
+      var orden = g.fichas.map(function (f, i) { return { f: f, p: puntuar(f, frase, palabras), i: i }; });
+      var coinciden = 0, ver = 0;
+      orden.forEach(function (o) {
+        if (o.p > 0) coinciden++;
+        o.f.hidden = !(o.p > 0 && (tipo === 'todo' || tipo === g.tipo));
+        if (!o.f.hidden) ver++;
+      });
+      cuenta[g.tipo] = coinciden;
+      cuenta.todo += coinciden;
+      // Lo que coincide por el nombre va primero; sin búsqueda, el orden original
+      orden.sort(function (a, b) { return b.p - a.p || a.i - b.i; });
+      orden.forEach(function (o) { g.lista.appendChild(o.f); });
+      g.el.hidden = ver === 0;
+      visibles += ver;
+    });
+    chips.forEach(function (c) {
+      var n = cuenta[c.dataset.tipo] || 0;
+      c.querySelector('.rg-chip-n').textContent = n;
+      c.classList.toggle('rg-chip-cero', n === 0);
+    });
+    info.textContent = frase ? visibles + (visibles === 1 ? ' resultado' : ' resultados') : '';
+    vacio.hidden = visibles > 0;
+    vacioQ.textContent = input.value.trim();
+  }
+
+  function marcarChips() {
+    chips.forEach(function (c) {
+      var on = c.dataset.tipo === tipo;
+      c.classList.toggle('activo', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function url(hash) {
+    var q = input.value.trim();
+    return location.pathname + (q ? '?q=' + encodeURIComponent(q) : '') + (hash ? '#' + hash : '');
+  }
+  // Si has bajado por la página, vuelve al principio de los resultados (el buscador se queda fijo)
+  function subirAResultados() {
+    var tope = ancla.getBoundingClientRect().top + window.scrollY - nav.offsetHeight;
+    if (window.scrollY > tope) window.scrollTo({ top: tope, behavior: 'auto' });
+  }
+
+  input.addEventListener('input', function () {
+    aplicar();
+    history.replaceState(null, '', url(''));
+    subirAResultados();
+  });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && input.value) { input.value = ''; aplicar(); history.replaceState(null, '', url('')); }
+    if (e.key === 'Enter') input.blur(); // en el móvil, cierra el teclado para ver los resultados
+  });
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () { tipo = c.dataset.tipo; marcarChips(); aplicar(); subirAResultados(); });
+  });
+
+  // Ir a una ficha (#id): si la búsqueda o el filtro la ocultan, se quitan; se abre y se resalta
+  function irA(id, apilar) {
+    var f = document.getElementById(id);
+    if (!f || !f.classList.contains('rg-ficha')) return;
+    if (f.hidden) { input.value = ''; tipo = 'todo'; marcarChips(); aplicar(); }
+    if (apilar) history.pushState(null, '', url(id));
+    f.open = true;
+    if (destino) destino.classList.remove('rg-destino');
+    destino = f;
+    f.classList.add('rg-destino');
+    f.scrollIntoView({ block: 'start', behavior: apilar ? 'smooth' : 'instant' }); // hueco: scroll-margin-top
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('.rg-main a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    irA(a.getAttribute('href').slice(1), true);
+  });
+  window.addEventListener('popstate', function () {
+    if (location.hash) irA(decodeURIComponent(location.hash.slice(1)), false);
+  });
+
+  var q0 = new URLSearchParams(location.search).get('q');
+  if (q0) input.value = q0;
+  aplicar();
+  if (location.hash) {
+    irA(decodeURIComponent(location.hash.slice(1)), false);
+    // Las fuentes web cambian la altura de la página al cargar: se recoloca al terminar
+    window.addEventListener('load', function () { irA(decodeURIComponent(location.hash.slice(1)), false); });
+  }
+})();
+</script>
+</body>
+</html>
+{{end}}

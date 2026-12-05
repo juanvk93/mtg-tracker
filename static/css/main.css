@@ -1307,7 +1307,7 @@ hr.divider {
   top: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%);
-  width: 290px;
+  width: 372px;
   max-width: calc(100vw - 24px);
   background: var(--bg-card);
   border: 0.5px solid var(--border-hover);
@@ -1322,19 +1322,20 @@ hr.divider {
   to   { opacity: 1; transform: translate(-50%, 0); }
 }
 .nav-menu-cab { font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-faint); padding: 6px 4px 8px; }
-.nav-menu-rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.nav-menu-rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .nav-menu-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 7px;
-  padding: 12px 4px 10px;
+  padding: 12px 2px 10px;
   border-radius: 12px;
   border: 0.5px solid var(--border);
   background: color-mix(in srgb, var(--bg-surface) 50%, transparent);
   color: var(--text);
   text-decoration: none;
-  font-size: 12.5px;
+  font-size: 12px;
+  white-space: nowrap;
   font-weight: 600;
   transition: border-color 0.1s, background 0.1s, transform 0.1s;
 }
@@ -1352,6 +1353,8 @@ hr.divider {
   background: color-mix(in srgb, var(--c) 15%, transparent);
 }
 .nav-menu-ico svg { width: 24px; height: 24px; }
+/* 4 baldosas en fila: en pantallas de 360 px "Reglamento" va justo, se reduce un poco */
+@media (max-width: 380px) { .nav-menu-tile { font-size: 11px; } }
 .nav-admin { display: inline-flex; align-items: center; gap: 5px; }
 
 /* === DADO ===
@@ -1925,4 +1928,147 @@ hr.divider {
 /* En móvil, por encima de la barra de navegación inferior */
 @media (max-width: 768px) {
   .aviso-version { bottom: 72px; }
+}
+
+/* === REGLAMENTO ===
+   Buscador fijo bajo la barra (sticky), filtros por tipo y fichas <details>: el resumen
+   se ve sin desplegar, el resto al abrirla. Ámbar (#e0a03a) = color del icono del menú,
+   para escenarios y avisos. */
+.rg-main { max-width: 760px; }
+.rg-cabecera { margin-bottom: 0.75rem; }
+.rg-buscador {
+  position: sticky;
+  top: 52px;
+  z-index: 50;
+  margin: 0 -1.5rem 0.75rem;
+  padding: 10px 1.5rem;
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.rg-caja {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 12px;
+  background: var(--bg-card);
+  border: 0.5px solid var(--border-hover);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  cursor: text;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.rg-caja:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-glow); }
+.rg-caja svg { flex: none; color: var(--text-faint); }
+.rg-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* 16 px: iOS no hace zoom al enfocar */
+}
+.rg-input::placeholder { color: var(--text-faint); }
+.rg-filtros { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
+.rg-filtros::-webkit-scrollbar { display: none; }
+.rg-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 0.5px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.1s, border-color 0.1s, background 0.1s;
+}
+.rg-chip:hover { color: var(--text); border-color: var(--border-hover); }
+.rg-chip.activo { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 55%, var(--border)); background: var(--brand-bg); }
+.rg-chip-n { font-size: 11px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.rg-chip.activo .rg-chip-n { color: inherit; opacity: 0.75; }
+.rg-chip-cero { opacity: 0.45; }
+.rg-info { font-size: 12px; color: var(--text-muted); margin-bottom: 0.6rem; }
+.rg-info:empty { display: none; }
+.rg-vacio[hidden], .rg-grupo[hidden], .rg-ficha[hidden] { display: none; }
+.rg-grupo { margin-bottom: 1.75rem; }
+.rg-grupo .section-title { margin-bottom: 4px; }
+.rg-grupo-desc { font-size: 12px; color: var(--text-faint); margin-bottom: 10px; }
+.rg-lista { display: flex; flex-direction: column; gap: 8px; }
+.rg-ficha {
+  background: var(--bg-card);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 166px; /* al saltar a #id, que no quede bajo la barra y el buscador fijos */
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.rg-ficha:hover { border-color: var(--border-hover); }
+.rg-ficha.rg-destino { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-glow), var(--shadow); }
+.rg-ficha > summary { display: block; position: relative; list-style: none; cursor: pointer; padding: 12px 40px 12px 14px; }
+.rg-ficha > summary::-webkit-details-marker { display: none; }
+.rg-ficha > summary::after {
+  content: "";
+  position: absolute;
+  right: 17px;
+  top: 18px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.6px solid var(--text-faint);
+  border-bottom: 1.6px solid var(--text-faint);
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+.rg-ficha[open] > summary::after { transform: rotate(-135deg); top: 21px; }
+.rg-cab { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
+.rg-nombre { font-size: 15px; font-weight: 700; color: var(--text); }
+.rg-en { font-size: 12.5px; font-style: italic; color: var(--text-muted); }
+.rg-resumen { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.55; color: var(--text); }
+.rg-pts { display: block; margin-top: 4px; }
+.rg-pt { display: block; position: relative; padding-left: 14px; margin-top: 3px; font-size: 13.5px; line-height: 1.55; }
+.rg-pt::before { content: ""; position: absolute; left: 3px; top: 0.62em; width: 4px; height: 4px; border-radius: 50%; background: var(--brand); }
+/* Escenarios: la pregunta con su etiqueta y la solución destacada */
+.rg-escenario .rg-cab { flex-wrap: nowrap; align-items: flex-start; gap: 10px; }
+.rg-etq {
+  flex: none;
+  margin-top: 1px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, #e0a03a 75%, var(--text));
+  background: color-mix(in srgb, #e0a03a 16%, transparent);
+}
+.rg-pregunta { font-size: 14.5px; line-height: 1.4; }
+.rg-escenario .rg-resumen { margin-top: 9px; padding: 8px 11px; border-radius: 8px; background: color-mix(in srgb, var(--bg-surface) 70%, transparent); }
+.rg-sol { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-faint); margin-bottom: 1px; }
+.rg-cuerpo { display: flex; flex-direction: column; gap: 10px; margin: 0 14px; padding: 12px 0 14px; border-top: 0.5px dashed var(--border); }
+.rg-sec p, .rg-sec ul { font-size: 13.5px; line-height: 1.6; }
+.rg-sec ul { margin: 4px 0 0 18px; }
+.rg-sec-tit { display: block; margin-bottom: 2px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-faint); }
+.rg-ojo { padding: 8px 11px; border-left: 3px solid #e0a03a; border-radius: 0 8px 8px 0; background: color-mix(in srgb, #e0a03a 10%, transparent); }
+.rg-ojo .rg-sec-tit { color: color-mix(in srgb, #e0a03a 75%, var(--text)); }
+.rg-fuente { display: flex; flex-direction: column; gap: 5px; font-size: 12px; line-height: 1.55; color: var(--text-muted); }
+.rg-fuente .rg-sec-tit, .rg-rel .rg-sec-tit { display: inline; margin: 0 7px 0 0; }
+.rg-carta { color: var(--text-faint); }
+.rg-rel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rg-rel-a { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; text-decoration: none; color: var(--brand); background: var(--brand-bg); }
+.rg-rel-a:hover { text-decoration: underline; }
+.rg-sec a, .rg-resumen a { color: var(--brand); }
+.rg-ref { font-size: 0.82em; color: var(--text-faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rg-main .ms-cost { font-size: 0.82em; vertical-align: 0.08em; margin: 0 1px; }
+.rg-sim { white-space: nowrap; }
+.rg-pie { margin-top: 2rem; padding-top: 1rem; border-top: 0.5px solid var(--border); font-size: 11.5px; line-height: 1.6; color: var(--text-faint); }
+@media (max-width: 768px) {
+  .rg-buscador { margin: 0 -1rem 0.75rem; padding: 8px 1rem; }
 }

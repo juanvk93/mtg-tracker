@@ -96,6 +96,7 @@ func nuevoRouter(h *handlers.AppHandlers) *http.ServeMux {
 	mux.HandleFunc("GET /temporada/{id}/resumen", h.ResumenTemporada)
 	mux.HandleFunc("GET /dado", h.Dado)
 	mux.HandleFunc("GET /vidas", h.Vidas)
+	mux.HandleFunc("GET /reglamento", h.Reglamento)
 	mux.HandleFunc("GET /healthz", h.Healthz)
 	mux.HandleFunc("GET /version", h.Version)
 

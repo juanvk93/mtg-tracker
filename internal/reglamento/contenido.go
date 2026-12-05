@@ -691,6 +691,17 @@ var contenido = []Entrada{
 		Alias:        []string{"inminente", "impending", "contadores de tiempo", "time counters", "amo", "overlord"},
 		Relacionadas: []string{"final-del-turno"},
 	},
+	{
+		ID: "emerger", Tipo: Habilidad, Nombre: "Emerger", Ingles: "Emerge", Reglas: "702.119",
+		Impreso: "Emerger {6}{U}. (Puedes lanzar este hechizo sacrificando una criatura y pagando el coste de emerger menos el valor de maná de esa criatura.)", Carta: "Mosasaurio propulsado (REX)",
+		Secciones: []Seccion{
+			queHace("Puedes lanzar el hechizo pagando su coste de emerger y sacrificando una criatura, en vez de pagar su coste de maná. El coste baja tanto maná genérico como valor de maná tenga la criatura sacrificada (702.119a)."),
+			detalles("Solo baja el maná genérico, nunca el de color: si la criatura vale lo mismo o más que el genérico, pagas solo el maná de color (ruling oficial). Una ficha que no copia nada vale 0: puedes sacrificarla, pero pagas el coste entero (ruling oficial). «Emerger desde [cualidad]» pide sacrificar otro tipo de permanente, por ejemplo un artefacto (702.119b). El valor de maná del hechizo no cambia (ruling oficial)."),
+			ojo("Eliges la criatura al empezar a lanzarlo y la sacrificas al pagar, y nadie puede quitártela entre medias (702.119c, ruling oficial). Ver escenario E102."),
+		},
+		Alias:        []string{"emerger", "emerge", "emerger desde"},
+		Relacionadas: []string{"sacrificar", "armonizar"},
+	},
 
 	// ===================== ACCIONES (701) =====================
 	{
@@ -2596,5 +2607,13 @@ var contenido = []Entrada{
 			porQue("Las habilidades de entrar se disparan cuando un permanente entra, sea o no criatura (603.6a). Mientras tenga contadores de tiempo no es una criatura (702.176a), y solo las criaturas atacan (506.3). Cuando deja de tenerlos, cuenta desde cuándo lo controlas (302.6)."),
 		},
 		Relacionadas: []string{"inminente", "mareo-de-invocacion"},
+	},
+	{
+		ID: "e102", Tipo: Escenario, Nombre: "Lanzo una criatura con «Emerger {6}{U}» sacrificando una criatura de valor de maná 3. ¿Cuánto pago? ¿Y si sacrifico una ficha?",
+		Secciones: []Seccion{
+			solucion("Con la criatura de valor 3 pagas **{3}{U}**. Con una ficha que no copia nada pagas **{6}{U}** entero, y con una criatura de valor 6 o más, solo **{U}**."),
+			porQue("Emerger rebaja tanto maná genérico como valor de maná tenga la criatura sacrificada (702.119a), pero nunca el de color, y una ficha que no copia nada vale 0 (ruling oficial)."),
+		},
+		Relacionadas: []string{"emerger", "sacrificar"},
 	},
 }

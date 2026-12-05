@@ -357,6 +357,7 @@ func TestBuscadorBilingue(t *testing.T) {
 		"energy": "energia", "map": "mapa", "crime": "cometer-un-crimen", "outlaw": "forajido",
 		"expend": "gastar", "cleanup": "final-del-turno", "end step": "final-del-turno",
 		"tamaño maximo de mano": "final-del-turno", "face down": "boca-abajo", "boca abajo": "boca-abajo",
+		"emerge": "emerger", "emerger desde": "emerger",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {

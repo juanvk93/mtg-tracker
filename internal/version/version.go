@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.24.0"
+const Version = "1.25.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,16 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.25.0",
+			Fecha:   "2026-12-05",
+			Cambios: []string{
+				"Reglamento: mecánicas de las colecciones de draft de 2023 y 2024, como tramar, disfrazarse, tóxico, arrebato, negociar, elaborar, cría, incubar, manifestar miedo, recabar pruebas o el Anillo te tienta",
+				"Conceptos nuevos: Batallas, Salas, Casos, Clases, Papeles, contadores de veneno, energía, cometer un crimen, forajidos, criaturas boca abajo y el final del turno",
+				"30 escenarios nuevos, como poner boca arriba una criatura disfrazada, quién ataca a un Asedio, cuándo se resuelve un Caso o qué hacer con 9 cartas en la mano al final del turno",
+				"El símbolo de la energía se pinta como en las cartas",
+			},
+		},
 		{
 			Version: "1.24.0",
 			Fecha:   "2026-12-05",

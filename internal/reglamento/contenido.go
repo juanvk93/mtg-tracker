@@ -18,6 +18,10 @@ package reglamento
 // el grupo Draft (5 fichas, con las Magic Tournament Rules citadas como "(MTR 7.7)") y los
 // escenarios E38–E71, también de mesa y de draft. Los nombres de El Confín de la Eternidad
 // salen del artículo oficial de Wizards en español (Articulo): Scryfall no la tiene en español.
+// Tanda 4 (v1.25.0): mecánicas de las colecciones de draft de 2023-2024 (de Phyrexia: Todos
+// serán uno a Duskmourn), con las de 5 a 8 cartas: 13 habilidades, 8 acciones, 8 palabras de
+// habilidad, 13 conceptos (Batalla, Sala, Caso, Clase, Papel, veneno, energía {E}…, Final del
+// turno y Criatura boca abajo) y los escenarios E72–E101.
 
 func queHace(t string, lista ...string) Seccion {
 	return Seccion{Titulo: "Qué hace", Texto: t, Lista: lista}
@@ -545,6 +549,149 @@ var contenido = []Entrada{
 		Relacionadas: []string{"sacrificar", "morir", "pila"},
 	},
 
+	// --- Tanda 4 (v1.25.0): colecciones de draft de 2023-2024 (de ONE a DSK) ---
+	{
+		ID: "tramar", Tipo: Habilidad, Nombre: "Tramar", Ingles: "Plot", Reglas: "702.170",
+		Impreso: "Tramar {1}{G}. (Puedes pagar {1}{G} y exiliar esta carta de tu mano. Lánzala como un conjuro en un turno posterior sin pagar su coste de maná. Activa la habilidad de tramar solo como un conjuro.)", Carta: "Alquimista de aloe (OTJ)",
+		Secciones: []Seccion{
+			queHace("En tu fase principal, con la pila vacía, puedes pagar el coste de tramar y exiliar la carta de tu mano: queda tramada (702.170a). En un turno posterior puedes lanzarla desde el exilio sin pagar su coste de maná, en tu fase principal con la pila vacía (702.170d)."),
+			detalles("Tramar es una acción especial: no usa la pila y nadie puede responder para quitarte la carta de la mano (702.170b, ruling oficial). Un instantáneo o una carta con destello tramados también se lanzan solo en tu fase principal con la pila vacía (ruling oficial). Si tiene {X} en su coste, X es 0 (ruling oficial). Algunas cartas traman otras cartas (702.170c)."),
+			ojo("No puedes lanzarla el mismo turno en que la tramas (702.170d). Ver escenario E72."),
+		},
+		Alias:        []string{"tramar", "tramada", "se trama", "plot", "plotted"},
+		Relacionadas: []string{"exiliar"},
+	},
+	{
+		ID: "disfrazarse", Tipo: Habilidad, Nombre: "Disfrazarse", Ingles: "Disguise", Reglas: "702.168",
+		Impreso: "Disfrazarse {4}{B}{B}. (Puedes lanzar esta carta boca abajo por {3} como una criatura 2/2 con la habilidad de rebatir {2}. Ponla boca arriba en cualquier momento por su coste de disfrazarse.)", Carta: "Asaltador del callejón (MKM)",
+		Secciones: []Seccion{
+			queHace("Puedes lanzar la carta boca abajo pagando {3}: es una criatura 2/2 con rebatir {2}, sin nombre, subtipos ni coste de maná (702.168a). Cuando tengas prioridad, puedes ponerla boca arriba pagando su coste de disfrazarse (702.168d)."),
+			detalles("Ponerla boca arriba es una acción especial: no usa la pila y no se puede responder (702.168d, 116.2b). Sus habilidades de «cuando entre» no se disparan al ponerla boca arriba, porque ya estaba en el campo de batalla (702.168d); las de «cuando se ponga boca arriba», sí. Boca abajo, su valor de maná es 0, y tú puedes mirarla cuando quieras pero el rival no (ruling oficial)."),
+			ojo("Ver escenario E73."),
+		},
+		Alias:        []string{"disfrazarse", "disfrazada", "disguise", "boca abajo"},
+		Relacionadas: []string{"boca-abajo", "rebatir"},
+	},
+	{
+		ID: "toxico", Tipo: Habilidad, Nombre: "Tóxico", Ingles: "Toxic", Reglas: "702.164",
+		Impreso: "Tóxico 1. (Los jugadores que reciben daño de combate de esta criatura también obtienen un contador de veneno.)", Carta: "Centinela del Anexo (ONE)",
+		Secciones: []Seccion{
+			queHace("Cuando esta criatura hace daño de combate a un jugador, ese jugador recibe además N contadores de veneno (702.164c)."),
+			detalles("No cambia el daño: una 2/2 con tóxico 1 hace 2 de daño y da 1 contador de veneno (ruling oficial). Si tiene varias, se suman (702.164b). Si el daño va a una criatura, o no es de combate, no hay veneno (ruling oficial)."),
+			ojo("Con diez contadores de veneno se pierde la partida (704.5c). Ver escenario E75."),
+		},
+		Alias:        []string{"tóxico", "toxic", "veneno", "poison"},
+		Relacionadas: []string{"contadores-de-veneno"},
+	},
+	{
+		ID: "vacio", Tipo: Habilidad, Nombre: "Vacío", Ingles: "Devoid", Reglas: "702.114",
+		Impreso: "Vacío. (Esta carta no tiene ningún color.)", Carta: "Apropiación ininteligible (MH3)",
+		Secciones: []Seccion{
+			queHace("La carta es incolora, aunque su coste de maná tenga símbolos de color (702.114a, ruling oficial)."),
+			detalles("Funciona en todas las zonas (702.114a). Si un efecto le da un color, pasa a ser solo de ese color (ruling oficial)."),
+			ojo("No confundir con Vacuo (Void), de El Confín de la Eternidad: son mecánicas distintas. Ver escenario E76."),
+		},
+		Alias:        []string{"vacío", "devoid", "incolora", "colorless"},
+		Relacionadas: []string{"vacuo", "proteccion"},
+	},
+	{
+		ID: "arrebato", Tipo: Habilidad, Nombre: "Arrebato", Ingles: "Spree", Reglas: "702.172",
+		Impreso: "Arrebato. (Elige uno o más costes adicionales.)", Carta: "En medio del fuego cruzado (OTJ)",
+		Secciones: []Seccion{
+			queHace("Es un hechizo modal: eliges uno o más modos y, como coste adicional, pagas el coste de cada modo elegido (702.172a)."),
+			detalles("Tienes que elegir al menos uno; se eligen al lanzarlo y ya no se cambian (ruling oficial). Un modo con objetivo solo se puede elegir si hay un objetivo legal, y las instrucciones se siguen en el orden en que están escritas (ruling oficial). El signo + no tiene significado de reglas (702.172b)."),
+			ojo("Elegir modos cuenta como enfrentarse a un dilema (700.17). Ver escenario E77."),
+		},
+		Alias:        []string{"arrebato", "spree"},
+		Relacionadas: []string{"gradual", "dilema"},
+	},
+	{
+		ID: "negociar", Tipo: Habilidad, Nombre: "Negociar", Ingles: "Bargain", Reglas: "702.166",
+		Impreso: "Negociar. (Puedes sacrificar un artefacto, encantamiento o ficha al lanzar este hechizo.)", Carta: "Campeón de Agatha (WOE)",
+		Secciones: []Seccion{
+			queHace("Al lanzar el hechizo puedes sacrificar un artefacto, un encantamiento o una ficha, como coste adicional opcional. Si lo haces, el hechizo está «negociado» y hace algo más (702.166a, 702.166b)."),
+			detalles("Solo se sacrifica una cosa (ruling oficial). Si la parte que solo ocurre negociado tiene objetivos, solo los eliges si negocias (702.166d). La copia de un hechizo negociado también está negociada (ruling oficial)."),
+			ojo("Vale cualquier ficha: una criatura ficha, un Tesoro, una Comida… (702.166a). Ver escenario E78."),
+		},
+		Alias:        []string{"negociar", "negociado", "bargain"},
+		Relacionadas: []string{"sacrificar", "ficha", "tesoro"},
+	},
+	{
+		ID: "respaldar", Tipo: Habilidad, Nombre: "Respaldar", Ingles: "Backup", Reglas: "702.165",
+		Impreso: "Respaldar 1. (Cuando esta criatura entre al campo de batalla, pon un contador +1/+1 sobre la criatura objetivo. Si es otra criatura, gana la siguiente habilidad hasta el final del turno.)", Carta: "Lanzadora de boleadoras (MOM)",
+		Secciones: []Seccion{
+			queHace("Cuando entra, pones N contadores +1/+1 sobre una criatura objetivo. Si es otra criatura, además gana hasta el final del turno las habilidades impresas debajo de respaldar (702.165a)."),
+			detalles("Solo da las habilidades impresas en la carta, no las que haya ganado (702.165c), y se deciden al poner la habilidad en la pila (702.165d)."),
+			ojo("Puedes ponerle los contadores a la propia criatura; no gana nada más, porque ya tiene esas habilidades (ruling oficial). Ver escenario E79."),
+		},
+		Alias: []string{"respaldar", "backup"},
+	},
+	{
+		ID: "elaborar", Tipo: Habilidad, Nombre: "Elaborar", Ingles: "Craft", Reglas: "702.167",
+		Impreso: "Elaborar con artefacto {5}{W}{W}. ({5}{W}{W}, exiliar este artefacto, exiliar otro artefacto que controlas o una carta de artefacto de tu cementerio: Regresa esta carta transformada bajo el control de su propietario. Activa la habilidad de elaborar solo como un conjuro.)", Carta: "Ladrillos de arcilla (LCI)",
+		Secciones: []Seccion{
+			queHace("Pagas el coste, exilias el permanente y los materiales indicados, y la carta vuelve al campo de batalla transformada. Solo como un conjuro (702.167a)."),
+			detalles("Los materiales pueden ser permanentes tuyos o cartas de tu cementerio (702.167a, 702.167b). Puedes usar fichas como material, pero lo que mira «las cartas usadas para elaborarla» no las cuenta (ruling oficial)."),
+			ojo("Vuelve como un permanente nuevo: si es una criatura, no puede atacar hasta tu próximo turno (400.7, 302.6). Ver escenario E80."),
+		},
+		Alias:        []string{"elaborar", "craft"},
+		Relacionadas: []string{"transformar", "exiliar", "mareo-de-invocacion"},
+	},
+	{
+		ID: "cria", Tipo: Habilidad, Nombre: "Cría", Ingles: "Offspring", Reglas: "702.175",
+		Impreso: "Cría {2}. (Puedes pagar {2} adicionales al lanzar este hechizo. Si lo haces, cuando esta criatura entre, crea una ficha 1/1 que es una copia de ella.)", Carta: "Maga fulgurante (BLB)",
+		Secciones: []Seccion{
+			queHace("Al lanzarla puedes pagar el coste adicional de cría. Si lo haces, cuando entra creas una ficha que es una copia de ella, pero 1/1 (702.175a)."),
+			detalles("Solo se paga una vez (ruling oficial). Si contrarrestan el hechizo no hay ficha, pero si la criatura entra y sale antes de que se resuelva la habilidad, la ficha se crea igual (ruling oficial). La ficha copia lo impreso: no copia contadores, Auras ni si está girada (ruling oficial)."),
+			ojo("Las habilidades de «cuando entre» de la ficha también se disparan (ruling oficial). Ver escenario E81."),
+		},
+		Alias:        []string{"cría", "offspring"},
+		Relacionadas: []string{"ficha"},
+	},
+	{
+		ID: "por-mirrodin", Tipo: Habilidad, Nombre: "¡Por Mirrodin!", Ingles: "For Mirrodin!", Reglas: "702.163",
+		Impreso: "¡Por Mirrodin (Cuando este Equipo entre al campo de batalla, crea una ficha de criatura Rebelde roja 2/2 y luego anéxalo a ella.)", Carta: "Guantelete vil con pinchos (ONE)",
+		Secciones: []Seccion{
+			queHace("Cuando el Equipo entra, creas una ficha de criatura Rebelde roja 2/2 y le anexas el Equipo (702.163a)."),
+			detalles("La ficha entra como 2/2 y después se le anexa el Equipo. Si la ficha muere, el Equipo se queda en el campo de batalla y puedes equiparlo a otra criatura (ruling oficial)."),
+			ojo("La ficha acaba de llegar: no puede atacar hasta tu próximo turno, salvo que tenga prisa (302.6)."),
+		},
+		Alias:        []string{"por mirrodin", "for mirrodin", "rebelde", "rebel"},
+		Relacionadas: []string{"elegir-un-trabajo", "equipar"},
+	},
+	{
+		ID: "concesion", Tipo: Habilidad, Nombre: "Concesión", Ingles: "Bestow", Reglas: "702.103",
+		Impreso: "Concesión {1}{W}. (Si lanzas esta carta pagando su coste de concesión, es un hechizo de Aura con encantar criatura. Si no está anexada a una criatura, se convierte en una criatura de nuevo.)", Carta: "Elemental de glifos (MH3)",
+		Secciones: []Seccion{
+			queHace("Puedes lanzar la criatura pagando su coste de concesión en vez de su coste de maná. Entonces es un hechizo de Aura con «encantar criatura» (702.103a, 702.103b)."),
+			detalles("Si al resolverse su objetivo ya no es legal, no se contrarresta: entra como criatura (702.103e, ruling oficial). Si llega al campo de batalla sin lanzarla, siempre es una criatura (ruling oficial)."),
+			ojo("Si la criatura encantada deja el campo de batalla, el Aura no va al cementerio: vuelve a ser una criatura (702.103f). Ver escenario E100."),
+		},
+		Alias:        []string{"concesión", "concedida", "bestow", "bestowed"},
+		Relacionadas: []string{"encantar"},
+	},
+	{
+		ID: "perfeccionado", Tipo: Habilidad, Nombre: "Perfeccionado", Ingles: "Compleated", Reglas: "702.150",
+		Impreso: "Perfeccionado.", Carta: "Jace, la Mente Perfeccionada (ONE)",
+		Secciones: []Seccion{
+			queHace("Sale en planeswalkers con maná pirexiano en su coste. Si al lanzarlo pagas con vidas alguno de esos símbolos, entra con dos contadores de lealtad menos por cada uno (702.150a)."),
+			detalles("Cada símbolo de maná pirexiano se puede pagar con un maná de su color o con 2 vidas (107.4f). Su valor de maná no cambia aunque pagues con vidas (ruling oficial)."),
+			ojo("Solo cuenta la vida pagada por los símbolos pirexianos al lanzarlo, no la que pagues por otros motivos (ruling oficial)."),
+		},
+		Alias: []string{"perfeccionado", "compleated", "maná pirexiano", "phyrexian mana"},
+	},
+	{
+		ID: "inminente", Tipo: Habilidad, Nombre: "Inminente", Ingles: "Impending", Reglas: "702.176",
+		Impreso: "Inminente 5—{1}{B}. (Si lanzas este hechizo por su coste de inminente, entra con cinco contadores de tiempo y no es una criatura hasta que se remueva el último. Al comienzo de tu paso final, remueve un contador de tiempo de él.)", Carta: "Amo de Oscuridad Lóbrega (DSK)",
+		Secciones: []Seccion{
+			queHace("Puedes lanzarlo pagando su coste de inminente en vez de su coste de maná. Entonces entra con N contadores de tiempo y, mientras tenga alguno, no es una criatura. Al comienzo de tu paso final le quitas uno (702.176a)."),
+			detalles("Sigue siendo lanzar un hechizo de criatura: se lanza en su momento normal y se puede contrarrestar (ruling oficial). Una copia suya no tiene contadores de tiempo y es una criatura (ruling oficial)."),
+			ojo("Mientras no es una criatura no puede atacar (506.3). Ver escenario E101."),
+		},
+		Alias:        []string{"inminente", "impending", "contadores de tiempo", "time counters", "amo", "overlord"},
+		Relacionadas: []string{"final-del-turno"},
+	},
+
 	// ===================== ACCIONES (701) =====================
 	{
 		ID: "adivinar", Tipo: Accion, Nombre: "Adivinar", Ingles: "Scry", Reglas: "701.22",
@@ -826,6 +973,99 @@ var contenido = []Entrada{
 		Relacionadas: []string{"mareo-de-invocacion"},
 	},
 
+	// --- Tanda 4 (v1.25.0) ---
+	{
+		ID: "incubar", Tipo: Accion, Nombre: "Incubar", Ingles: "Incubate", Reglas: "701.53",
+		Impreso: `… incuba 2. (Crea una ficha de Incubadora con dos contadores +1/+1 sobre ella y "{2}: Transforma este artefacto". Se transforma en una criatura artefacto Pirexiano 0/0.)`, Carta: "Asimilar la esencia (MOM)",
+		Secciones: []Seccion{
+			queHace("Creas una ficha de Incubadora con N contadores +1/+1 (701.53a). Es un artefacto de dos caras con «{2}: Transforma este artefacto», y por detrás es una criatura artefacto Pirexiano 0/0, que con los contadores queda N/N (701.53b)."),
+			detalles("Los contadores están puestos desde que se crea, aunque todavía no sea una criatura (701.53a). Al transformarse sigue siendo el mismo permanente (701.27c)."),
+			ojo("Si la creas y la transformas el mismo turno, todavía no puede atacar (302.6). Ver escenario E82."),
+		},
+		Alias:        []string{"incubar", "incuba", "incubadora", "incubate", "incubator", "pirexiano"},
+		Relacionadas: []string{"transformar", "ficha", "mareo-de-invocacion"},
+	},
+	{
+		ID: "manifestar-miedo", Tipo: Accion, Nombre: "Manifestar miedo", Ingles: "Manifest dread", Reglas: "701.62, 701.40",
+		Impreso: "… manifiesta miedo. (Mira las dos primeras cartas de tu biblioteca. Pon una de ellas en el campo de batalla boca abajo como una criatura 2/2 y la otra en tu cementerio. Ponla boca arriba en cualquier momento por su coste de maná si es una carta de criatura.)", Carta: "Ojo aberrante (DSK)",
+		Secciones: []Seccion{
+			queHace("Miras las dos primeras cartas de tu biblioteca, pones una boca abajo en el campo de batalla como una criatura 2/2 sin texto y la otra en tu cementerio (701.62a, 701.40a)."),
+			detalles("Si es una carta de criatura, puedes ponerla boca arriba cuando tengas prioridad pagando su coste de maná (701.40b), o su coste de disfrazarse si lo tiene (701.40d). Con una sola carta en la biblioteca, la manifiestas sin poder elegir (ruling oficial)."),
+			ojo("Si no es una criatura (un conjuro, una tierra…), no se puede poner boca arriba así y se queda como 2/2 (701.40b, 701.40g). Ver escenario E83."),
+		},
+		Alias:        []string{"manifestar miedo", "manifiesta miedo", "manifest dread", "manifestar", "manifest"},
+		Relacionadas: []string{"boca-abajo", "disfrazarse"},
+	},
+	{
+		ID: "recabar-pruebas", Tipo: Accion, Nombre: "Recabar pruebas", Ingles: "Collect evidence", Reglas: "701.59",
+		Impreso: "Como coste adicional para lanzar este hechizo, puedes recabar pruebas 8. (Exilia cartas de tu cementerio con valor de maná total de 8 o más.)", Carta: "Analizar el polen (MKM)",
+		Secciones: []Seccion{
+			queHace("Exilias cartas de tu cementerio cuyo valor de maná sume N o más (701.59a)."),
+			detalles("Si no llegas a N, no puedes elegir recabar pruebas (701.59b). Una vez anunciado el hechizo, el rival no puede quitarte cartas del cementerio para impedirlo (ruling oficial)."),
+			ojo("Las tierras no tienen coste de maná, así que su valor de maná es 0 y no suman (202.3a)."),
+		},
+		Alias:        []string{"recabar pruebas", "recabaste", "collect evidence", "pruebas"},
+		Relacionadas: []string{"exiliar"},
+	},
+	{
+		ID: "sospechar", Tipo: Accion, Nombre: "Sospechar", Ingles: "Suspect", Reglas: "701.60",
+		Impreso: "… sospechas de hasta una criatura objetivo que controla un oponente. (Una criatura sospechosa tiene la habilidad de amenaza y no puede bloquear.)", Carta: "Lammasu absolutorio (MKM)",
+		Secciones: []Seccion{
+			queHace("La criatura pasa a ser sospechosa hasta que deja el campo de batalla o algo se lo quita (701.60a). Mientras lo es, tiene amenaza y no puede bloquear (701.60c)."),
+			detalles("Sospechosa es una marca, no una habilidad: si la criatura pierde sus habilidades, pierde la amenaza y el no poder bloquear, pero sigue siendo sospechosa (ruling oficial). No pasa a una copia (701.60b)."),
+			ojo("Volver a sospechar de una criatura que ya es sospechosa no hace nada (701.60d). Ver escenario E84."),
+		},
+		Alias:        []string{"sospechar", "sospechosa", "sospechas", "suspect", "suspected"},
+		Relacionadas: []string{"amenaza"},
+	},
+	{
+		ID: "adaptar", Tipo: Accion, Nombre: "Adaptar", Ingles: "Adapt", Reglas: "701.46",
+		Impreso: "{2}{B}{G}: Adaptar 2. (Si esta criatura no tiene contadores +1/+1 sobre ella, pon dos contadores +1/+1 sobre ella.)", Carta: "Wombat maldito (MH3)",
+		Secciones: []Seccion{
+			queHace("Si el permanente no tiene contadores +1/+1, le pones N (701.46a)."),
+			detalles("Puedes activar la habilidad aunque ya tenga contadores: al resolverse, simplemente no pasa nada. Si pierde todos sus contadores +1/+1, puede volver a adaptarse (ruling oficial)."),
+			ojo("Basta con un contador +1/+1, venga de donde venga, para que no haga nada (701.46a)."),
+		},
+		Alias: []string{"adaptar", "adapta", "adapt"},
+	},
+	{
+		ID: "el-anillo-te-tienta", Tipo: Accion, Nombre: "El Anillo te tienta", Ingles: "The Ring tempts you", Reglas: "701.54",
+		Impreso: "Roba una carta. El Anillo te tienta.", Carta: "Huir del cumpleaños (LTR)",
+		Secciones: []Seccion{
+			queHace("Si no tienes el emblema El Anillo, lo consigues. Después eliges una criatura tuya como portador del Anillo (701.54a, 701.54c). Según las veces que te ha tentado, el Anillo gana habilidades (701.54c):",
+				"La primera vez: tu portador es legendario y no puede ser bloqueado por criaturas con más fuerza.",
+				"La segunda: cuando tu portador ataca, robas una carta y luego descartas una.",
+				"La tercera: cuando una criatura bloquea a tu portador, su controlador la sacrifica al final del combate.",
+				"La cuarta: cuando tu portador hace daño de combate a un jugador, cada oponente pierde 3 vidas."),
+			detalles("El Anillo es un emblema: no es una carta ni un permanente (114.5). Puede tentarte aunque no tengas criaturas, si tienes alguna tienes que elegir una, y cada jugador tiene un solo Anillo y un solo portador (ruling oficial)."),
+			ojo("Las habilidades que gana el Anillo son para el resto de la partida (ruling oficial). Ver escenario E85."),
+		},
+		Alias:        []string{"el anillo te tienta", "anillo", "portador del anillo", "the ring tempts you", "ring", "ring bearer"},
+		Relacionadas: []string{"regla-de-legendarios"},
+	},
+	{
+		ID: "rebuscar", Tipo: Accion, Nombre: "Rebuscar", Ingles: "Forage", Reglas: "701.61",
+		Impreso: "… puedes rebuscar. Si lo haces, pon dos contadores +1/+1 sobre ella. (Para rebuscar, exilia tres cartas de tu cementerio o sacrifica una Comida.)", Carta: "Protectora peludita (BLB)",
+		Secciones: []Seccion{
+			queHace("Exilias tres cartas de tu cementerio o sacrificas una Comida (701.61a)."),
+			detalles("Si no tienes tres cartas en el cementerio ni una Comida, no puedes elegir rebuscar (ruling oficial). Una misma Comida no sirve para pagar dos costes a la vez (ruling oficial)."),
+			ojo("Una vez anunciado el hechizo o la habilidad, el rival no puede quitarte las cartas del cementerio ni la Comida para impedirlo (ruling oficial)."),
+		},
+		Alias:        []string{"rebuscar", "forage"},
+		Relacionadas: []string{"comida", "sacrificar", "exiliar"},
+	},
+	{
+		ID: "enmascarar", Tipo: Accion, Nombre: "Enmascarar", Ingles: "Cloak", Reglas: "701.58",
+		Impreso: "(Para enmascarar una carta, ponla en el campo de batalla boca abajo como una criatura 2/2 con la habilidad de rebatir {2}. Ponla boca arriba en cualquier momento por su coste de maná si es una carta de criatura.)", Carta: "Gabardina críptica (MKM)",
+		Secciones: []Seccion{
+			queHace("Pones la carta boca abajo en el campo de batalla como una criatura 2/2 con rebatir {2}, sin nombre, subtipos ni coste de maná (701.58a)."),
+			detalles("Si es una carta de criatura, puedes ponerla boca arriba cuando tengas prioridad pagando su coste de maná (701.58b), o su coste de disfrazarse si lo tiene (701.58d). Si es un instantáneo o un conjuro, no se puede poner boca arriba (701.58g)."),
+			ojo("Es como manifestar, pero con rebatir {2} (701.58a, 701.40a)."),
+		},
+		Alias:        []string{"enmascarar", "enmascara", "cloak", "cloaked"},
+		Relacionadas: []string{"boca-abajo", "manifestar-miedo", "rebatir"},
+	},
+
 	// ===================== PALABRAS DE HABILIDAD (207.2c) =====================
 	// No tienen reglas propias: se explica qué piden las cartas que las llevan (texto Oracle)
 	// y la ficha lo avisa en «Ojo» (ojoPalabra).
@@ -1018,6 +1258,93 @@ var contenido = []Entrada{
 		},
 		Alias:        []string{"necrario", "morbid"},
 		Relacionadas: []string{"morir"},
+	},
+
+	// --- Tanda 4 (v1.25.0) ---
+	{
+		ID: "corrupto", Tipo: PalabraHabilidad, Nombre: "Corrupto", Ingles: "Corrupted", Reglas: "207.2c",
+		Impreso: "Corrupto — Mientras un oponente tenga tres o más contadores de veneno, la Apóstol de la invasión tiene la habilidad de dañar dos veces.", Carta: "Apóstol de la invasión (ONE)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que mejoran si un oponente tiene tres o más contadores de veneno. Así lo piden las 18 cartas."),
+			detalles("Los contadores de veneno los dan sobre todo las criaturas con tóxico (702.164c)."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"corrupto", "corrupted"},
+		Relacionadas: []string{"contadores-de-veneno", "toxico"},
+	},
+	{
+		ID: "delirio", Tipo: PalabraHabilidad, Nombre: "Delirio", Ingles: "Delirium", Reglas: "207.2c",
+		Impreso: "Delirio — … Activa esto solo si entre las cartas de tu cementerio hay cuatro o más tipos de cartas y solo como un conjuro.", Carta: "Sierpe balaustrada (DSK)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que mejoran si entre las cartas de tu cementerio hay cuatro o más tipos de carta."),
+			detalles("Cuentan los tipos, no las cartas: una criatura artefacto suma dos, y los supertipos (legendario, básica…) y los subtipos no cuentan (ruling oficial). Un instantáneo o un conjuro con delirio no se cuenta a sí mismo, porque aún no está en el cementerio, y de una carta de dos caras solo cuenta la cara frontal (ruling oficial)."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"delirio", "delirium", "tipos de carta"},
+	},
+	{
+		ID: "descender", Tipo: PalabraHabilidad, Nombre: "Descender", Ingles: "Descend", Reglas: "207.2c, 700.11",
+		Impreso: "Descender 4 — Mientras haya cuatro o más cartas de permanente en tu cementerio, …", Carta: "Akawalli, la Torre Inquieta (LCI)",
+		Secciones: []Seccion{
+			queHace("«Descender 4» y «Descender 8» encabezan efectos que mejoran si tienes 4 u 8 cartas de permanente en tu cementerio."),
+			detalles("Las cartas de permanente son artefactos, batallas, criaturas, encantamientos, tierras y planeswalkers (110.4a). Otras cartas de la colección miran si «descendiste este turno»: si una carta de permanente fue a tu cementerio desde cualquier parte (700.11)."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"descender", "descendiste", "descend", "descended"},
+		Relacionadas: []string{"descenso-abismal", "morir"},
+	},
+	{
+		ID: "inquietante", Tipo: PalabraHabilidad, Nombre: "Inquietante", Ingles: "Eerie", Reglas: "207.2c",
+		Impreso: "Inquietante — Siempre que un encantamiento que controlas entre y siempre que abras del todo una Sala, …", Carta: "Curandero sectario (DSK)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que se disparan cuando entra un encantamiento tuyo y cuando abres del todo una Sala."),
+			detalles("Si entran varios encantamientos a la vez, se dispara una vez por cada uno. «Abrir del todo» es abrir una puerta cuando la otra ya está abierta, o las dos a la vez (ruling oficial)."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"inquietante", "eerie"},
+		Relacionadas: []string{"sala"},
+	},
+	{
+		ID: "sobrevivir", Tipo: PalabraHabilidad, Nombre: "Sobrevivir", Ingles: "Survival", Reglas: "207.2c",
+		Impreso: "Sobrevivir — Al comienzo de tu segunda fase principal, si la Superviviente cauta está girada, ganas 2 vidas.", Carta: "Superviviente cauta (DSK)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que se disparan al comienzo de tu segunda fase principal si la criatura está girada (normalmente, porque atacó)."),
+			detalles("Si no está girada en ese momento, no se dispara, y no da tiempo a girarla después; solo cuenta la segunda fase principal, no otras adicionales (ruling oficial)."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"sobrevivir", "survival"},
+	},
+	{
+		ID: "celebracion", Tipo: PalabraHabilidad, Nombre: "Celebración", Ingles: "Celebration", Reglas: "207.2c",
+		Impreso: "Celebración — Los Ratones del arsenal obtienen +0/+2 mientras dos o más permanentes que no sean tierra entraran al campo de batalla bajo tu control este turno.", Carta: "Ratones del arsenal (WOE)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que mejoran si este turno entraron bajo tu control dos o más permanentes que no sean tierra."),
+			detalles("No hace falta que sigan en el campo de batalla, y que entren más de dos no da más (ruling oficial). Las fichas cuentan, porque son permanentes (110.1)."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"celebración", "celebration"},
+	},
+	{
+		ID: "valentia", Tipo: PalabraHabilidad, Nombre: "Valentía", Ingles: "Valiant", Reglas: "207.2c",
+		Impreso: "Valentía — Siempre que la Guerrera de la flamánima sea objetivo de un hechizo o habilidad que controlas por primera vez cada turno, …", Carta: "Guerrera de la flamánima (BLB)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que se disparan la primera vez en cada turno que la criatura es objetivo de un hechizo o una habilidad tuyos."),
+			detalles("Se resuelve antes que el hechizo o la habilidad que la disparó (ruling oficial). Los hechizos y habilidades del rival no la disparan."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"valentía", "valiant"},
+		Relacionadas: []string{"objetivo"},
+	},
+	{
+		ID: "descenso-abismal", Tipo: PalabraHabilidad, Nombre: "Descenso abismal", Ingles: "Fathomless descent", Reglas: "207.2c",
+		Impreso: "Descenso abismal — Cuando el Eco de chupacabras entre al campo de batalla, la criatura objetivo que controla un oponente obtiene -X/-X hasta el final del turno, donde X es la cantidad de cartas de permanente en tu cementerio.", Carta: "Eco de chupacabras (LCI)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que crecen según cuántas cartas de permanente tienes en tu cementerio."),
+			detalles("Las cartas de permanente son artefactos, batallas, criaturas, encantamientos, tierras y planeswalkers (110.4a). Si el efecto dura, X cambia a medida que cambia tu cementerio (ruling oficial)."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"descenso abismal", "fathomless descent"},
+		Relacionadas: []string{"descender"},
 	},
 
 	// ===================== CONCEPTOS =====================
@@ -1245,6 +1572,154 @@ var contenido = []Entrada{
 		},
 		Alias:        []string{"mutágeno", "mutagen"},
 		Relacionadas: []string{"tesoro", "aterrizador", "ficha"},
+	},
+
+	// --- Tanda 4 (v1.25.0) ---
+	{
+		ID: "batalla", Tipo: Concepto, Nombre: "Batalla", Ingles: "Battle", Reglas: "310.9, 310.12",
+		Impreso: "Batalla — Asedio", Carta: "Invasión de Alara (MOM)",
+		Secciones: []Seccion{
+			queEs("Un tipo de carta permanente. Se lanza en tu fase principal con la pila vacía y entra con tantos contadores de defensa como su número de defensa (310.1, 310.4b)."),
+			comoFunciona("En las de Asedio, al entrar su controlador elige a un oponente como protector (310.12a). La ataca su controlador, y el protector la defiende y es el único que puede bloquear a quien la ataca (310.9b, 310.9c). Cada punto de daño le quita un contador de defensa (310.6), y al quitarle el último se exilia y su controlador puede lanzarla transformada sin pagar su coste de maná (310.12b)."),
+			detalles("Si el protector se hace con el control del Asedio, se elige otro protector (ruling oficial)."),
+			ojo("Ver escenario E86."),
+		},
+		Alias:        []string{"batalla", "asedio", "battle", "siege", "protector", "contadores de defensa"},
+		Relacionadas: []string{"transformar"},
+	},
+	{
+		ID: "sala", Tipo: Concepto, Nombre: "Sala", Ingles: "Room", Reglas: "709.5",
+		Impreso: "Encantamiento — Sala … (Puedes lanzar cualquier mitad. Esa puerta se abre en el campo de batalla. Puedes pagar el coste de maná de una puerta cerrada como un conjuro para abrirla.)", Carta: "Piscina sin fondo (DSK)",
+		Secciones: []Seccion{
+			queEs("Un encantamiento con dos mitades, las puertas. Lanzas una y esa puerta entra abierta (709.5d). Mientras una puerta está cerrada, la Sala no tiene su nombre, su coste ni su texto (709.5)."),
+			comoFunciona("Para abrir una puerta cerrada pagas su coste de maná en tu fase principal con la pila vacía. Es una acción especial y no usa la pila (709.5e, 116.2m)."),
+			detalles("«Abrir del todo» una Sala es tener sus dos puertas abiertas (709.5i)."),
+			ojo("Ver escenario E87."),
+		},
+		Alias:        []string{"sala", "puerta", "abrir", "abrir del todo", "room", "door", "unlock"},
+		Relacionadas: []string{"inquietante"},
+	},
+	{
+		ID: "caso", Tipo: Concepto, Nombre: "Caso", Ingles: "Case", Reglas: "720.3, 702.169",
+		Impreso: "Resolver — No tienes cartas en la mano. (Si el Caso no está resuelto, resuélvelo al comienzo de tu paso final.)", Carta: "Caso del pulso carmesí (MKM)",
+		Secciones: []Seccion{
+			queEs("Un encantamiento con un efecto, una condición «Resolver» y una habilidad «Resuelto» (720.3)."),
+			comoFunciona("Al comienzo de tu paso final, si se cumple la condición, el Caso queda resuelto (720.3a), y desde entonces funciona su habilidad «Resuelto» (720.3c, 702.169)."),
+			detalles("Una vez resuelto, lo sigue estando hasta que deja el campo de batalla (720.3b)."),
+			ojo("La condición se comprueba al comienzo de tu paso final (720.3a). Ver escenario E88."),
+		},
+		Alias:        []string{"caso", "resolver", "resuelto", "case", "solved"},
+		Relacionadas: []string{"final-del-turno"},
+	},
+	{
+		ID: "clase", Tipo: Concepto, Nombre: "Clase", Ingles: "Class", Reglas: "717.2",
+		Impreso: "Encantamiento — Clase … (Gana un nivel como un conjuro para agregar su habilidad.)", Carta: "Talento: arte (BLB)",
+		Secciones: []Seccion{
+			queEs("Un encantamiento con tres secciones. La primera funciona desde el principio (717.3); las otras se consiguen subiendo de nivel (717.2a)."),
+			comoFunciona("Pagas el coste de la barra de nivel para subir al siguiente, solo como un conjuro y solo desde el nivel anterior (717.2a)."),
+			detalles("Subir de nivel usa la pila y se puede responder, y al subir no se pierden las habilidades anteriores (ruling oficial)."),
+			ojo("Para llegar al nivel 3 hay que pasar antes por el 2 (717.2a). Ver escenario E89."),
+		},
+		Alias: []string{"clase", "nivel", "class", "level", "talento"},
+	},
+	{
+		ID: "papel", Tipo: Concepto, Nombre: "Papel", Ingles: "Role", Reglas: "303.7a, 111.10j",
+		Impreso: "… crea una ficha de Papel de Monstruo anexada a ella. (Si controlas otro Papel sobre ella, pon ese en el cementerio. La criatura encantada obtiene +1/+1 y tiene la habilidad de arrollar.)", Carta: "Bestializar (WOE)",
+		Secciones: []Seccion{
+			queEs("Una ficha de Aura con el subtipo Papel que se crea anexada a una criatura. Hay varias predefinidas, como Papel de Maldito, de Monstruo o de Majestad (111.10j–r, 303.7)."),
+			comoFunciona("Si una criatura tiene más de un Papel del mismo jugador, solo se queda el más reciente; los demás van al cementerio (303.7a)."),
+			detalles("Los Papeles de jugadores distintos sí pueden estar juntos (303.7a). Como es una ficha, al ir al cementerio deja de existir (111.7)."),
+			ojo("Ver escenario E90."),
+		},
+		Alias:        []string{"papel", "papeles", "role", "role token", "papel de monstruo"},
+		Relacionadas: []string{"encantar", "ficha"},
+	},
+	{
+		ID: "contadores-de-veneno", Tipo: Concepto, Nombre: "Contadores de veneno", Ingles: "Poison counters", Reglas: "122.1f, 704.5c",
+		Impreso: "Corrupto — En vez de eso, exilia esa criatura si su controlador tiene tres o más contadores de veneno.", Carta: "Ungir con aflicción (ONE)",
+		Secciones: []Seccion{
+			queEs("Contadores que tiene un jugador. Con diez o más, pierde la partida (122.1f, 704.5c)."),
+			comoFunciona("Los dan sobre todo las criaturas con tóxico al hacer daño de combate a un jugador (702.164c)."),
+			detalles("Se pierde aunque te queden vidas, como acción basada en estado (704.5c). El contador de vidas de esta web tiene un marcador de veneno."),
+			ojo("Ver escenario E96."),
+		},
+		Alias:        []string{"veneno", "contadores de veneno", "poison", "poison counters", "envenenado"},
+		Relacionadas: []string{"toxico", "corrupto", "acciones-basadas-en-estado"},
+	},
+	{
+		ID: "energia", Tipo: Concepto, Nombre: "Energía", Ingles: "Energy", Reglas: "107.14",
+		Impreso: "Cuando el Ráptor energizado entre al campo de batalla, obtienes {E}{E} (dos contadores de energía). …", Carta: "Ráptor energizado (MH3)",
+		Secciones: []Seccion{
+			queEs("{E} es un contador de energía que tiene el jugador. Pagar {E} es quitarte uno (107.14)."),
+			detalles("No es maná: no se pierde al acabar los pasos, las fases ni los turnos. No va unida a ningún permanente, y no puedes pagar más de la que tienes (ruling oficial)."),
+			ojo("Ver escenario E93."),
+		},
+		Alias: []string{"energía", "contadores de energía", "energy"},
+	},
+	{
+		ID: "mapa", Tipo: Concepto, Nombre: "Mapa", Ingles: "Map", Reglas: "111.10s",
+		Impreso: `Cuando el Camarada de cartografía entre al campo de batalla, crea una ficha de Mapa. (Es un artefacto con "{1}, {T}, sacrificar este artefacto: La criatura objetivo que controlas explora. Activa esto solo como un conjuro".)`, Carta: "Camarada de cartografía (LCI)",
+		Secciones: []Seccion{
+			queEs("Una ficha de artefacto incolora. Pagas {1}, la giras y la sacrificas para que una criatura tuya objetivo explore, solo como un conjuro (111.10s)."),
+			detalles("Es un artefacto, no una criatura: puedes usarla el turno en que la creas (302.6)."),
+		},
+		Alias:        []string{"mapa", "map"},
+		Relacionadas: []string{"explorar", "tesoro", "ficha"},
+	},
+	{
+		ID: "cometer-un-crimen", Tipo: Concepto, Nombre: "Cometer un crimen", Ingles: "Commit a crime", Reglas: "700.13",
+		Impreso: "(Hacer objetivo a oponentes, a cualquier objeto que controlan y/o a cartas en sus cementerios es un crimen.)", Carta: "Premio del bandido (OTJ)",
+		Secciones: []Seccion{
+			queEs("Cometes un crimen cuando lanzas un hechizo, activas una habilidad o pones una habilidad disparada en la pila, si hace objetivo a un oponente, a algo que controla o a una carta de su cementerio (700.13)."),
+			detalles("Se comete al terminar de lanzarlo, aunque luego no se resuelva. Un mismo hechizo con varios objetivos es un solo crimen, y cambiar después los objetivos no cambia nada (ruling oficial)."),
+			ojo("Lo que afecta a todo sin hacer objetivo, como destruir todas las criaturas, no es un crimen (700.13). Ver escenario E91."),
+		},
+		Alias:        []string{"crimen", "cometer un crimen", "cometas un crimen", "crime", "commit a crime"},
+		Relacionadas: []string{"objetivo", "forajido"},
+	},
+	{
+		ID: "forajido", Tipo: Concepto, Nombre: "Forajido", Ingles: "Outlaw", Reglas: "700.12",
+		Impreso: "(Los Asesinos, Mercenarios, Piratas, Bribones y Brujos son forajidos.)", Carta: "En medio del fuego cruzado (OTJ)",
+		Secciones: []Seccion{
+			queEs("Un objeto es forajido si es Asesino, Mercenario, Pirata, Bribón y/o Brujo (700.12)."),
+			detalles("«Los forajidos que controlas» son solo permanentes, salvo que la carta diga otra cosa (700.12a). Una criatura con cambiaformas es forajida, porque es de todos los tipos de criatura (702.73a)."),
+		},
+		Alias:        []string{"forajido", "forajidos", "outlaw", "outlaws"},
+		Relacionadas: []string{"cambiaformas", "cometer-un-crimen"},
+	},
+	{
+		ID: "gastar", Tipo: Concepto, Nombre: "Gastar", Ingles: "Expend", Reglas: "700.14",
+		Impreso: "Siempre que gastes 4, el Dúo dulcengorro obtiene +1/+1 hasta el final del turno. (Gastas 4 en cuanto usas tu cuarto maná total para lanzar hechizos durante un turno.)", Carta: "Dúo dulcengorro (BLB)",
+		Secciones: []Seccion{
+			queEs("«Gastas N» cuando, al pagar un hechizo, el maná que llevas gastado ese turno en lanzar hechizos llega a N (700.14)."),
+			detalles("Solo pasa una vez por turno para cada N y solo cuenta el maná que pagas de verdad, también el que gastaste antes de que el permanente entrara (ruling oficial). El maná de las habilidades activadas no cuenta: solo el de lanzar hechizos (700.14)."),
+			ojo("Ver escenario E92."),
+		},
+		Alias: []string{"gastar", "gastes", "gastas", "expend"},
+	},
+	{
+		ID: "final-del-turno", Tipo: Concepto, Nombre: "Final del turno", Ingles: "End of turn", Reglas: "513.1, 514.1, 514.2",
+		Impreso: "Incursión — Al comienzo de tu paso final, si atacaste este turno, …", Carta: "Alesha, la que se ríe del hado (FDN)",
+		Secciones: []Seccion{
+			queEs("El turno acaba con dos pasos: el paso final y el paso de limpieza (513.1, 514.1)."),
+			comoFunciona("En el paso final se disparan las habilidades de «al comienzo del paso final» y los jugadores pueden actuar (513.1). En la limpieza, el jugador del turno descarta hasta quedarse con su tamaño máximo de mano, normalmente siete (514.1); después se quita el daño de los permanentes y terminan los efectos «hasta el final del turno» (514.2)."),
+			detalles("En la limpieza normalmente nadie recibe prioridad. Si en ese momento algo se dispara, sí la recibe, y después hay otra limpieza (514.3, 514.3a)."),
+			ojo("Un permanente que entra durante el paso final no dispara su «al comienzo del paso final» hasta el turno siguiente (513.2). Ver escenarios E94 y E95."),
+		},
+		Alias:        []string{"final del turno", "paso final", "limpieza", "end step", "cleanup", "tamaño máximo de mano", "maximum hand size", "descartar"},
+		Relacionadas: []string{"dano-letal"},
+	},
+	{
+		ID: "boca-abajo", Tipo: Concepto, Nombre: "Criatura boca abajo", Ingles: "Face-down creature", Reglas: "708.2a, 708.9",
+		Impreso: `Las criaturas boca abajo que controlas tienen "{2}{U}{B}: Pon esta criatura boca arriba. Si no puedes, exíliala y luego puedes lanzar la carta exiliada sin pagar su coste de maná".`, Carta: "Etrata, fugitiva mortífera (MKM)",
+		Secciones: []Seccion{
+			queEs("Una criatura 2/2 sin nombre, texto, subtipos ni coste de maná, salvo que lo que la pone boca abajo diga otra cosa (708.2a). Las de disfrazarse y enmascarar tienen además rebatir {2} (702.168a, 701.58a)."),
+			comoFunciona("Según cómo llegó, se pone boca arriba pagando su coste de disfrazarse, o su coste de maná si es una carta de criatura. Es una acción especial (116.2b, 702.168d, 701.40b)."),
+			detalles("Si entra boca abajo, sus habilidades de «cuando entre» no se disparan (708.3). Tú puedes mirarla; el rival no (ruling oficial)."),
+			ojo("Si sale del campo de batalla, hay que enseñarla a todos (708.9). Ver escenario E74."),
+		},
+		Alias:        []string{"boca abajo", "face down", "enmascarar", "cloak", "manifestar", "manifest", "2/2"},
+		Relacionadas: []string{"disfrazarse", "manifestar-miedo", "enmascarar", "rebatir"},
 	},
 
 	// ===================== DRAFT (sobre todo Magic Tournament Rules) =====================
@@ -1879,5 +2354,247 @@ var contenido = []Entrada{
 			porQue("Paradigma solo crea las copias si es la primera vez que se **resuelve** un hechizo tuyo con ese nombre (702.192a). Un hechizo contrarrestado no se resuelve y va al cementerio (701.6a). Si más adelante resuelves otro hechizo con ese nombre, entonces sí (702.192a)."),
 		},
 		Relacionadas: []string{"paradigma", "contrarrestar"},
+	},
+
+	// --- Tanda 4 (v1.25.0): mecánicas de 2023-2024 (E72–E85), conceptos (E86–E99) y E100–E101 ---
+	{
+		ID: "e72", Tipo: Escenario, Nombre: "Tramo una carta en mi turno. ¿Puedo lanzarla ese mismo turno? ¿Y en el turno del rival?",
+		Secciones: []Seccion{
+			solucion("**No** a las dos. Puedes lanzarla a partir de tu siguiente turno, en tu fase principal con la pila vacía."),
+			porQue("Una carta tramada solo se lanza en un turno posterior, en la fase principal de su propietario y con la pila vacía (702.170d), aunque sea un instantáneo (ruling oficial)."),
+		},
+		Relacionadas: []string{"tramar"},
+	},
+	{
+		ID: "e73", Tipo: Escenario, Nombre: "Pongo boca arriba mi criatura disfrazada. ¿Se disparan sus habilidades de «cuando entre»? ¿Puedo hacerlo en mitad del combate?",
+		Secciones: []Seccion{
+			solucion("Sus «cuando entre» **no** se disparan, pero las de «cuando se ponga boca arriba» sí. Y **sí** puedes hacerlo en el combate."),
+			porQue("Ponerla boca arriba es una acción especial que puedes hacer siempre que tengas prioridad, sin usar la pila (702.168d, 116.2b). Como ya estaba en el campo de batalla, lo de «cuando entre» no se dispara (702.168d)."),
+		},
+		Relacionadas: []string{"disfrazarse", "boca-abajo"},
+	},
+	{
+		ID: "e74", Tipo: Escenario, Nombre: "Muere mi criatura que estaba boca abajo. ¿Tengo que enseñarla?",
+		Secciones: []Seccion{
+			solucion("**Sí.**"),
+			porQue("Una criatura boca abajo que sale del campo de batalla se enseña a todos los jugadores (708.9)."),
+		},
+		Relacionadas: []string{"boca-abajo"},
+	},
+	{
+		ID: "e75", Tipo: Escenario, Nombre: "Mi criatura con tóxico 1 es bloqueada. ¿El rival recibe algún contador de veneno?",
+		Secciones: []Seccion{
+			solucion("**No.**"),
+			porQue("Tóxico solo da veneno con el daño de combate que hace a un jugador (702.164c). Si el daño va a una criatura, no hay veneno (ruling oficial)."),
+		},
+		Relacionadas: []string{"toxico", "contadores-de-veneno"},
+	},
+	{
+		ID: "e76", Tipo: Escenario, Nombre: "Mi carta con vacío tiene {B} en su coste. ¿Es negra para la protección contra negro del rival?",
+		Secciones: []Seccion{
+			solucion("**No.** Es incolora, así que la protección contra negro no le afecta."),
+			porQue("Vacío hace que la carta sea incolora en todas las zonas, aunque su coste tenga maná de color (702.114a, ruling oficial), y la protección solo afecta a lo que tiene la cualidad indicada (702.16b)."),
+		},
+		Relacionadas: []string{"vacio", "proteccion"},
+	},
+	{
+		ID: "e77", Tipo: Escenario, Nombre: "¿Puedo elegir dos veces el mismo modo de un hechizo con arrebato?",
+		Secciones: []Seccion{
+			solucion("**No.** Puedes elegir uno, varios o todos, pero cada uno una sola vez."),
+			porQue("Arrebato te deja elegir uno o más modos (702.172a), y un modo no se puede repetir salvo que la carta lo diga (700.2d)."),
+		},
+		Relacionadas: []string{"arrebato"},
+	},
+	{
+		ID: "e78", Tipo: Escenario, Nombre: "¿Puedo negociar sacrificando una criatura ficha? ¿Y un Tesoro?",
+		Secciones: []Seccion{
+			solucion("**Sí** a las dos, pero solo una cosa por hechizo."),
+			porQue("Negociar deja sacrificar un artefacto, un encantamiento o una ficha (702.166a), y solo uno (ruling oficial). Un Tesoro es una ficha de artefacto (111.10a)."),
+		},
+		Relacionadas: []string{"negociar", "tesoro"},
+	},
+	{
+		ID: "e79", Tipo: Escenario, Nombre: "Pongo el contador de respaldar sobre la propia criatura. ¿Pierdo algo?",
+		Secciones: []Seccion{
+			solucion("**No.** Recibe los contadores y sigue teniendo sus habilidades; simplemente no se las da a ninguna otra."),
+			porQue("Solo otra criatura gana las habilidades de respaldar (702.165a). Si el objetivo es la propia criatura, recibe los contadores pero no gana nada más (ruling oficial)."),
+		},
+		Relacionadas: []string{"respaldar"},
+	},
+	{
+		ID: "e80", Tipo: Escenario, Nombre: "¿Puedo elaborar usando un artefacto de mi cementerio? ¿Y hacerlo en el turno del rival?",
+		Secciones: []Seccion{
+			solucion("Lo primero **sí**, lo segundo **no**."),
+			porQue("Los materiales pueden ser permanentes tuyos o cartas de tu cementerio (702.167a, 702.167b), pero elaborar solo se activa como un conjuro (702.167a)."),
+		},
+		Relacionadas: []string{"elaborar"},
+	},
+	{
+		ID: "e81", Tipo: Escenario, Nombre: "¿La ficha de cría copia los contadores de la original? ¿Se dispara su «cuando entre»?",
+		Secciones: []Seccion{
+			solucion("Los contadores **no**; la habilidad **sí**."),
+			porQue("La ficha es una copia 1/1 (702.175a) de lo impreso en la carta, sin sus contadores, y sus habilidades de «cuando entre» se disparan al entrar (ruling oficial)."),
+		},
+		Relacionadas: []string{"cria", "ficha"},
+	},
+	{
+		ID: "e82", Tipo: Escenario, Nombre: "Creo una Incubadora y la transformo ese mismo turno. ¿Puede atacar?",
+		Secciones: []Seccion{
+			solucion("**No.** Si la hubieras creado en un turno anterior, sí."),
+			porQue("Una criatura solo puede atacar si la controlas desde el principio del turno (302.6). Al transformarse sigue siendo el mismo permanente (701.27c), así que cuenta desde que se creó la ficha."),
+		},
+		Relacionadas: []string{"incubar", "mareo-de-invocacion"},
+	},
+	{
+		ID: "e83", Tipo: Escenario, Nombre: "Manifiesto miedo y la carta boca abajo es un conjuro. ¿Puedo ponerla boca arriba?",
+		Secciones: []Seccion{
+			solucion("**No.** Se queda como una criatura 2/2 boca abajo."),
+			porQue("Una carta manifestada solo se pone boca arriba pagando su coste de maná si es una carta de criatura (701.40b); si es un instantáneo o un conjuro, no se puede (701.40g)."),
+		},
+		Relacionadas: []string{"manifestar-miedo", "boca-abajo"},
+	},
+	{
+		ID: "e84", Tipo: Escenario, Nombre: "Sospechan de mi criatura. ¿Puede bloquear? ¿Y si vuelven a sospechar de ella?",
+		Secciones: []Seccion{
+			solucion("**No** puede bloquear, y además tiene amenaza. Volver a sospechar de ella no hace nada."),
+			porQue("Una criatura sospechosa tiene amenaza y no puede bloquear (701.60c), y no se puede volver a sospechar de ella (701.60d)."),
+		},
+		Relacionadas: []string{"sospechar", "amenaza"},
+	},
+	{
+		ID: "e85", Tipo: Escenario, Nombre: "Muere mi portador del Anillo. ¿Pierdo lo que había ganado el Anillo?",
+		Secciones: []Seccion{
+			solucion("**No.** El Anillo conserva sus habilidades. La próxima vez que te tiente eliges otro portador y el Anillo gana la habilidad siguiente."),
+			porQue("El Anillo es un emblema, no un permanente (701.54c, 114.5), y las habilidades que gana son para el resto de la partida (ruling oficial). Sin portador, sus habilidades no tienen a quién aplicarse (701.54e)."),
+		},
+		Relacionadas: []string{"el-anillo-te-tienta"},
+	},
+	{
+		ID: "e86", Tipo: Escenario, Nombre: "Juego una batalla de Asedio. ¿Quién la ataca y quién la defiende?",
+		Secciones: []Seccion{
+			solucion("La atacas **tú**. El oponente que elegiste como protector la defiende, y es el único que puede bloquear a quien la ataca. Si le quitas todos los contadores de defensa, la exilias y puedes lanzarla transformada sin pagarla."),
+			porQue("Al entrar eliges a un oponente como protector (310.12a); el protector no puede atacarla y es quien bloquea a sus atacantes (310.9b, 310.9c); y al quitarle el último contador se exilia y puedes lanzarla transformada (310.12b)."),
+		},
+		Relacionadas: []string{"batalla"},
+	},
+	{
+		ID: "e87", Tipo: Escenario, Nombre: "Tengo una Sala con una puerta abierta. ¿Cómo abro la otra? ¿Puede responder el rival?",
+		Secciones: []Seccion{
+			solucion("Pagando su coste de maná en tu fase principal con la pila vacía. El rival **no** puede responder."),
+			porQue("Abrir una puerta es una acción especial (709.5e, 116.2m), y las acciones especiales no usan la pila (405.6d)."),
+		},
+		Relacionadas: []string{"sala"},
+	},
+	{
+		ID: "e88", Tipo: Escenario, Nombre: "Mi Caso pide no tener cartas en la mano. Me quedo sin cartas en el combate, pero robo una antes del paso final. ¿Se resuelve?",
+		Secciones: []Seccion{
+			solucion("**No.** Lo que cuenta es lo que pasa al comienzo de tu paso final."),
+			porQue("El Caso se resuelve al comienzo de tu paso final si en ese momento se cumple la condición (720.3a)."),
+		},
+		Relacionadas: []string{"caso", "final-del-turno"},
+	},
+	{
+		ID: "e89", Tipo: Escenario, Nombre: "¿Puedo subir mi Clase del nivel 1 al 3 de golpe?",
+		Secciones: []Seccion{
+			solucion("**No.** Primero al 2 y después al 3. Puedes hacer las dos cosas el mismo turno si pagas los dos costes, cada vez como un conjuro."),
+			porQue("Cada barra de nivel solo se activa si la Clase está en el nivel anterior, y solo como un conjuro (717.2a)."),
+		},
+		Relacionadas: []string{"clase"},
+	},
+	{
+		ID: "e90", Tipo: Escenario, Nombre: "Mi criatura ya tiene un Papel y le pongo otro. ¿Se suman?",
+		Secciones: []Seccion{
+			solucion("**No.** El anterior va al cementerio y se queda el nuevo. Un Papel del rival en la misma criatura sí puede estar junto al tuyo."),
+			porQue("Si una criatura tiene más de un Papel del mismo jugador, solo se queda el más reciente (303.7a)."),
+		},
+		Relacionadas: []string{"papel"},
+	},
+	{
+		ID: "e91", Tipo: Escenario, Nombre: "¿Cometo un crimen si hago objetivo a mi propia criatura? ¿Y si destruyo todas las criaturas?",
+		Secciones: []Seccion{
+			solucion("**No** en los dos casos."),
+			porQue("Solo es un crimen hacer objetivo a un oponente, a algo que controla o a una carta de su cementerio (700.13). Destruir todas las criaturas no hace objetivo a nada."),
+		},
+		Relacionadas: []string{"cometer-un-crimen", "objetivo"},
+	},
+	{
+		ID: "e92", Tipo: Escenario, Nombre: "Lanzo un hechizo de 2 manás y después otro de 3. ¿«Gasto 4»?",
+		Secciones: []Seccion{
+			solucion("**Sí**, al pagar el segundo."),
+			porQue("Gastas 4 cuando el maná gastado ese turno en lanzar hechizos pasa de menos de 4 a 4 o más (700.14), y solo ocurre una vez por turno (ruling oficial)."),
+		},
+		Relacionadas: []string{"gastar"},
+	},
+	{
+		ID: "e93", Tipo: Escenario, Nombre: "¿La energía se pierde al final del turno, como el maná?",
+		Secciones: []Seccion{
+			solucion("**No.** Se queda hasta que la gastes."),
+			porQue("{E} es un contador de energía del jugador (107.14), y no es maná: no se pierde al acabar los pasos, las fases ni los turnos (ruling oficial)."),
+		},
+		Relacionadas: []string{"energia"},
+	},
+	{
+		ID: "e94", Tipo: Escenario, Nombre: "Al final de mi turno tengo 9 cartas en la mano. ¿Qué hago?",
+		Secciones: []Seccion{
+			solucion("Descartas 2 hasta quedarte con 7."),
+			porQue("En el paso de limpieza, el jugador del turno descarta hasta quedarse con su tamaño máximo de mano, normalmente siete (514.1). El rival no descarta en tu turno."),
+		},
+		Relacionadas: []string{"final-del-turno"},
+	},
+	{
+		ID: "e95", Tipo: Escenario, Nombre: "En el paso final lanzo, con destello, una criatura con «al comienzo de cada paso final». ¿Se dispara ya?",
+		Secciones: []Seccion{
+			solucion("**No.** Se disparará en el siguiente paso final."),
+			porQue("Si un permanente con esa habilidad entra durante el paso final, no se dispara hasta el paso final del turno siguiente (513.2)."),
+		},
+		Relacionadas: []string{"final-del-turno", "destello"},
+	},
+	{
+		ID: "e96", Tipo: Escenario, Nombre: "Tengo 15 vidas y 10 contadores de veneno. ¿Sigo jugando?",
+		Secciones: []Seccion{
+			solucion("**No**, pierdes la partida."),
+			porQue("Con diez o más contadores de veneno se pierde, tengas las vidas que tengas (704.5c)."),
+		},
+		Relacionadas: []string{"contadores-de-veneno", "acciones-basadas-en-estado"},
+	},
+	{
+		ID: "e97", Tipo: Escenario, Nombre: "¿Cuentan para descender las fichas que mueren?",
+		Secciones: []Seccion{
+			solucion("**No.** Solo cuentan las cartas de permanente."),
+			porQue("Descender mira las cartas de permanente que van a tu cementerio (700.11, 110.4a). Una ficha no es una carta (111.1) y deja de existir fuera del campo de batalla (111.7)."),
+		},
+		Relacionadas: []string{"descender", "ficha"},
+	},
+	{
+		ID: "e98", Tipo: Escenario, Nombre: "En mi cementerio hay una criatura artefacto, un instantáneo y un conjuro. ¿Tengo delirio?",
+		Secciones: []Seccion{
+			solucion("**Sí**: son cuatro tipos (artefacto, criatura, instantáneo y conjuro)."),
+			porQue("Cuentan los tipos de carta, no las cartas, y una criatura artefacto tiene dos (205.2a, ruling oficial)."),
+		},
+		Relacionadas: []string{"delirio"},
+	},
+	{
+		ID: "e99", Tipo: Escenario, Nombre: "Creo dos fichas de criatura en mi turno. ¿Se cumple celebración?",
+		Secciones: []Seccion{
+			solucion("**Sí.**"),
+			porQue("Celebración mira si este turno entraron bajo tu control dos o más permanentes que no sean tierra (ruling oficial), y una ficha en el campo de batalla es un permanente (110.1)."),
+		},
+		Relacionadas: []string{"celebracion", "ficha"},
+	},
+	{
+		ID: "e100", Tipo: Escenario, Nombre: "Muere la criatura que encantaba mi Aura de concesión. ¿Pierdo el Aura?",
+		Secciones: []Seccion{
+			solucion("**No.** Se queda en el campo de batalla como criatura. Si la controlas desde el principio del turno, incluso puede atacar."),
+			porQue("Si un Aura de concesión deja de estar anexada, vuelve a ser una criatura en vez de ir al cementerio (702.103f). Como es el mismo permanente, cuenta desde cuándo lo controlas (302.6, ruling oficial)."),
+		},
+		Relacionadas: []string{"concesion", "encantar"},
+	},
+	{
+		ID: "e101", Tipo: Escenario, Nombre: "Lanzo un Amo pagando su coste de inminente. ¿Se dispara su «siempre que … entre o ataque»? ¿Puede atacar?",
+		Secciones: []Seccion{
+			solucion("Al entrar **sí** se dispara. Atacar **no** puede mientras tenga contadores de tiempo; cuando le quites el último, sí, si lo controlas desde el principio del turno."),
+			porQue("Las habilidades de entrar se disparan cuando un permanente entra, sea o no criatura (603.6a). Mientras tenga contadores de tiempo no es una criatura (702.176a), y solo las criaturas atacan (506.3). Cuando deja de tenerlos, cuenta desde cuándo lo controlas (302.6)."),
+		},
+		Relacionadas: []string{"inminente", "mareo-de-invocacion"},
 	},
 }

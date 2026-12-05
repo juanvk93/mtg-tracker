@@ -343,6 +343,20 @@ func TestBuscadorBilingue(t *testing.T) {
 		"draft": "booster-draft", "pick": "booster-draft", "40 cartas": "mazo-de-draft",
 		"sideboard": "banquillo", "match": "enfrentamiento", "mejor de tres": "enfrentamiento",
 		"oracle": "texto-oracle", "errata": "texto-oracle",
+		// Tanda 4: colecciones de 2023-2024, conceptos y final del turno
+		"plot": "tramar", "disguise": "disfrazarse", "toxic": "toxico", "devoid": "vacio",
+		"spree": "arrebato", "bargain": "negociar", "backup": "respaldar", "craft": "elaborar",
+		"offspring": "cria", "for mirrodin": "por-mirrodin", "bestow": "concesion", "compleated": "perfeccionado",
+		"impending": "inminente", "incubate": "incubar", "incubadora": "incubar", "manifest dread": "manifestar-miedo",
+		"collect evidence": "recabar-pruebas", "suspect": "sospechar", "adapt": "adaptar",
+		"the ring tempts you": "el-anillo-te-tienta", "ring bearer": "el-anillo-te-tienta", "forage": "rebuscar",
+		"cloak": "enmascarar", "corrupted": "corrupto", "delirium": "delirio", "descend": "descender",
+		"eerie": "inquietante", "survival": "sobrevivir", "celebration": "celebracion", "valiant": "valentia",
+		"fathomless descent": "descenso-abismal", "battle": "batalla", "siege": "batalla", "room": "sala",
+		"unlock": "sala", "case": "caso", "class": "clase", "role": "papel", "poison": "contadores-de-veneno",
+		"energy": "energia", "map": "mapa", "crime": "cometer-un-crimen", "outlaw": "forajido",
+		"expend": "gastar", "cleanup": "final-del-turno", "end step": "final-del-turno",
+		"tamaño maximo de mano": "final-del-turno", "face down": "boca-abajo", "boca abajo": "boca-abajo",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {
@@ -362,7 +376,7 @@ func TestBuscadorBilingue(t *testing.T) {
 }
 
 func TestFormatear(t *testing.T) {
-	got := string(Formatear(`Basta con **1** (702.19b). Paga {2} y {T} o {Q}. (normalmente un color) (702.16b–f) (Glosario, 704.5g). Ver escenario E2. <b> (MTR 7.7) (100.2b, MTR 7.1) (MTR Apéndice B)`))
+	got := string(Formatear(`Basta con **1** (702.19b). Paga {2} y {T} o {Q}. (normalmente un color) (702.16b–f) (Glosario, 704.5g). Ver escenario E2. <b> (MTR 7.7) (100.2b, MTR 7.1) (MTR Apéndice B) Obtienes {E}.`))
 	for _, quiero := range []string{
 		"<strong>1</strong>",
 		`<span class="rg-ref">(702.19b)</span>`,
@@ -375,6 +389,7 @@ func TestFormatear(t *testing.T) {
 		`<span class="rg-ref">(MTR 7.7)</span>`,
 		`<span class="rg-ref">(100.2b, MTR 7.1)</span>`,
 		`<span class="rg-ref">(MTR Apéndice B)</span>`,
+		`<span class="rg-sim"><i class="ms ms-e ms-cost" role="img" aria-label="energía"></i>.</span>`,
 		"(normalmente un color)",
 		"&lt;b&gt;",
 	} {
@@ -496,6 +511,33 @@ func TestMecanicasTanda3(t *testing.T) {
 	for _, id := range []string{"teletransportar", "vacuo", "aterrizador"} {
 		if m[id].Articulo == "" {
 			t.Errorf("%q: el nombre sale del artículo oficial de Wizards (Articulo)", id)
+		}
+	}
+}
+
+// Las fichas de la tanda 4 (colecciones de 2023-2024 y final del turno) deben estar siempre.
+func TestMecanicasTanda4(t *testing.T) {
+	m := porID()
+	quiero := map[Tipo][]string{
+		Habilidad: {"tramar", "disfrazarse", "toxico", "vacio", "arrebato", "negociar", "respaldar", "elaborar",
+			"cria", "por-mirrodin", "concesion", "perfeccionado", "inminente"},
+		Accion: {"incubar", "manifestar-miedo", "recabar-pruebas", "sospechar", "adaptar", "el-anillo-te-tienta",
+			"rebuscar", "enmascarar"},
+		PalabraHabilidad: {"corrupto", "delirio", "descender", "inquietante", "sobrevivir", "celebracion", "valentia",
+			"descenso-abismal"},
+		Concepto: {"batalla", "sala", "caso", "clase", "papel", "contadores-de-veneno", "energia", "mapa",
+			"cometer-un-crimen", "forajido", "gastar", "final-del-turno", "boca-abajo"},
+	}
+	for tipo, ids := range quiero {
+		for _, id := range ids {
+			if e, ok := m[id]; !ok || e.Tipo != tipo {
+				t.Errorf("falta %q (%s)", id, tipo)
+			}
+		}
+	}
+	for i := 72; i <= 101; i++ {
+		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
+			t.Errorf("falta el escenario E%d", i)
 		}
 	}
 }

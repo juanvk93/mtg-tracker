@@ -90,6 +90,8 @@ func TestPlantillaReglamento(t *testing.T) {
 		`data-tipo="draft"`, `id="booster-draft"`, `<span class="rg-ref">(MTR 7.7)</span>`, reglamento.VersionMTR,
 		`id="teletransportar"`, `nombre del artículo oficial de Wizards «Mecánicas de El Confín de la Eternidad»`, `id="e71"`,
 		`<span class="rg-sec-tit">Reglas</span>MTR 7.7`, `<span class="rg-sec-tit">Reglas Completas</span>702.2<`,
+		// Tanda 4: grupo de conceptos ampliado, icono de energía y escenarios hasta E101
+		`id="final-del-turno"`, `class="ms ms-e ms-cost"`, `<span class="rg-etq">E101</span>`,
 	} {
 		if !strings.Contains(html, quiero) {
 			t.Errorf("reglamento.html no contiene %q", quiero)

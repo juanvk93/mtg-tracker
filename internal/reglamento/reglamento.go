@@ -170,7 +170,7 @@ var (
 // comprobadas en mana-font 1.18) y a un texto para lectores de pantalla.
 var simbolos = map[string][2]string{
 	"T": {"ms-tap", "girar"}, "Q": {"ms-untap", "enderezar"}, "X": {"ms-x", "X"},
-	"C": {"ms-c", "incoloro"}, "W": {"ms-w", "blanco"}, "U": {"ms-u", "azul"},
+	"C": {"ms-c", "incoloro"}, "W": {"ms-w", "blanco"}, "U": {"ms-u", "azul"}, "E": {"ms-e", "energía"},
 	"B": {"ms-b", "negro"}, "R": {"ms-r", "rojo"}, "G": {"ms-g", "verde"},
 	"0": {"ms-0", "0"}, "1": {"ms-1", "1"}, "2": {"ms-2", "2"}, "3": {"ms-3", "3"},
 	"4": {"ms-4", "4"}, "5": {"ms-5", "5"}, "6": {"ms-6", "6"}, "7": {"ms-7", "7"},

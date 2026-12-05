@@ -86,6 +86,10 @@ func TestPlantillaReglamento(t *testing.T) {
 		`<span class="rg-etq">E1</span>`, `class="ms ms-2 ms-cost"`, `<span class="rg-ref">(702.2b)</span>`,
 		`href="/reglamento" class="nav-menu-tile"`, `id="rg-q"`, reglamento.VersionReglas,
 		`data-tipo="palabra"`, `id="pertrechar"`, `lang="en">Station<`, `<span class="rg-ref">(ruling oficial)</span>`,
+		// Tanda 3: grupo Draft, citas de las MTR y nombres sacados del artículo oficial de Wizards
+		`data-tipo="draft"`, `id="booster-draft"`, `<span class="rg-ref">(MTR 7.7)</span>`, reglamento.VersionMTR,
+		`id="teletransportar"`, `nombre del artículo oficial de Wizards «Mecánicas de El Confín de la Eternidad»`, `id="e71"`,
+		`<span class="rg-sec-tit">Reglas</span>MTR 7.7`, `<span class="rg-sec-tit">Reglas Completas</span>702.2<`,
 	} {
 		if !strings.Contains(html, quiero) {
 			t.Errorf("reglamento.html no contiene %q", quiero)

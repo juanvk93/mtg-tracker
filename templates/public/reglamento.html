@@ -14,7 +14,7 @@
 <div class="page-header rg-cabecera">
   <div>
     <h1 class="page-title">Reglamento</h1>
-    <p class="page-subtitle">Habilidades, acciones, conceptos y casos dudosos · busca en español o en inglés</p>
+    <p class="page-subtitle">Habilidades, acciones, conceptos, draft y casos dudosos · busca en español o en inglés</p>
   </div>
 </div>
 
@@ -65,9 +65,11 @@
         {{- end}}
         {{- if not .EsEscenario}}
         <div class="rg-fuente">
-          <div><span class="rg-sec-tit">Reglas Completas</span>{{.Reglas}}</div>
+          <div><span class="rg-sec-tit">{{if eq .Tipo "draft"}}Reglas{{else}}Reglas Completas{{end}}</span>{{.Reglas}}</div>
           {{- if .Habitual}}
           <div><span class="rg-sec-tit">En español</span>término habitual, no sale impreso en las cartas.{{if .Nota}} {{.Nota}}{{end}}</div>
+          {{- else if .Articulo}}
+          <div><span class="rg-sec-tit">En español</span>nombre del artículo oficial de Wizards «{{.Articulo}}». Scryfall no tiene estas cartas en español.</div>
           {{- else}}
           <div><span class="rg-sec-tit">En las cartas</span>«{{.ImpresoVista}}» <span class="rg-carta">— {{.Carta}}</span></div>
           {{- end}}
@@ -86,7 +88,9 @@
 <p class="rg-pie">
   Fuente: Reglas Completas de Magic (<span lang="en">Comprehensive Rules</span>) del {{.VersionReglas}}. Los números entre
   paréntesis son sus reglas, y «ruling oficial» marca las aclaraciones oficiales de Wizards sobre cartas concretas.
-  Los nombres en español son los que aparecen impresos en las cartas en español. Se irán añadiendo más mecánicas.
+  Las reglas del draft citadas como «MTR» son las reglas de torneo de Wizards (<span lang="en">Magic Tournament Rules</span>)
+  del {{.VersionMTR}}. Los nombres en español son los que aparecen impresos en las cartas en español. Se irán añadiendo
+  más mecánicas.
 </p>
 
 </main>

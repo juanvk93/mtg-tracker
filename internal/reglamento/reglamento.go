@@ -1,14 +1,19 @@
 // Package reglamento contiene el reglamento de consulta rápida de la página /reglamento:
-// habilidades y acciones de palabra clave, conceptos generales y escenarios dudosos.
+// habilidades y acciones de palabra clave, palabras de habilidad, conceptos generales,
+// reglas propias del draft y escenarios dudosos.
 //
 // El contenido vive en contenido.go y se escribe con un método fijo para no inventar nada:
 //   - Cada afirmación cita la regla de las Reglas Completas (Comprehensive Rules) que la
 //     respalda, con la versión de VersionReglas. Las explicaciones son propias, no copia.
 //     Un matiz que no está en ninguna regla numerada pero sí en las aclaraciones oficiales
 //     de Wizards sobre una carta (rulings) se cita como "(ruling oficial)".
+//   - Las reglas propias del draft (cómo se pasan los sobres, el banquillo…) no están en
+//     las Reglas Completas sino en las Magic Tournament Rules (VersionMTR), y se citan
+//     como "(MTR 7.7)". Son reglas de torneo: cada ficha del grupo Draft lo avisa.
 //   - Los nombres en español salen del texto impreso de cartas en español (Scryfall), y cada
-//     ficha guarda una carta donde aparece así (Impreso + Carta). Si un término no está
-//     impreso en ninguna carta, se marca como Habitual.
+//     ficha guarda una carta donde aparece así (Impreso + Carta). Si una colección no está
+//     en español en Scryfall, el nombre sale de un artículo oficial de Wizards en español
+//     (Articulo). Si un término no está impreso en ninguna carta, se marca como Habitual.
 //
 // Los tests (reglamento_test.go) validan el formato de las reglas, los enlaces entre fichas
 // y que el buscador encuentre cada término en inglés y en español.
@@ -25,6 +30,9 @@ import (
 // VersionReglas es la versión de las Reglas Completas con la que se ha verificado el contenido.
 const VersionReglas = "6 de noviembre de 2026"
 
+// VersionMTR es la versión de las Magic Tournament Rules de las que salen las reglas del draft.
+const VersionMTR = "27 de febrero de 2026"
+
 // Tipo es la sección del reglamento a la que pertenece una entrada.
 type Tipo string
 
@@ -33,6 +41,7 @@ const (
 	Accion           Tipo = "accion"    // acción de palabra clave (regla 701)
 	PalabraHabilidad Tipo = "palabra"   // palabra de habilidad (207.2c): sin reglas propias
 	Concepto         Tipo = "concepto"  // término general de las reglas
+	Draft            Tipo = "draft"     // regla propia del draft (sobre todo de las MTR)
 	Escenario        Tipo = "escenario" // situación dudosa con su solución
 )
 
@@ -47,7 +56,8 @@ var Tipos = []struct {
 	{Accion, "Acciones", "Verbos con reglas propias: adivina, muele, lucha contra…"},
 	{PalabraHabilidad, "Palabras de habilidad", "Nombres en cursiva que agrupan cartas parecidas: aterrizaje, umbral… No tienen reglas propias."},
 	{Concepto, "Conceptos", "Términos de las reglas que conviene tener claros."},
-	{Escenario, "Escenarios", "Situaciones dudosas en la mesa, con su solución."},
+	{Draft, "Draft", "Cómo se hace un draft, el mazo, el banquillo y las partidas. Casi todo son reglas de torneo: en casa podéis acordar otra cosa."},
+	{Escenario, "Escenarios", "Situaciones dudosas en la mesa y en el draft, con su solución."},
 }
 
 // Seccion es un apartado de una ficha ("Qué hace", "Detalles", "Ojo"…). Texto y Lista
@@ -66,9 +76,10 @@ type Entrada struct {
 	Tipo         Tipo
 	Nombre       string // nombre en español (o la pregunta, en un escenario)
 	Ingles       string // nombre oficial en inglés
-	Reglas       string // reglas que la respaldan, separadas por ", " (p. ej. "702.2" o "Glosario, 704.5g")
+	Reglas       string // reglas que la respaldan, separadas por ", " (p. ej. "702.2", "Glosario, 704.5g" o "100.2b, MTR 7.1")
 	Impreso      string // texto impreso en una carta en español donde sale el nombre
 	Carta        string // carta y colección de Impreso: "Moopsy (TRK)"
+	Articulo     string // si no hay carta en español en Scryfall: título del artículo oficial de Wizards en español con el nombre
 	Habitual     bool   // el nombre en español no sale impreso en las cartas
 	Nota         string // aclaración opcional sobre el nombre
 	Secciones    []Seccion
@@ -149,7 +160,7 @@ func (e Entrada) Texto(porID map[string]Entrada) string {
 
 var (
 	reNegrita   = regexp.MustCompile(`\*\*(.+?)\*\*`)
-	reRegla     = `(?:\d{3}\.\d+[a-z]?(?:–[a-z])?|Glosario|ruling oficial)`
+	reRegla     = `(?:\d{3}\.\d+[a-z]?(?:–[a-z])?|Glosario|ruling oficial|MTR \d+\.\d+|MTR Apéndice B)`
 	reRefs      = regexp.MustCompile(`\(` + reRegla + `(?:, ` + reRegla + `)*\)`)
 	reSimbolo   = regexp.MustCompile(`\{([^{}]+)\}([.,;:)»]*)`)
 	reEscenario = regexp.MustCompile(`escenario E(\d+)`)
@@ -167,8 +178,8 @@ var simbolos = map[string][2]string{
 }
 
 // Formatear convierte un texto del contenido en HTML seguro: escapa todo y luego marca
-// **negrita**, atenúa las referencias a reglas "(702.2b)" y "(ruling oficial)", pinta los símbolos {T} {2}… con
-// Mana Font y enlaza "escenario E2" con su ficha.
+// **negrita**, atenúa las referencias a reglas "(702.2b)", "(MTR 7.7)" y "(ruling oficial)",
+// pinta los símbolos {T} {2}… con Mana Font y enlaza "escenario E2" con su ficha.
 func Formatear(s string) template.HTML {
 	h := template.HTMLEscapeString(s)
 	h = reNegrita.ReplaceAllString(h, "<strong>$1</strong>")
@@ -229,6 +240,7 @@ type PaginaVista struct {
 	Grupos        []Grupo
 	Total         int
 	VersionReglas string
+	VersionMTR    string
 }
 
 var pagina = sync.OnceValue(construirPagina)
@@ -249,7 +261,7 @@ func construirPagina() PaginaVista {
 	for _, e := range contenido {
 		porID[e.ID] = e
 	}
-	p := PaginaVista{VersionReglas: VersionReglas}
+	p := PaginaVista{VersionReglas: VersionReglas, VersionMTR: VersionMTR}
 	for _, t := range Tipos {
 		g := Grupo{Tipo: t.Tipo, Titulo: t.Titulo, Descripcion: t.Descripcion}
 		for _, e := range contenido {

@@ -11,8 +11,9 @@ import (
 var (
 	reID          = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 	reIDEscenario = regexp.MustCompile(`^e[1-9][0-9]*$`)
-	reReglaCampo  = regexp.MustCompile(`^(\d{3}\.\d+[a-z]?|Glosario)$`)                         // campo Reglas
-	reReglaSola   = regexp.MustCompile(`^(\d{3}\.\d+[a-z]?(–[a-z])?|Glosario|ruling oficial)$`) // referencias en el texto
+	reMTR         = `MTR \d+\.\d+|MTR Apéndice B`                                                             // Magic Tournament Rules
+	reReglaCampo  = regexp.MustCompile(`^(\d{3}\.\d+[a-z]?|Glosario|` + reMTR + `)$`)                         // campo Reglas
+	reReglaSola   = regexp.MustCompile(`^(\d{3}\.\d+[a-z]?(–[a-z])?|Glosario|ruling oficial|` + reMTR + `)$`) // referencias en el texto
 	reCarta       = regexp.MustCompile(`^.+ \([A-Z0-9]{3,5}\)$`)
 	reParentesis  = regexp.MustCompile(`\(([^()]*)\)`)
 )
@@ -37,12 +38,13 @@ func porID() map[string]Entrada {
 
 func TestEntradasBienFormadas(t *testing.T) {
 	vistos := map[string]bool{}
-	primera := map[Tipo]string{Habilidad: "Qué hace", Accion: "Qué hace", PalabraHabilidad: "Qué hace", Concepto: "Qué es", Escenario: "Solución"}
+	primera := map[Tipo]string{Habilidad: "Qué hace", Accion: "Qué hace", PalabraHabilidad: "Qué hace", Concepto: "Qué es", Draft: "Qué es", Escenario: "Solución"}
 	titulos := map[Tipo][]string{
 		Habilidad:        {"Qué hace", "Detalles", "Ojo"},
 		Accion:           {"Qué hace", "Detalles", "Ojo"},
 		PalabraHabilidad: {"Qué hace", "Detalles", "Ojo"},
 		Concepto:         {"Qué es", "Cómo funciona", "Detalles", "Ojo"},
+		Draft:            {"Qué es", "Cómo funciona", "Detalles", "Ojo"},
 		Escenario:        {"Solución", "Por qué"},
 	}
 	for _, e := range contenido {
@@ -85,7 +87,7 @@ func TestEntradasBienFormadas(t *testing.T) {
 			if len(e.Secciones) != 2 {
 				t.Errorf("%q: un escenario lleva «Solución» y «Por qué»", e.ID)
 			}
-			if e.Ingles != "" || e.Reglas != "" || e.Impreso != "" || e.Carta != "" || e.Habitual {
+			if e.Ingles != "" || e.Reglas != "" || e.Impreso != "" || e.Carta != "" || e.Articulo != "" || e.Habitual {
 				t.Errorf("%q: un escenario no lleva nombre en inglés, reglas ni carta (las reglas van en «Por qué»)", e.ID)
 			}
 			if len(e.Relacionadas) == 0 {
@@ -109,14 +111,19 @@ func TestEntradasBienFormadas(t *testing.T) {
 		if familia != "" && !strings.HasPrefix(e.Reglas, familia) {
 			t.Errorf("%q: una %s está en la regla %s…, no en %q", e.ID, e.Tipo, familia, e.Reglas)
 		}
-		// Método anti-invención: o el nombre sale impreso en una carta (y se guarda cuál)
-		// o se marca como término habitual
+		// Método anti-invención: o el nombre sale impreso en una carta (y se guarda cuál), o
+		// sale de un artículo oficial de Wizards en español (colección sin cartas en español
+		// en Scryfall), o se marca como término habitual
 		if e.Habitual {
-			if e.Impreso != "" || e.Carta != "" {
-				t.Errorf("%q: un término habitual no lleva carta", e.ID)
+			if e.Impreso != "" || e.Carta != "" || e.Articulo != "" {
+				t.Errorf("%q: un término habitual no lleva carta ni artículo", e.ID)
 			}
 			if e.Tipo == Habilidad || e.Tipo == Accion || e.Tipo == PalabraHabilidad {
 				t.Errorf("%q: las habilidades, acciones y palabras de habilidad salen impresas: busca la carta", e.ID)
+			}
+		} else if e.Articulo != "" {
+			if e.Impreso != "" || e.Carta != "" {
+				t.Errorf("%q: con carta impresa no hace falta el artículo", e.ID)
 			}
 		} else {
 			if e.Impreso == "" || !reCarta.MatchString(e.Carta) {
@@ -134,6 +141,19 @@ func TestEntradasBienFormadas(t *testing.T) {
 			}
 			if !avisa {
 				t.Errorf("%q: una palabra de habilidad debe avisar en «Ojo» de que no tiene reglas propias (207.2c)", e.ID)
+			}
+		}
+		// Las fichas de draft citan las reglas de torneo y avisan de que lo son
+		if e.Tipo == Draft {
+			if !strings.Contains(e.Reglas, "MTR ") {
+				t.Errorf("%q: una ficha de draft cita las Magic Tournament Rules en Reglas", e.ID)
+			}
+			avisa := false
+			for _, s := range e.Secciones {
+				avisa = avisa || (s.Titulo == "Ojo" && strings.Contains(s.Texto, ojoTorneo))
+			}
+			if !avisa {
+				t.Errorf("%q: una ficha de draft debe avisar en «Ojo» de que son reglas de torneo (ojoTorneo)", e.ID)
 			}
 		}
 	}
@@ -182,7 +202,7 @@ func TestReferenciasAReglas(t *testing.T) {
 		for _, txt := range textos(e)[2:] { // nombre e impreso no citan reglas
 			for _, p := range reParentesis.FindAllStringSubmatch(txt, -1) {
 				dentro := p[1]
-				if dentro == "" || !(unicode.IsDigit(rune(dentro[0])) || strings.HasPrefix(dentro, "Glosario")) {
+				if dentro == "" || !(unicode.IsDigit(rune(dentro[0])) || strings.HasPrefix(dentro, "Glosario") || strings.HasPrefix(dentro, "MTR")) {
 					continue
 				}
 				cita = true
@@ -305,6 +325,24 @@ func TestBuscadorBilingue(t *testing.T) {
 		"discover": "descubrir", "affinity": "afinidad", "sunburst": "estallido-solar",
 		"exhaust": "agotar", "convoke": "convocar", "domain": "dominio", "gift": "regalar",
 		"regalo": "regalar", "crew": "tripular", "vehiculo": "tripular",
+		// Tanda 3: colecciones de 2025-2026, conceptos y draft
+		"start your engines": "enciende-el-motor", "max speed": "enciende-el-motor", "velocidad": "enciende-el-motor",
+		"saddle": "ensillar", "montura": "ensillar", "harmonize": "armonizar", "mobilize": "movilizar",
+		"job select": "elegir-un-trabajo", "warp": "teletransportar", "mayhem": "altercado",
+		"web-slinging": "balanceo", "firebending": "controlar-el-fuego", "sneak": "infiltracion",
+		"increment": "incrementar", "power-up": "potenciar", "teamwork": "colaboracion",
+		"changeling": "cambiaformas", "tiered": "gradual", "paradigm": "paradigma", "evoke": "evocar",
+		"endure": "perdurar", "airbend": "controlar-el-aire", "earthbend": "controlar-la-tierra",
+		"waterbend": "controlar-el-agua", "blight": "perjudicar", "connive": "confabular",
+		"transform": "transformar", "dos caras": "transformar", "flurry": "rafaga", "renew": "renovar",
+		"void": "vacuo", "vivid": "vivido", "alliance": "asociacion", "disappear": "esfumarse",
+		"repartee": "colofon", "infusion": "infundir", "converge": "converger", "raid": "incursion",
+		"morbid": "necrario", "lore counter": "saga", "contador de sabiduria": "saga",
+		"adventure": "aventura", "omen": "presagio", "stun": "contador-de-aturdimiento",
+		"finality": "contador-de-consumacion", "lander": "aterrizador", "mutagen": "mutageno",
+		"draft": "booster-draft", "pick": "booster-draft", "40 cartas": "mazo-de-draft",
+		"sideboard": "banquillo", "match": "enfrentamiento", "mejor de tres": "enfrentamiento",
+		"oracle": "texto-oracle", "errata": "texto-oracle",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {
@@ -324,7 +362,7 @@ func TestBuscadorBilingue(t *testing.T) {
 }
 
 func TestFormatear(t *testing.T) {
-	got := string(Formatear(`Basta con **1** (702.19b). Paga {2} y {T} o {Q}. (normalmente un color) (702.16b–f) (Glosario, 704.5g). Ver escenario E2. <b>`))
+	got := string(Formatear(`Basta con **1** (702.19b). Paga {2} y {T} o {Q}. (normalmente un color) (702.16b–f) (Glosario, 704.5g). Ver escenario E2. <b> (MTR 7.7) (100.2b, MTR 7.1) (MTR Apéndice B)`))
 	for _, quiero := range []string{
 		"<strong>1</strong>",
 		`<span class="rg-ref">(702.19b)</span>`,
@@ -334,6 +372,9 @@ func TestFormatear(t *testing.T) {
 		`<span class="rg-ref">(702.16b–f)</span>`,
 		`<span class="rg-ref">(Glosario, 704.5g)</span>`,
 		`<a href="#e2">escenario E2</a>`,
+		`<span class="rg-ref">(MTR 7.7)</span>`,
+		`<span class="rg-ref">(100.2b, MTR 7.1)</span>`,
+		`<span class="rg-ref">(MTR Apéndice B)</span>`,
 		"(normalmente un color)",
 		"&lt;b&gt;",
 	} {
@@ -422,6 +463,39 @@ func TestMecanicasTanda2(t *testing.T) {
 	for i := 15; i <= 37; i++ {
 		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
 			t.Errorf("falta el escenario E%d", i)
+		}
+	}
+}
+
+// Las fichas de la tanda 3 (colecciones de 2025-2026 y draft) deben estar siempre.
+func TestMecanicasTanda3(t *testing.T) {
+	m := porID()
+	quiero := map[Tipo][]string{
+		Habilidad: {"enciende-el-motor", "ensillar", "armonizar", "movilizar", "elegir-un-trabajo", "teletransportar",
+			"altercado", "balanceo", "controlar-el-fuego", "infiltracion", "incrementar", "potenciar", "colaboracion",
+			"cambiaformas", "gradual", "paradigma", "evocar"},
+		Accion: {"perdurar", "controlar-el-aire", "controlar-la-tierra", "controlar-el-agua", "perjudicar", "confabular", "transformar"},
+		PalabraHabilidad: {"rafaga", "renovar", "vacuo", "vivido", "asociacion", "esfumarse", "colofon", "infundir",
+			"opus", "converger", "incursion", "necrario"},
+		Concepto: {"saga", "aventura", "presagio", "contador-de-aturdimiento", "contador-de-consumacion", "aterrizador", "mutageno"},
+		Draft:    {"booster-draft", "mazo-de-draft", "banquillo", "enfrentamiento", "texto-oracle"},
+	}
+	for tipo, ids := range quiero {
+		for _, id := range ids {
+			if e, ok := m[id]; !ok || e.Tipo != tipo {
+				t.Errorf("falta %q (%s)", id, tipo)
+			}
+		}
+	}
+	for i := 38; i <= 71; i++ {
+		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
+			t.Errorf("falta el escenario E%d", i)
+		}
+	}
+	// Los nombres de El Confín de la Eternidad salen del artículo oficial (Scryfall no la tiene en español)
+	for _, id := range []string{"teletransportar", "vacuo", "aterrizador"} {
+		if m[id].Articulo == "" {
+			t.Errorf("%q: el nombre sale del artículo oficial de Wizards (Articulo)", id)
 		}
 	}
 }

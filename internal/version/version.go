@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.23.0"
+const Version = "1.24.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,16 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.24.0",
+			Fecha:   "2026-12-05",
+			Cambios: []string{
+				"Reglamento: mecánicas de las colecciones de draft de 2025 y 2026, como ¡enciende el motor!, armonizar, infiltración, potenciar, teletransportar, cambiaformas, perjudicar o controlar el fuego, el agua, la tierra y el aire",
+				"Conceptos nuevos: Sagas, Aventuras, Presagios, cartas de dos caras, contadores de aturdimiento y de consumación, y fichas de Aterrizador y Mutágeno",
+				"Nuevo grupo «Draft»: cómo se hace un draft, el mazo de 40, el banquillo, el enfrentamiento al mejor de tres y el texto Oracle, con las reglas de torneo oficiales de Wizards",
+				"34 escenarios nuevos, también de mesa (varias bloqueadoras, habilidades que se disparan a la vez, empates…) y de draft (copias de una carta, cambios con el banquillo…)",
+			},
+		},
 		{
 			Version: "1.23.0",
 			Fecha:   "2026-12-05",

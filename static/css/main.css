@@ -1851,7 +1851,9 @@ button.cmd-chip { cursor: pointer; }
 .cmd-hoja-valor { min-width: 28px; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; }
 .cmd-hoja-fila.letal .cmd-hoja-valor { color: #ff8a7a; }
 .cmd-hoja-nota { margin: 4px 0; font-size: 11px; line-height: 1.35; color: var(--text-faint); }
-.cmd-hoja-cerrar { align-self: center; margin-top: auto; }
+/* «Hecho» arriba, junto al título: el lado del panel que da a la barra central nunca queda tapado */
+.cmd-hoja-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.cmd-hoja-cerrar { flex-shrink: 0; }
 /* Con 4 jugadores cada panel mide media pantalla de ancho: todo más compacto */
 .cmd[data-n="4"] .cmd-hoja { padding: 8px; }
 .cmd[data-n="4"] .cmd-hoja-fila { gap: 4px; font-size: 13px; }

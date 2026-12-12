@@ -91,7 +91,10 @@
       <button type="button" class="cmd-chip cmd-corona cmd-iniciativa" title="Iniciativa">🏰</button>
     </div>
     <div class="cmd-hoja" hidden>
-      <div class="cmd-hoja-tit">Daño de comandante recibido</div>
+      <div class="cmd-hoja-cab">
+        <span class="cmd-hoja-tit">Daño de comandante recibido</span>
+        <button type="button" class="vidas-panel-accion cmd-hoja-cerrar">Hecho</button>
+      </div>
       <div class="cmd-hoja-rivales"></div>
       <div class="cmd-hoja-fila cmd-fila-veneno">
         <span>☠ Veneno</span>
@@ -106,7 +109,6 @@
         <button type="button" class="vidas-mini" data-lanzar="1" aria-label="Añadir un lanzamiento">+</button>
       </div>
       <p class="cmd-hoja-nota">Cada punto también resta 1 vida (salvo si el comandante tiene infectar). Con 21 del mismo comandante, fuera.</p>
-      <button type="button" class="vidas-panel-accion cmd-hoja-cerrar">Hecho</button>
     </div>
   </section>
 </template>

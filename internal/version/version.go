@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.35.1"
+const Version = "1.35.2"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,13 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.35.2",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Commander: el botón «Hecho» de la hoja de daño de comandante va arriba, junto al título, porque en algunos móviles quedaba tapado abajo",
+			},
+		},
 		{
 			Version: "1.35.1",
 			Fecha:   "2026-12-12",

@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.28.0"
+const Version = "1.29.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,17 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.29.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Reglamento: mecánicas de las colecciones de 2015 y 2016, como Megametamorfosis, Prestigio, Despertar, Impulso, Rapidez, Escurridizo, Expandir, regenerar, fortalecer, monstruosidad o combinar",
+				"Palabras de habilidad Dominio de hechizos, Alianza, Formidable y Secuaz, y los conceptos maná incoloro {C}, capas y efectos de reemplazo",
+				"26 escenarios nuevos, con casos de mesa avanzados: dependencias entre efectos, robar una criatura que mejora a otras, disparos que miran atrás o qué efecto se aplica antes",
+				"Correcciones de la revisión de la versión anterior: sobrecarga y protección, reyerta, teniente, espolear con vigilancia, enfurecer con daña primero y lanzar un Aura sobre una criatura con velo",
+				"En el ordenador, al abrir una ficha desde un enlace, su título ya no queda tapado por el buscador",
+			},
+		},
 		{
 			Version: "1.28.0",
 			Fecha:   "2026-12-12",

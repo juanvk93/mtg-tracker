@@ -372,7 +372,7 @@ func TestBuscadorBilingue(t *testing.T) {
 		"prototype": "prototipo", "unearth": "desenterrar", "arcbound": "modular", "myriad": "miriada",
 		"suspend": "suspender", "contador de tiempo": "suspender", "hideaway": "esconder", "storm": "tormenta",
 		"background": "elegir-un-trasfondo", "commander": "elegir-un-trasfondo", "trasfondo": "elegir-un-trasfondo",
-		"cascade": "cascada", "morph": "metamorfosis", "megamorph": "metamorfosis", "madness": "demencia",
+		"cascade": "cascada", "morph": "metamorfosis", "megamorph": "megametamorfosis", "madness": "demencia",
 		"delve": "excavar", "persist": "persistir", "undying": "resiliencia", "mutate": "mutacion",
 		"escape": "escapatoria", "learn": "aprender", "lesson": "aprender", "leccion": "aprender",
 		"venture": "adentrarse-en-la-mazmorra", "dungeon": "adentrarse-en-la-mazmorra", "mazmorra": "adentrarse-en-la-mazmorra",
@@ -406,6 +406,12 @@ func TestBuscadorBilingue(t *testing.T) {
 		"tempting offer": "oferta-tentadora", "will of the council": "voluntad-del-consejo",
 		"council's dilemma": "dilema-del-consejo", "parley": "parlamentar", "two-headed giant": "gigante-de-dos-cabezas",
 		"2hg": "gigante-de-dos-cabezas", "dado planar": "planechase", "archienemigo": "archenemy",
+		// Tanda 8: colecciones de 2015-2016 y escenarios de mesa avanzados
+		"renown": "prestigio", "awaken": "despertar", "surge": "impulso", "dash": "rapidez", "skulk": "escurridizo",
+		"ingest": "ingerir", "escalate": "expandir", "regenerate": "regenerar", "bolster": "fortalecer",
+		"monstrosity": "monstruosidad", "meld": "combinar", "spell mastery": "dominio-de-hechizos", "rally": "alianza",
+		"formidable": "formidable", "cohort": "secuaz", "colorless mana": "mana-incoloro", "layers": "capas",
+		"timestamp": "capas", "replacement": "efectos-de-reemplazo", "en vez de eso": "efectos-de-reemplazo",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {
@@ -682,5 +688,32 @@ func TestMecanicasTanda7(t *testing.T) {
 	// Exert es «espolear» y Shroud es «Velo» (no «antimaleficio»): nombres que de memoria se fallan
 	if m["espolear"].Ingles != "Exert" || m["velo"].Ingles != "Shroud" {
 		t.Error("espolear debe ser Exert y velo, Shroud")
+	}
+}
+
+// Las fichas de la tanda 8 (2015-2016 y mesa avanzada) deben estar siempre.
+func TestMecanicasTanda8(t *testing.T) {
+	m := porID()
+	quiero := map[Tipo][]string{
+		Habilidad:        {"megametamorfosis", "prestigio", "despertar", "impulso", "rapidez", "escurridizo", "ingerir", "expandir"},
+		Accion:           {"regenerar", "fortalecer", "monstruosidad", "combinar"},
+		PalabraHabilidad: {"dominio-de-hechizos", "alianza", "formidable", "secuaz"},
+		Concepto:         {"mana-incoloro", "capas", "efectos-de-reemplazo"},
+	}
+	for tipo, ids := range quiero {
+		for _, id := range ids {
+			if e, ok := m[id]; !ok || e.Tipo != tipo {
+				t.Errorf("falta %q (%s)", id, tipo)
+			}
+		}
+	}
+	for i := 210; i <= 235; i++ {
+		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
+			t.Errorf("falta el escenario E%d", i)
+		}
+	}
+	// Rally es «Alianza» y Alliance es «Asociación»: dos palabras de habilidad distintas
+	if m["alianza"].Ingles != "Rally" || m["asociacion"].Ingles != "Alliance" {
+		t.Error("alianza debe ser Rally y asociación, Alliance")
 	}
 }

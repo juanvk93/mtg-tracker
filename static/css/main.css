@@ -2013,6 +2013,8 @@ hr.divider {
   scroll-margin-top: 166px; /* al saltar a #id, que no quede bajo la barra y el buscador fijos */
   transition: border-color 0.15s, box-shadow 0.15s;
 }
+/* En escritorio los filtros van en dos líneas y el buscador fijo es más alto */
+@media (min-width: 769px) { .rg-ficha { scroll-margin-top: 210px; } }
 .rg-ficha:hover { border-color: var(--border-hover); }
 .rg-ficha.rg-destino { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-glow), var(--shadow); }
 .rg-ficha > summary { display: block; position: relative; list-style: none; cursor: pointer; padding: 12px 40px 12px 14px; }

@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.25.2"
+const Version = "1.26.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,18 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.26.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Reglamento: mecánicas de las colecciones de 2021 y 2022, como profetizar, diurno y nocturno, perturbar, recortar, ninjutsu, irrupción, victimizar, reclutar, prototipo, desenterrar, suspender o aprender",
+				"Clásicas de cubo: cascada, metamorfosis, demencia, excavar, persistir, resiliencia, mutación, escapatoria y tormenta",
+				"Para Commander: Elegir un Trasfondo, incitar, miríada e iniciativa, explicando qué cambia a dos jugadores y en multijugador",
+				"Conceptos nuevos: día y noche, nevado, tirar un dado, Sangre, contador de escudo, modificada y Piedra de poder",
+				"36 escenarios nuevos: pila y prioridad, combates con daña primero, capas sencillas, las mecánicas nuevas y qué pasa si te contrarrestan una criatura lanzada con emerger",
+				"El símbolo del maná nevado {S} se pinta como en las cartas",
+			},
+		},
 		{
 			Version: "1.25.2",
 			Fecha:   "2026-12-05",

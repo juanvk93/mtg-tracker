@@ -92,6 +92,9 @@ func TestPlantillaReglamento(t *testing.T) {
 		`<span class="rg-sec-tit">Reglas</span>MTR 7.7`, `<span class="rg-sec-tit">Reglas Completas</span>702.2<`,
 		// Tanda 4: grupo de conceptos ampliado, icono de energía y escenarios hasta E101
 		`id="final-del-turno"`, `class="ms ms-e ms-cost"`, `<span class="rg-etq">E101</span>`,
+		// Tanda 5: icono de nevado, Commander (Trasfondo) y escenarios hasta E138 (el de emerger enlazado)
+		`id="nevado"`, `class="ms ms-s ms-cost"`, `id="elegir-un-trasfondo"`, `lang="en">Choose a Background<`,
+		`<span class="rg-etq">E138</span>`, `<a href="#e138">escenario E138</a>`,
 	} {
 		if !strings.Contains(html, quiero) {
 			t.Errorf("reglamento.html no contiene %q", quiero)

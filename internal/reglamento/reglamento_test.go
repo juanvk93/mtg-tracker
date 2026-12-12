@@ -358,6 +358,23 @@ func TestBuscadorBilingue(t *testing.T) {
 		"expend": "gastar", "cleanup": "final-del-turno", "end step": "final-del-turno",
 		"tamaño maximo de mano": "final-del-turno", "face down": "boca-abajo", "boca abajo": "boca-abajo",
 		"emerge": "emerger", "emerger desde": "emerger",
+		// Tanda 5: colecciones de 2021-2022, clásicas de cubo y Commander
+		"foretell": "profetizar", "boast": "alardear", "daybound": "diurno-nocturno", "nightbound": "diurno-nocturno",
+		"licantropo": "diurno-nocturno", "disturb": "perturbar", "decayed": "descomposicion", "cleave": "recortar",
+		"training": "entrenamiento", "exploit": "aprovechar", "reconfigure": "reconfigurar", "ninja": "ninjutsu",
+		"blitz": "irrupcion", "casualty": "victimizar", "enlist": "reclutar", "read ahead": "adelanto",
+		"prototype": "prototipo", "unearth": "desenterrar", "arcbound": "modular", "myriad": "miriada",
+		"suspend": "suspender", "contador de tiempo": "suspender", "hideaway": "esconder", "storm": "tormenta",
+		"background": "elegir-un-trasfondo", "commander": "elegir-un-trasfondo", "trasfondo": "elegir-un-trasfondo",
+		"cascade": "cascada", "morph": "metamorfosis", "megamorph": "metamorfosis", "madness": "demencia",
+		"delve": "excavar", "persist": "persistir", "undying": "resiliencia", "mutate": "mutacion",
+		"escape": "escapatoria", "learn": "aprender", "lesson": "aprender", "leccion": "aprender",
+		"venture": "adentrarse-en-la-mazmorra", "dungeon": "adentrarse-en-la-mazmorra", "mazmorra": "adentrarse-en-la-mazmorra",
+		"goad": "incitar", "magecraft": "hechiceria", "coven": "aquelarre", "channel": "canalizar",
+		"pack tactics": "atacar-en-manada", "noche": "dia-y-noche", "day": "dia-y-noche", "snow": "nevado",
+		"nieve": "nevado", "initiative": "iniciativa", "undercity": "iniciativa", "d20": "tirar-un-dado",
+		"dado": "tirar-un-dado", "blood": "sangre", "shield": "contador-de-escudo", "escudo": "contador-de-escudo",
+		"modified": "modificada", "powerstone": "piedra-de-poder",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {
@@ -377,7 +394,7 @@ func TestBuscadorBilingue(t *testing.T) {
 }
 
 func TestFormatear(t *testing.T) {
-	got := string(Formatear(`Basta con **1** (702.19b). Paga {2} y {T} o {Q}. (normalmente un color) (702.16b–f) (Glosario, 704.5g). Ver escenario E2. <b> (MTR 7.7) (100.2b, MTR 7.1) (MTR Apéndice B) Obtienes {E}.`))
+	got := string(Formatear(`Basta con **1** (702.19b). Paga {2} y {T} o {Q}. (normalmente un color) (702.16b–f) (Glosario, 704.5g). Ver escenario E2. <b> (MTR 7.7) (100.2b, MTR 7.1) (MTR Apéndice B) Obtienes {E}. Paga {S}.`))
 	for _, quiero := range []string{
 		"<strong>1</strong>",
 		`<span class="rg-ref">(702.19b)</span>`,
@@ -391,6 +408,7 @@ func TestFormatear(t *testing.T) {
 		`<span class="rg-ref">(100.2b, MTR 7.1)</span>`,
 		`<span class="rg-ref">(MTR Apéndice B)</span>`,
 		`<span class="rg-sim"><i class="ms ms-e ms-cost" role="img" aria-label="energía"></i>.</span>`,
+		`<span class="rg-sim"><i class="ms ms-s ms-cost" role="img" aria-label="nevado"></i>.</span>`,
 		"(normalmente un color)",
 		"&lt;b&gt;",
 	} {
@@ -540,5 +558,37 @@ func TestMecanicasTanda4(t *testing.T) {
 		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
 			t.Errorf("falta el escenario E%d", i)
 		}
+	}
+}
+
+// Las fichas de la tanda 5 (colecciones de 2021-2022, clásicas de cubo y Commander) deben estar siempre.
+func TestMecanicasTanda5(t *testing.T) {
+	m := porID()
+	quiero := map[Tipo][]string{
+		Habilidad: {"profetizar", "alardear", "diurno-nocturno", "perturbar", "descomposicion", "recortar",
+			"entrenamiento", "aprovechar", "reconfigurar", "ninjutsu", "irrupcion", "victimizar", "reclutar",
+			"adelanto", "prototipo", "desenterrar", "modular", "miriada", "suspender", "esconder", "tormenta",
+			"elegir-un-trasfondo", "cascada", "metamorfosis", "demencia", "excavar", "persistir", "resiliencia",
+			"mutacion", "escapatoria"},
+		Accion:           {"aprender", "adentrarse-en-la-mazmorra", "incitar"},
+		PalabraHabilidad: {"hechiceria", "aquelarre", "canalizar", "atacar-en-manada"},
+		Concepto: {"dia-y-noche", "nevado", "iniciativa", "tirar-un-dado", "sangre", "contador-de-escudo",
+			"modificada", "piedra-de-poder"},
+	}
+	for tipo, ids := range quiero {
+		for _, id := range ids {
+			if e, ok := m[id]; !ok || e.Tipo != tipo {
+				t.Errorf("falta %q (%s)", id, tipo)
+			}
+		}
+	}
+	for i := 103; i <= 138; i++ {
+		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
+			t.Errorf("falta el escenario E%d", i)
+		}
+	}
+	// Enlist es «Reclutar» y Recruit es «Alistar»: dos fichas distintas que no deben confundirse
+	if m["reclutar"].Ingles != "Enlist" || m["alistar"].Ingles != "Recruit" {
+		t.Error("reclutar debe ser Enlist y alistar, Recruit")
 	}
 }

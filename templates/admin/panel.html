@@ -23,26 +23,6 @@
 
   <div class="admin-sidebar">
 
-    {{with .Novedades}}{{$actual := index . 0}}
-    <div class="card admin-version">
-      <div class="admin-version-cab">
-        <span class="section-title" style="margin:0;border:0;padding:0">Versión</span>
-        <span class="admin-version-num">v{{$actual.Version}}</span>
-        <span class="admin-version-fecha">{{$actual.Fecha}}</span>
-      </div>
-      <details class="admin-version-novedades">
-        <summary>Novedades</summary>
-        {{range .}}
-        <div class="admin-version-entrada">
-          <div class="admin-version-titulo">v{{.Version}} · {{.Fecha}}</div>
-          <ul>{{range .Cambios}}<li>{{.}}</li>{{end}}</ul>
-        </div>
-        {{end}}
-      </details>
-      <a href="/changelog" class="admin-version-enlace">Changelog completo →</a>
-    </div>
-    {{end}}
-
     <div class="card{{if .KeepAliveActivo}} keepalive-on{{end}}">
       <div class="section-title">Mantener despierto</div>
       {{if .KeepAliveActivo}}
@@ -334,6 +314,26 @@
       </table>
       {{end}}
     </div>
+
+    {{with .Novedades}}{{$actual := index . 0}}
+    <div class="card admin-version">
+      <div class="admin-version-cab">
+        <span class="section-title" style="margin:0;border:0;padding:0">Versión</span>
+        <span class="admin-version-num">v{{$actual.Version}}</span>
+        <span class="admin-version-fecha">{{$actual.Fecha}}</span>
+      </div>
+      <details class="admin-version-novedades">
+        <summary>Novedades</summary>
+        {{range .}}
+        <div class="admin-version-entrada">
+          <div class="admin-version-titulo">v{{.Version}} · {{.Fecha}}</div>
+          <ul>{{range .Cambios}}<li>{{.}}</li>{{end}}</ul>
+        </div>
+        {{end}}
+      </details>
+      <a href="/changelog" class="admin-version-enlace">Changelog completo →</a>
+    </div>
+    {{end}}
 
   </div>
 </div>

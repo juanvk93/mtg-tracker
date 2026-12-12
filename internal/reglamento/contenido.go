@@ -33,6 +33,11 @@ package reglamento
 // mecánicas de 2019-2020 (de Allegiance a Commander Legends): 6 habilidades, 3 palabras de
 // habilidad, 6 conceptos (Planeswalker, devoción, grupo, cartas modales de dos caras, contadores
 // de habilidad, monarca), 9 fichas de Commander y los escenarios E139–E168.
+// Tanda 7 (v1.28.0): colecciones de 2017-2018 (de Aether Revolt a Gremios de Rávnica), más
+// clásicas de cubo (recuperar, eco, dragar, infectar, exaltado, velo…), Commander y multijugador
+// (votar, reyerta, las palabras de habilidad de Commander, Gigante de dos cabezas, Planechase y
+// Archenemy): 27 habilidades, 3 acciones, 10 palabras de habilidad, 3 conceptos, 3 variantes
+// y los escenarios E169–E209.
 
 func queHace(t string, lista ...string) Seccion {
 	return Seccion{Titulo: "Qué hace", Texto: t, Lista: lista}
@@ -817,7 +822,7 @@ var contenido = []Entrada{
 		Secciones: []Seccion{
 			queHace("Con la carta en la mano, pagas el coste, la muestras y devuelves a la mano un atacante tuyo no bloqueado. La carta entra girada y atacando (702.49a) al mismo jugador o planeswalker que atacaba la criatura devuelta (702.49c)."),
 			detalles("Solo se puede usar después de declarar las bloqueadoras, porque antes ningún atacante es «no bloqueado» (ruling oficial). Si esperas al paso de daño, normalmente el daño ya estará hecho; si hay daña primero, puedes usarlo en el paso de daño de primer golpe y el ninja hace daño en el paso normal (ruling oficial)."),
-			ojo("El ninja no fue declarado atacante, así que no dispara las habilidades «siempre que ataque» (ruling oficial). Ver escenario E117."),
+			ojo("Sus habilidades de «cuando entre» sí se disparan (603.6a), pero como no fue declarado atacante, no dispara las de «siempre que ataque» (ruling oficial). Ver escenario E117."),
 		},
 		Alias:        []string{"ninjutsu", "ninja"},
 		Relacionadas: []string{"alardear", "dana-primero"},
@@ -1102,6 +1107,297 @@ var contenido = []Entrada{
 		},
 		Alias:        []string{"replicar", "encore"},
 		Relacionadas: []string{"ficha", "prisa"},
+	},
+	// --- Tanda 7 (v1.28.0): colecciones de 2017-2018 ---
+	{
+		ID: "secuela", Tipo: Habilidad, Nombre: "Secuela", Ingles: "Aftermath", Reglas: "702.127",
+		Impreso: "Secuela. (Lanza este hechizo solo desde tu cementerio. Luego exílialo.)", Carta: "Alba (AKH)",
+		Secciones: []Seccion{
+			queHace("Va en la mitad derecha de algunas cartas partidas. Esa mitad solo se puede lanzar desde tu cementerio, y después se exilia (702.127a)."),
+			detalles("Lo normal es lanzar la otra mitad desde la mano y, cuando la carta esté en el cementerio, la de secuela (ruling oficial). Lanzada desde el cementerio, se exilia tanto si se resuelve como si la contrarrestan (702.127a, ruling oficial)."),
+			ojo("Las reglas comunes están en la ficha «Carta partida» (709.3). Ver escenario E170."),
+		},
+		Alias:        []string{"secuela", "aftermath"},
+		Relacionadas: []string{"carta-partida"},
+	},
+	{
+		ID: "ascender", Tipo: Habilidad, Nombre: "Ascender", Ingles: "Ascend", Reglas: "702.131",
+		Impreso: "Ascender. (Si controlas diez o más permanentes, obtienes la bendición de la ciudad durante el resto del juego.)", Carta: "Orgullo de los conquistadores (RIX)",
+		Secciones: []Seccion{
+			queHace("Si controlas diez o más permanentes, obtienes la **bendición de la ciudad** para el resto de la partida (702.131a, 702.131b)."),
+			detalles("Cuentan todos tus permanentes, también las tierras y las fichas (ruling oficial). La bendición no se pierde aunque luego bajes de diez (702.131b). En un instantáneo o un conjuro, se obtiene al resolverse (702.131a). Varios jugadores pueden tenerla a la vez (702.131c)."),
+			ojo("Hace falta tener en juego algo con ascender, o resolver un hechizo que lo tenga: tener diez permanentes sin más no basta (ruling oficial). Ver escenario E172."),
+		},
+		Alias: []string{"ascender", "ascend", "bendicion de la ciudad", "city's blessing"},
+	},
+	{
+		ID: "improvisar", Tipo: Habilidad, Nombre: "Improvisar", Ingles: "Improvise", Reglas: "702.126",
+		Impreso: "Improvisar. (Tus artefactos pueden ayudar a lanzar este hechizo. Cada artefacto que gires una vez que termines de activar habilidades de maná paga {1}.)", Carta: "Inventor del Bastión (AER)",
+		Secciones: []Seccion{
+			queHace("Por cada maná genérico del coste puedes girar un artefacto tuyo enderezado en vez de pagarlo (702.126a)."),
+			detalles("Solo paga maná genérico, nunca el de color (ruling oficial). Un artefacto que ya giraste para sacar maná no puede girarse otra vez (ruling oficial). No es un coste alternativo, así que se combina con otros (702.126b)."),
+			ojo("Ver escenario E173."),
+		},
+		Alias:        []string{"improvisar", "improvise"},
+		Relacionadas: []string{"convocar", "excavar"},
+	},
+	{
+		ID: "embalsamar", Tipo: Habilidad, Nombre: "Embalsamar", Ingles: "Embalm", Reglas: "702.128",
+		Impreso: "Embalsamar {5}{W}. ({5}{W}, exiliar esta carta de tu cementerio: Crea una ficha que es una copia de esta carta, excepto que es un Ángel Zombie blanco sin coste de maná. Activa la habilidad de embalsamar solo como un conjuro.)", Carta: "Ángel de las condenas (AKH)",
+		Secciones: []Seccion{
+			queHace("Desde tu cementerio, solo como un conjuro, pagas el coste y exilias la carta para crear una ficha que es una copia suya, pero blanca, Zombie y sin coste de maná (702.128a)."),
+			detalles("La ficha copia solo lo impreso en la carta, y sus habilidades de «cuando entre» se disparan (ruling oficial). Exiliar la carta es parte del coste: nadie puede quitártela en respuesta (ruling oficial)."),
+			ojo("Ver escenario E174."),
+		},
+		Alias:        []string{"embalsamar", "embalm"},
+		Relacionadas: []string{"eternizar", "ficha"},
+	},
+	{
+		ID: "eternizar", Tipo: Habilidad, Nombre: "Eternizar", Ingles: "Eternalize", Reglas: "702.129",
+		Impreso: "Eternizar {3}{W}{W}. ({3}{W}{W}, exiliar esta carta de tu cementerio: Crea una ficha que es una copia de esta carta, excepto que es un Felino Zombie negro 4/4 sin coste de maná. Activa la habilidad de eternizar solo como un conjuro.)", Carta: "Acechador ornamentado (HOU)",
+		Secciones: []Seccion{
+			queHace("Como embalsamar, pero la ficha es **negra y 4/4**, además de Zombie y sin coste de maná (702.129a)."),
+			detalles("El 4/4 sustituye la fuerza y la resistencia impresas, aunque fueran mayores (702.129a). Solo se activa como un conjuro, y exiliar la carta es parte del coste (702.129a, ruling oficial)."),
+		},
+		Alias:        []string{"eternizar", "eternalize"},
+		Relacionadas: []string{"embalsamar", "ficha"},
+	},
+	{
+		ID: "mentor", Tipo: Habilidad, Nombre: "Mentor", Ingles: "Mentor", Reglas: "702.134",
+		Impreso: "Mentor. (Siempre que esta criatura ataque, pon un contador +1/+1 sobre la criatura atacante objetivo con menor fuerza.)", Carta: "Instructora de filos (GRN)",
+		Secciones: []Seccion{
+			queHace("Cuando ataca, pones un contador +1/+1 sobre otra criatura atacante que tenga **menos fuerza** que ella (702.134a)."),
+			detalles("La fuerza se compara al elegir el objetivo y otra vez al resolverse; si ya no es menor, no hay contador (ruling oficial). Con varias instancias, cada una se dispara por separado (702.134b)."),
+			ojo("Ver escenario E175."),
+		},
+		Alias: []string{"mentor"},
+	},
+	{
+		ID: "recargar", Tipo: Habilidad, Nombre: "Recargar", Ingles: "Jump-start", Reglas: "702.133",
+		Impreso: "Recargar. (Puedes lanzar esta carta desde tu cementerio descartando una carta además de pagar sus otros costes. Luego, exilia esta carta.)", Carta: "Perspicacia de la quimista (GRN)",
+		Secciones: []Seccion{
+			queHace("Puedes lanzar el instantáneo o el conjuro desde tu cementerio descartando una carta además de pagar su coste; después se exilia (702.133a)."),
+			detalles("Respeta el momento normal de su tipo (ruling oficial). Se exilia aunque la contrarresten (ruling oficial)."),
+			ojo("Ver escenario E176."),
+		},
+		Alias:        []string{"recargar", "jump-start", "jump start"},
+		Relacionadas: []string{"retrospectiva"},
+	},
+	{
+		ID: "afligir", Tipo: Habilidad, Nombre: "Afligir", Ingles: "Afflict", Reglas: "702.130",
+		Impreso: "Afligir 2. (Siempre que esta criatura sea bloqueada, el jugador defensor pierde 2 vidas.)", Carta: "Eterno de las verdades amargas (HOU)",
+		Secciones: []Seccion{
+			queHace("Cuando la bloquean, el jugador defensor pierde N vidas (702.130a)."),
+			detalles("Se dispara una vez, aunque la bloqueen varias criaturas (ruling oficial). Es pérdida de vidas, no daño, y ocurre antes del daño de combate (ruling oficial)."),
+			ojo("Ver escenario E177."),
+		},
+		Alias: []string{"afligir", "afflict"},
+	},
+	{
+		ID: "camarada-de", Tipo: Habilidad, Nombre: "Camarada de [nombre]", Ingles: "Partner with", Reglas: "702.124j",
+		Impreso: "Camarada de Alisaie Leveilleur. (Cuando esta criatura entre, el jugador objetivo puede poner a Alisaie Leveilleur en su mano desde su biblioteca y luego barajar.)", Carta: "Alphinaud Leveilleur (FIC)",
+		Secciones: []Seccion{
+			queHace("Dos cosas. En Commander, las dos cartas que se nombran pueden ser juntas tus comandantes. Y cuando entra, un jugador objetivo puede buscar la otra carta en su biblioteca y ponerla en su mano (702.124j)."),
+			detalles("La búsqueda funciona en cualquier partida, no solo en Commander, y se puede elegir como objetivo a otro jugador (ruling oficial). Solo puede ir de comandante con la carta que nombra (ruling oficial)."),
+			ojo("Ver escenario E181."),
+		},
+		Alias:        []string{"camarada de", "partner with"},
+		Relacionadas: []string{"camarada", "comandante"},
+	},
+
+	// --- Tanda 7 (v1.28.0): clásicas de cubo ---
+	{
+		ID: "recuperar", Tipo: Habilidad, Nombre: "Recuperar", Ingles: "Buyback", Reglas: "702.27",
+		Impreso: "Recuperar {3}. (Puedes pagar {3} adicionales al lanzar este hechizo. Si lo haces, pon esta carta en tu mano en cuanto se resuelva.)", Carta: "Reiterar (TSR)",
+		Secciones: []Seccion{
+			queHace("Es un coste adicional opcional: si lo pagas, al resolverse el hechizo vuelve a tu mano en vez de ir al cementerio (702.27a)."),
+			detalles("Solo vuelve si se resuelve: si lo contrarrestan, va al cementerio (702.27a)."),
+			ojo("Ver escenario E182."),
+		},
+		Alias: []string{"recuperar", "buyback"},
+	},
+	{
+		ID: "eco", Tipo: Habilidad, Nombre: "Eco", Ingles: "Echo", Reglas: "702.30",
+		Impreso: "Eco {2}{B}. (Al comienzo de tu mantenimiento, si esto entró bajo tu control desde el comienzo de tu último mantenimiento, sacrifícalo a menos que pagues su coste de eco.)", Carta: "Triturahuesos (MOC)",
+		Secciones: []Seccion{
+			queHace("Al comienzo de tu primer mantenimiento con el permanente, pagas su coste de eco o lo sacrificas (702.30a)."),
+			detalles("También se dispara si acabas de ganar su control (ruling oficial). Pagar es opcional: si no puedes o no quieres, lo sacrificas (ruling oficial)."),
+			ojo("Ver escenario E183."),
+		},
+		Alias:        []string{"eco", "echo"},
+		Relacionadas: []string{"sacrificar"},
+	},
+	{
+		ID: "dragar", Tipo: Habilidad, Nombre: "Dragar", Ingles: "Dredge", Reglas: "702.52",
+		Impreso: "Dragar 3. (Si fueras a robar una carta, en vez de eso, puedes moler tres cartas. Si lo haces, regresa esta carta de tu cementerio a tu mano.)", Carta: "Vida desde el barro (TDC)",
+		Secciones: []Seccion{
+			queHace("Con la carta en tu cementerio, cada vez que fueras a robar puedes, en su lugar, moler N cartas y devolverla a tu mano (702.52a)."),
+			detalles("Necesitas tener al menos N cartas en la biblioteca (702.52b). Sirve para cualquier robo, no solo el del paso de robar; pero un efecto que «pone en tu mano» no es robar (ruling oficial). Si robas varias cartas, cada robo se sustituye por separado (ruling oficial)."),
+			ojo("Ver escenario E184."),
+		},
+		Alias:        []string{"dragar", "dredge"},
+		Relacionadas: []string{"moler"},
+	},
+	{
+		ID: "evolucionar", Tipo: Habilidad, Nombre: "Evolucionar", Ingles: "Evolve", Reglas: "702.100",
+		Impreso: "Evolucionar. (Siempre que una criatura que controlas entre, si la fuerza o la resistencia de esa criatura es mayor que la de esta criatura, pon un contador +1/+1 sobre esta criatura.)", Carta: "Maga del entendimiento (FIC)",
+		Secciones: []Seccion{
+			queHace("Cuando entra otra criatura tuya con más fuerza **o** más resistencia que esta, recibe un contador +1/+1 (702.100a)."),
+			detalles("Se compara fuerza con fuerza y resistencia con resistencia, y se vuelve a comprobar al resolverse (ruling oficial). Los contadores con los que entra la otra criatura cuentan (ruling oficial)."),
+			ojo("Ver escenario E185."),
+		},
+		Alias: []string{"evolucionar", "evolve"},
+	},
+	{
+		ID: "infectar", Tipo: Habilidad, Nombre: "Infectar", Ingles: "Infect", Reglas: "702.90",
+		Impreso: "Infectar. (Esta criatura hace daño a las criaturas en forma de contadores -1/-1 y a los jugadores en forma de contadores de veneno.)", Carta: "Myr de la plaga (ONC)",
+		Secciones: []Seccion{
+			queHace("Su daño a las criaturas se convierte en contadores -1/-1, y a los jugadores, en contadores de veneno en vez de pérdida de vidas (702.90b, 702.90c)."),
+			detalles("Con 10 contadores de veneno se pierde la partida (704.5c). Sigue siendo daño a todos los efectos: con vínculo vital, ganas vidas (ruling oficial). Los contadores -1/-1 se quedan sobre la criatura (ruling oficial)."),
+			ojo("Ver escenario E186."),
+		},
+		Alias:        []string{"infectar", "infect"},
+		Relacionadas: []string{"contadores-de-veneno", "toxico", "contadores-mas-menos"},
+	},
+	{
+		ID: "debilitar", Tipo: Habilidad, Nombre: "Debilitar", Ingles: "Wither", Reglas: "702.80",
+		Impreso: "Vuela, debilitar.", Carta: "Tirano de la loma espina rocosa (ECL)",
+		Secciones: []Seccion{
+			queHace("Su daño a las criaturas se convierte en contadores -1/-1 (702.80a)."),
+			detalles("Vale para cualquier daño, de combate o no (ruling oficial). Esos contadores no se van al final del turno, a diferencia del daño (ruling oficial). A los jugadores les hace daño normal (702.80a)."),
+		},
+		Alias:        []string{"debilitar", "wither"},
+		Relacionadas: []string{"infectar", "contadores-mas-menos"},
+	},
+	{
+		ID: "aniquilador", Tipo: Habilidad, Nombre: "Aniquilador", Ingles: "Annihilator", Reglas: "702.86",
+		Impreso: "Vuela, aniquilador 1.", Carta: "Errante vacío (MH3)",
+		Secciones: []Seccion{
+			queHace("Cuando ataca, el jugador defensor sacrifica N permanentes (702.86a)."),
+			detalles("El defensor elige cuáles, y se hace antes de declarar bloqueos: lo sacrificado no puede bloquear (ruling oficial). Con varias instancias, cada una se dispara por separado (702.86b)."),
+			ojo("Ver escenario E187."),
+		},
+		Alias:        []string{"aniquilador", "annihilator"},
+		Relacionadas: []string{"sacrificar"},
+	},
+	{
+		ID: "exaltado", Tipo: Habilidad, Nombre: "Exaltado", Ingles: "Exalted", Reglas: "702.83",
+		Impreso: "Exaltado. (Siempre que una criatura que controlas ataque sola, esa criatura obtiene +1/+1 hasta el final del turno.)", Carta: "Jerarca innoble (ECC)",
+		Secciones: []Seccion{
+			queHace("Cuando una criatura tuya ataca sola, obtiene +1/+1 hasta el final del turno, por cada exaltado que tengas (702.83a)."),
+			detalles("«Sola» significa que es la única criatura declarada atacante, contando también las de tu compañero de equipo (702.83b, ruling oficial). Cada instancia se dispara por separado (113.2c)."),
+			ojo("Ver escenario E188."),
+		},
+		Alias: []string{"exaltado", "exalted"},
+	},
+	{
+		ID: "velo", Tipo: Habilidad, Nombre: "Velo", Ingles: "Shroud", Reglas: "702.18",
+		Impreso: "Velo.", Carta: "Pináculo helicoidal (SPG)",
+		Secciones: []Seccion{
+			queHace("No puede ser objetivo de **ningún** hechizo ni habilidad, tampoco de los tuyos (702.18a)."),
+			detalles("Esa es la diferencia con antimaleficio, que solo protege de los rivales (702.11b). Los efectos que no hacen objetivo, como «destruye todas las criaturas», sí le afectan (115.10a)."),
+			ojo("Ver escenario E189."),
+		},
+		Alias:        []string{"velo", "shroud"},
+		Relacionadas: []string{"antimaleficio", "objetivo"},
+	},
+	{
+		ID: "inspirar-temor", Tipo: Habilidad, Nombre: "Inspirar temor", Ingles: "Fear", Reglas: "702.36",
+		Impreso: "Inspirar temor. (Esta criatura no puede ser bloqueada excepto por criaturas artefacto y/o criaturas negras.)", Carta: "Garganta chillona (ECC)",
+		Secciones: []Seccion{
+			queHace("Solo la pueden bloquear criaturas artefacto o criaturas negras (702.36b)."),
+			detalles("Tenerla dos veces no suma nada (702.36c)."),
+		},
+		Alias:        []string{"inspirar temor", "fear", "temor"},
+		Relacionadas: []string{"intimidar"},
+	},
+	{
+		ID: "intimidar", Tipo: Habilidad, Nombre: "Intimidar", Ingles: "Intimidate", Reglas: "702.13",
+		Impreso: "Intimidar. (Esta criatura no puede ser bloqueada excepto por criaturas artefacto y/o criaturas que compartan un color con ella.)", Carta: "Primordial sepulcral (FIC)",
+		Secciones: []Seccion{
+			queHace("Solo la pueden bloquear criaturas artefacto o criaturas que compartan algún color con ella (702.13b)."),
+			detalles("Tenerla dos veces no suma nada (702.13c)."),
+			ojo("Ver escenario E190."),
+		},
+		Alias:        []string{"intimidar", "intimidate"},
+		Relacionadas: []string{"inspirar-temor"},
+	},
+	{
+		ID: "arma-viviente", Tipo: Habilidad, Nombre: "Arma viviente", Ingles: "Living weapon", Reglas: "702.92",
+		Impreso: "Arma viviente. (Cuando este Equipo entre al campo de batalla, crea una ficha de criatura Germen Pirexiano negra 0/0 y luego anéxalo a ella.)", Carta: "Ariete craneano (MH3)",
+		Secciones: []Seccion{
+			queHace("Cuando el Equipo entra, crea una ficha de Germen 0/0 y se le anexa (702.92a)."),
+			detalles("Si mueves el Equipo a otra criatura, el Germen se queda 0/0 y muere (ruling oficial). Si destruyen al Germen, el Equipo se queda en el campo de batalla (ruling oficial)."),
+			ojo("Ver escenario E191."),
+		},
+		Alias:        []string{"arma viviente", "living weapon", "germen"},
+		Relacionadas: []string{"equipar"},
+	},
+	{
+		ID: "rebote", Tipo: Habilidad, Nombre: "Rebote", Ingles: "Rebound", Reglas: "702.88",
+		Impreso: "Rebote. (Si lanzas este hechizo de tu mano, exílialo en cuanto se resuelve. Al comienzo de tu próximo mantenimiento, puedes lanzar esta carta desde el exilio sin pagar su coste de maná.)", Carta: "Mundo en guerra (ROE)",
+		Secciones: []Seccion{
+			queHace("Si lanzaste el hechizo desde tu mano, al resolverse se exilia, y al comienzo de tu siguiente mantenimiento puedes lanzarlo gratis desde el exilio (702.88a)."),
+			detalles("Si lo contrarrestan, no rebota: va al cementerio (ruling oficial). La segunda vez, al resolverse va al cementerio (ruling oficial). Las copias no rebotan, porque no se lanzan desde la mano (ruling oficial)."),
+			ojo("Ver escenario E192."),
+		},
+		Alias:        []string{"rebote", "rebound"},
+		Relacionadas: []string{"exiliar"},
+	},
+	{
+		ID: "sobrecarga", Tipo: Habilidad, Nombre: "Sobrecarga", Ingles: "Overload", Reglas: "702.96",
+		Impreso: `Sobrecarga {4}{R}. (Puedes lanzar este hechizo por su coste de sobrecarga. Si lo haces, cambia "el artefacto objetivo" en su texto por "cada artefacto".)`, Carta: "Ráfaga vandálica (MSC)",
+		Secciones: []Seccion{
+			queHace("Es un coste alternativo: si lo pagas, en el texto del hechizo «objetivo» pasa a ser «cada» (702.96a)."),
+			detalles("Como ya no hace objetivo, afecta también a lo que tiene antimaleficio o protección (702.96b, ruling oficial). Si lo lanzas «sin pagar su coste de maná», no puedes usar la sobrecarga (ruling oficial)."),
+			ojo("Ver escenario E193."),
+		},
+		Alias:        []string{"sobrecarga", "overload"},
+		Relacionadas: []string{"objetivo", "antimaleficio"},
+	},
+	{
+		ID: "fabricar", Tipo: Habilidad, Nombre: "Fabricar", Ingles: "Fabricate", Reglas: "702.123",
+		Impreso: "Fabricar 2. (Cuando esta criatura entre, pon dos contadores +1/+1 sobre ella o crea dos fichas de criatura artefacto Servo incoloras 1/1.)", Carta: "Ángel de la invención (TDC)",
+		Secciones: []Seccion{
+			queHace("Cuando entra, eliges: N contadores +1/+1 sobre ella o N fichas de Servo 1/1 (702.123a)."),
+			detalles("Se elige al resolverse, y el rival puede responder antes (ruling oficial). Si la criatura ya no está, creas los Servos (ruling oficial)."),
+			ojo("Ver escenario E194."),
+		},
+		Alias:        []string{"fabricar", "fabricate", "servo"},
+		Relacionadas: []string{"ficha"},
+	},
+	{
+		ID: "desandar", Tipo: Habilidad, Nombre: "Desandar", Ingles: "Retrace", Reglas: "702.81",
+		Impreso: "Desandar. (Puedes lanzar esta carta desde tu cementerio descartando una carta de tierra además de pagar sus otros costes.)", Carta: "Aguijonazos del caos (SOC)",
+		Secciones: []Seccion{
+			queHace("Puedes lanzar la carta desde tu cementerio descartando una carta de tierra además de pagar su coste (702.81a)."),
+			detalles("No se exilia: vuelve al cementerio y puedes repetirlo mientras tengas tierras que descartar (ruling oficial)."),
+		},
+		Alias:        []string{"desandar", "retrace"},
+		Relacionadas: []string{"retrospectiva", "recargar"},
+	},
+	{
+		ID: "cruza-tierra", Tipo: Habilidad, Nombre: "Cruza [tipo de tierra]", Ingles: "Landwalk", Reglas: "702.14",
+		Impreso: "Cruza bosques. (Esta criatura no puede ser bloqueada mientras el jugador defensor controle un Bosque.)", Carta: "Mordicolmillos, general ardilla (BLC)",
+		Secciones: []Seccion{
+			queHace("No se puede bloquear si el jugador defensor controla una tierra del tipo indicado: «cruza islas», «cruza bosques»… (702.14c)."),
+			detalles("Vale cualquier tierra con ese tipo, aunque no sea básica (702.14c). Tenerla dos veces no suma nada (702.14e)."),
+			ojo("Ver escenario E195."),
+		},
+		Alias: []string{"cruza", "cruza islas", "cruza bosques", "cruza montanas", "cruza pantanos", "cruza llanuras", "landwalk", "islandwalk", "forestwalk", "swampwalk", "mountainwalk"},
+	},
+
+	// --- Tanda 7 (v1.28.0): Commander y multijugador ---
+	{
+		ID: "reyerta", Tipo: Habilidad, Nombre: "Reyerta", Ingles: "Melee", Reglas: "702.121",
+		Impreso: "Reyerta. (Siempre que esta criatura ataque, obtiene +1/+1 hasta el final del turno por cada oponente al que atacaste este combate.)", Carta: "Colona feroz (TRC)",
+		Secciones: []Seccion{
+			queHace("Cuando ataca, obtiene +1/+1 hasta el final del turno por cada oponente al que atacaste con alguna criatura en ese combate (702.121a)."),
+			detalles("Cuentan oponentes, no criaturas: a dos jugadores, siempre +1/+1 (ruling oficial). Las criaturas que entran atacando no cuentan, y si la propia criatura entra atacando, no se dispara (ruling oficial)."),
+			ojo("Ver escenario E205."),
+		},
+		Alias:        []string{"reyerta", "melee"},
+		Relacionadas: []string{"partida-multijugador"},
 	},
 
 	// ===================== ACCIONES (701) =====================
@@ -1512,6 +1808,38 @@ var contenido = []Entrada{
 		Alias:        []string{"incitar", "incitada", "incita", "goad", "goaded"},
 		Relacionadas: []string{"prisa"},
 	},
+	// --- Tanda 7 (v1.28.0) ---
+	{
+		ID: "espolear", Tipo: Accion, Nombre: "Espolear", Ingles: "Exert", Reglas: "701.43",
+		Impreso: "Puedes espolear al Camarada de simiente entregado en cuanto ataque. … (Una criatura espoleada no se enderezará durante tu próximo paso de enderezar.)", Carta: "Camarada de simiente entregado (AKH)",
+		Secciones: []Seccion{
+			queHace("Eliges que el permanente no se enderece en tu próximo paso de enderezar (701.43a)."),
+			detalles("En estas cartas se decide **al declararla atacante**, no después (701.43d, ruling oficial). Si de todas formas está enderezada en ese paso, por ejemplo porque tiene vigilancia, el efecto termina sin hacer nada (ruling oficial)."),
+			ojo("Ver escenario E169."),
+		},
+		Alias:        []string{"espolear", "espoleada", "exert", "exerted"},
+		Relacionadas: []string{"vigilancia"},
+	},
+	{
+		ID: "apoyar", Tipo: Accion, Nombre: "Apoyar", Ingles: "Support", Reglas: "701.41",
+		Impreso: "Cuando esta criatura entre, apoya 2. (Pon un contador +1/+1 sobre cada una de hasta otras dos criaturas objetivo.)", Carta: "Mecenas pudiente (FIC)",
+		Secciones: []Seccion{
+			queHace("Pones un contador +1/+1 sobre cada una de hasta N criaturas objetivo. Si lo hace un permanente, tienen que ser **otras** criaturas, no él mismo (701.41a)."),
+			detalles("Puedes elegir criaturas de un rival, pero nunca poner dos contadores sobre la misma (ruling oficial)."),
+		},
+		Alias: []string{"apoyar", "apoya", "support"},
+	},
+	{
+		ID: "votar", Tipo: Accion, Nombre: "Votar", Ingles: "Vote", Reglas: "701.38",
+		Impreso: "… cada jugador vota por un permanente que no sea tierra que no controlas. …", Carta: "Juicio del consejo (OTC)",
+		Secciones: []Seccion{
+			queHace("Cada jugador, empezando por quien indique la carta y siguiendo el orden de turno, elige una de las opciones (701.38a)."),
+			detalles("Se vota al resolverse, así que nadie puede responder sabiendo el resultado (ruling oficial). Nadie puede abstenerse, y cada uno ve lo que votaron los anteriores (ruling oficial). Si un jugador tiene varios votos, los emite todos a la vez (701.38d)."),
+			ojo("Ver escenario E201."),
+		},
+		Alias:        []string{"votar", "vota", "voto", "vote"},
+		Relacionadas: []string{"voluntad-del-consejo", "dilema-del-consejo"},
+	},
 
 	// ===================== PALABRAS DE HABILIDAD (207.2c) =====================
 	// No tienen reglas propias: se explica qué piden las cartas que las llevan (texto Oracle)
@@ -1868,6 +2196,111 @@ var contenido = []Entrada{
 			ojo(ojoPalabra),
 		},
 		Alias: []string{"adenda", "addendum"},
+	},
+	// --- Tanda 7 (v1.28.0) ---
+	{
+		ID: "revuelta", Tipo: PalabraHabilidad, Nombre: "Revuelta", Ingles: "Revolt", Reglas: "207.2c",
+		Impreso: "Revuelta — Cuando los Aeronautas paracaidistas entren al campo de batalla, si un permanente que controlabas dejó el campo de batalla este turno, ganas 5 vidas.", Carta: "Aeronautas paracaidistas (AER)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que piden que un permanente tuyo haya dejado el campo de batalla este turno."),
+			detalles("Da igual por qué o adónde se fue: vale una ficha, o un Tesoro o una Pista que sacrificaste (ruling oficial). Pagar energía no cuenta (ruling oficial). Ver escenario E178."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"revuelta", "revolt"},
+	},
+	{
+		ID: "enfurecer", Tipo: PalabraHabilidad, Nombre: "Enfurecer", Ingles: "Enrage", Reglas: "207.2c",
+		Impreso: "Enfurecer — Siempre que el Ceratops imperial reciba daño, ganas 2 vidas.", Carta: "Ceratops imperial (RIX)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que se disparan cada vez que la criatura recibe daño."),
+			detalles("Si varias fuentes le hacen daño a la vez, por ejemplo dos bloqueadoras, se dispara una sola vez. Con daño letal se dispara igualmente, aunque la criatura ya no esté (ruling oficial). Ver escenario E179."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"enfurecer", "enrage"},
+	},
+	{
+		ID: "despojos", Tipo: PalabraHabilidad, Nombre: "Despojos", Ingles: "Undergrowth", Reglas: "207.2c",
+		Impreso: "Despojos — Cuando el Gigante lotleth entre al campo de batalla, hace 1 punto de daño al oponente objetivo por cada carta de criatura en tu cementerio.", Carta: "Gigante lotleth (GRN)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que dependen de cuántas cartas de criatura hay en tu cementerio."),
+			detalles("Las fichas no son cartas, así que nunca cuentan; las criaturas artefacto sí (ruling oficial)."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"despojos", "undergrowth"},
+	},
+	{
+		ID: "eminencia", Tipo: PalabraHabilidad, Nombre: "Eminencia", Ingles: "Eminence", Reglas: "207.2c",
+		Impreso: "Eminencia - Mientras La ur-esfinge esté en la zona de mando o en el campo de batalla, te cuesta {1} menos lanzar otros hechizos de Esfinge.", Carta: "La ur-esfinge (FRC)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades de comandantes que funcionan también **desde la zona de mando**, aunque todavía no lo hayas lanzado."),
+			detalles("Funcionan en las zonas que dice su texto (113.6b). Ver escenario E203."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"eminencia", "eminence"},
+		Relacionadas: []string{"comandante"},
+	},
+	{
+		ID: "teniente", Tipo: PalabraHabilidad, Nombre: "Teniente", Ingles: "Lieutenant", Reglas: "207.2c",
+		Impreso: "Teniente - Al comienzo del combate en tu turno, si controlas a tu comandante, pon un contador +1/+1 sobre cada criatura que controlas.", Carta: "Guardián leal (MSC)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que piden que controles a tu comandante."),
+			detalles("Tienes que controlarlo al resolverse; con dos comandantes, basta con uno (ruling oficial). Ver escenario E204."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"teniente", "lieutenant"},
+		Relacionadas: []string{"comandante"},
+	},
+	{
+		ID: "unir-fuerzas", Tipo: PalabraHabilidad, Nombre: "Unir fuerzas", Ingles: "Join forces", Reglas: "207.2c",
+		Impreso: "Unir fuerzas — Comenzando contigo, cada jugador puede pagar cualquier cantidad de maná. Cada jugador roba X cartas, donde X es la cantidad total de maná pagado de esta manera.", Carta: "Mentes que brillan (CMM)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos en los que cada jugador, empezando por ti, puede aportar maná, y el resultado depende del total."),
+			detalles("Lo que el efecto da a cada jugador es obligatorio: no puedes, por ejemplo, robar menos cartas (ruling oficial)."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"unir fuerzas", "join forces"},
+	},
+	{
+		ID: "oferta-tentadora", Tipo: PalabraHabilidad, Nombre: "Oferta tentadora", Ingles: "Tempting offer", Reglas: "207.2c",
+		Impreso: "Oferta tentadora — Crea X fichas de criatura Elemental rojas 1/1 con la habilidad de prisa. Cada oponente puede crear X fichas de criatura Elemental rojas 1/1 con la habilidad de prisa. …", Carta: "Tentación de la venganza (TDC)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que también ofreces a cada oponente; por cada uno que acepte, tú repites el efecto."),
+			detalles("Los oponentes deciden por orden de turno, sabiendo lo que eligieron los anteriores (ruling oficial). Ver escenario E202."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"oferta tentadora", "tempting offer"},
+	},
+	{
+		ID: "voluntad-del-consejo", Tipo: PalabraHabilidad, Nombre: "Voluntad del consejo", Ingles: "Will of the council", Reglas: "207.2c",
+		Impreso: "Voluntad del consejo — Comenzando contigo, cada jugador vota tiempo o conocimiento. …", Carta: "Súplica de poder (LTC)",
+		Secciones: []Seccion{
+			queHace("Encabeza votaciones en las que se aplica la opción con más votos."),
+			detalles("Se vota según las reglas de votar (701.38a). Lo que pasa si hay empate lo dice cada carta."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"voluntad del consejo", "will of the council"},
+		Relacionadas: []string{"votar", "dilema-del-consejo"},
+	},
+	{
+		ID: "dilema-del-consejo", Tipo: PalabraHabilidad, Nombre: "Dilema del consejo", Ingles: "Council's dilemma", Reglas: "207.2c",
+		Impreso: "Dilema del consejo - Comenzando contigo, cada jugador vota pasado o presente. …", Carta: "Tormenta nefasta (SOC)",
+		Secciones: []Seccion{
+			queHace("Encabeza votaciones en las que **cada voto** produce su efecto, no solo la opción ganadora."),
+			detalles("Se vota según las reglas de votar (701.38a)."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"dilema del consejo", "council's dilemma"},
+		Relacionadas: []string{"votar", "voluntad-del-consejo"},
+	},
+	{
+		ID: "parlamentar", Tipo: PalabraHabilidad, Nombre: "Parlamentar", Ingles: "Parley", Reglas: "207.2c",
+		Impreso: "Parlamentar - Al comienzo del combate en tu turno, cada jugador muestra la primera carta de su biblioteca y luego roba una carta. …", Carta: "Embajadora K'Ehleyr (TRC)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos en los que cada jugador muestra la primera carta de su biblioteca, y el resultado depende de cuántas no son tierras."),
+			detalles("Salvo casos muy raros, la carta que cada uno muestra es la que luego roba (ruling oficial)."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"parlamentar", "parley"},
 	},
 
 	// ===================== CONCEPTOS =====================
@@ -2402,6 +2835,42 @@ var contenido = []Entrada{
 		Alias:        []string{"monarca", "monarch", "corona"},
 		Relacionadas: []string{"iniciativa", "partida-multijugador"},
 	},
+	// --- Tanda 7 (v1.28.0) ---
+	{
+		ID: "historico", Tipo: Concepto, Nombre: "Histórico", Ingles: "Historic", Reglas: "700.6, 205.4e",
+		Impreso: "Siempre que lances un hechizo histórico, gira la criatura objetivo que controla un oponente. (Los artefactos, las Sagas y las cartas legendarias son cartas históricas.)", Carta: "Trampera D'Avenant (DOM)",
+		Secciones: []Seccion{
+			queEs("Un objeto es histórico si es legendario, un artefacto o una Saga (700.6). Tener dos de esas cosas no lo hace «más» histórico (ruling oficial)."),
+			comoFunciona("Las cartas que lo usan miran si el hechizo que lanzas, o el permanente, es histórico (700.6)."),
+			detalles("Los **conjuros e instantáneos legendarios** solo se pueden lanzar si controlas una criatura o un planeswalker legendarios (205.4e). Si los pierdes después de empezar a lanzarlo, da igual (ruling oficial)."),
+			ojo("Ver escenario E180."),
+		},
+		Alias:        []string{"historico", "historic", "conjuro legendario", "legendary sorcery"},
+		Relacionadas: []string{"regla-de-legendarios", "saga"},
+	},
+	{
+		ID: "carta-partida", Tipo: Concepto, Nombre: "Carta partida", Ingles: "Split card", Reglas: "709.3, 709.4",
+		Habitual: true,
+		Secciones: []Seccion{
+			queEs("Una carta con dos mitades que se lanzan por separado: al lanzarla eliges una (709.3)."),
+			comoFunciona("En la pila solo existe la mitad que lanzaste (709.3b). En cualquier otra zona (biblioteca, mano, cementerio…) la carta tiene **las dos mitades a la vez**: su valor de maná es la suma de los dos costes y tiene los dos nombres (709.4, 709.4b)."),
+			detalles("Sigue siendo una sola carta: si la descartas, descartas una (709.2). Una copia de una mitad copia esa misma mitad (ruling oficial)."),
+			ojo("Las Salas también son cartas partidas, con sus propias reglas (709.5). Ver escenario E171."),
+		},
+		Alias:        []string{"carta partida", "carta dividida", "split card", "split", "dos mitades"},
+		Relacionadas: []string{"secuela", "sala"},
+	},
+	{
+		ID: "contadores-mas-menos", Tipo: Concepto, Nombre: "Contadores +1/+1 y -1/-1", Ingles: "+1/+1 and -1/-1 counters", Reglas: "122.1a, 704.5q",
+		Impreso: "Distribuye dos contadores -1/-1 entre una o dos criaturas objetivo.", Carta: "Agonía grandiosa (AKH)",
+		Secciones: []Seccion{
+			queEs("Cada contador +1/+1 suma 1 a la fuerza y a la resistencia; cada -1/-1 los resta (122.1a)."),
+			comoFunciona("Si una criatura tiene de los dos, se quitan por pares hasta que solo quede un tipo (704.5q). No desaparecen al final del turno, a diferencia del daño (ruling oficial)."),
+			detalles("Con resistencia 0 o menos, la criatura va al cementerio aunque sea indestructible (704.5f)."),
+		},
+		Alias:        []string{"contador +1/+1", "contador -1/-1", "contadores", "+1/+1 counter", "-1/-1 counter"},
+		Relacionadas: []string{"persistir", "resiliencia", "infectar", "debilitar", "proliferar"},
+	},
 
 	// ===================== DRAFT (sobre todo Magic Tournament Rules) =====================
 	{
@@ -2463,7 +2932,7 @@ var contenido = []Entrada{
 		Alias: []string{"oracle", "texto oficial", "errata", "traducción", "gatherer"},
 	},
 
-	// ===================== COMMANDER (903 y multijugador, 800-806) =====================
+	// ===================== COMMANDER (903, multijugador 800-810 y variantes 901-904) =====================
 	// Tanda 6 (v1.27.0). Lo que solo tiene sentido en multijugador pero las reglas tratan como
 	// habilidad o concepto (Camarada, Compañero, Monarca…) va en su grupo y se enlaza desde aquí.
 	{
@@ -2473,7 +2942,7 @@ var contenido = []Entrada{
 			queEs("La carta legendaria que encabeza tu mazo: una criatura, un Vehículo o una Astronave con fuerza y resistencia (903.3). Empieza la partida boca arriba en la zona de mando (903.6)."),
 			comoFunciona("Desde la zona de mando lo puedes lanzar como cualquier otro hechizo, pagando además el impuesto de comandante (903.8). Ser comandante es algo de la carta, no del permanente: lo sigue siendo aunque cambie de zona (903.3)."),
 			detalles("Se empieza con **40 vidas** y siete cartas en la mano (903.7). Una partida de Commander puede ser a dos o multijugador; por defecto es «todos contra todos», pudiendo atacar a varios jugadores (903.2)."),
-			ojo("Mira también «Impuesto de comandante», «Volver a la zona de mando» y «Daño de comandante» (903.8, 903.9, 903.10a)."),
+			ojo("Mira también «Impuesto de comandante», «Volver a la zona de mando» y «Daño de comandante» (903.8, 903.9, 903.10a). Ver escenario E196."),
 		},
 		Alias:        []string{"comandante", "commander", "zona de mando", "command zone", "edh", "40 vidas"},
 		Relacionadas: []string{"impuesto-de-comandante", "volver-a-la-zona-de-mando", "dano-de-comandante", "mazo-de-commander"},
@@ -2509,7 +2978,7 @@ var contenido = []Entrada{
 			queEs("Lanzar tu comandante desde la zona de mando cuesta {2} más por cada vez anterior que lo lanzaste desde ahí en esa partida (903.8)."),
 			comoFunciona("La primera vez pagas su coste normal; la segunda, {2} más; la tercera, {4} más, y así sucesivamente (903.8)."),
 			detalles("Solo cuentan las veces que lo lanzaste desde la zona de mando: si lo lanzas desde la mano, no pagas impuesto ni sube (903.8). Con dos comandantes, cada uno lleva su propio impuesto (702.124d, ruling oficial)."),
-			ojo("Ver escenario E148."),
+			ojo("Ver escenario E148 y escenario E200."),
 		},
 		Alias:        []string{"impuesto de comandante", "impuesto", "commander tax", "tax"},
 		Relacionadas: []string{"comandante", "volver-a-la-zona-de-mando"},
@@ -2521,7 +2990,7 @@ var contenido = []Entrada{
 			queEs("Si tu comandante va a parar al cementerio o al exilio, puedes devolverlo a la zona de mando (903.9a). Si fuera a ir a tu mano o a tu biblioteca, puedes mandarlo a la zona de mando en su lugar (903.9b)."),
 			comoFunciona("Lo del cementerio y el exilio es una acción basada en el estado: se decide la próxima vez que se comprueban (903.9a). Lo de la mano y la biblioteca es un efecto de reemplazo: se decide en el momento (903.9b)."),
 			detalles("Si lo dejas en el cementerio o en el exilio, ya no puedes devolverlo más tarde (903.9a). Al volver a lanzarlo desde la zona de mando, sube el impuesto (903.8)."),
-			ojo("Ver escenario E147."),
+			ojo("Ver escenario E147 y escenario E197."),
 		},
 		Alias:        []string{"volver a la zona de mando", "zona de mando", "comandante muere", "command zone"},
 		Relacionadas: []string{"comandante", "impuesto-de-comandante", "acciones-basadas-en-estado"},
@@ -2533,7 +3002,7 @@ var contenido = []Entrada{
 			queEs("Un jugador que ha recibido **21 o más puntos de daño de combate del mismo comandante** a lo largo de la partida pierde (903.10a). Es una acción basada en el estado (704.6c)."),
 			comoFunciona("Se lleva la cuenta por separado de cada comandante: el daño de dos comandantes distintos no se suma (903.10a, ruling oficial)."),
 			detalles("Solo cuenta el daño **de combate**: el que hace con una habilidad no cuenta (903.10a)."),
-			ojo("Ver escenario E149."),
+			ojo("Ver escenario E149, escenario E198 y escenario E199."),
 		},
 		Alias:        []string{"daño de comandante", "commander damage", "21 de daño"},
 		Relacionadas: []string{"comandante", "camarada"},
@@ -2573,6 +3042,41 @@ var contenido = []Entrada{
 		},
 		Alias:        []string{"abandonar la partida", "perder en multijugador", "eliminado", "leave the game"},
 		Relacionadas: []string{"partida-multijugador", "monarca", "iniciativa"},
+	},
+	// --- Tanda 7 (v1.28.0): variantes multijugador ---
+	{
+		ID: "gigante-de-dos-cabezas", Tipo: Commander, Nombre: "Gigante de dos cabezas", Ingles: "Two-Headed Giant", Reglas: "810.1, 810.4",
+		Habitual: true,
+		Secciones: []Seccion{
+			queEs("Dos equipos de dos jugadores (810.1). Cada equipo comparte **30 vidas** (810.4) y pierde con **15 contadores de veneno** (810.8d)."),
+			comoFunciona("Los turnos son por equipo: atacáis y bloqueáis juntos, y cualquiera del equipo puede bloquear a una criatura que ataque a su compañero (805.10a, 805.10d). El equipo que empieza se salta el robo de su primer turno (810.6)."),
+			detalles("Se gana y se pierde en equipo: si un jugador pierde, pierde su equipo (810.8a). Cada uno conserva su mano y su maná, pero podéis enseñaros las cartas y hablar de la estrategia (810.5)."),
+			ojo("Ver escenario E206 y escenario E207."),
+		},
+		Alias:        []string{"gigante de dos cabezas", "two-headed giant", "2hg", "2 contra 2", "parejas"},
+		Relacionadas: []string{"partida-multijugador"},
+	},
+	{
+		ID: "planechase", Tipo: Commander, Nombre: "Planechase", Ingles: "Planechase", Reglas: "901.1, 901.9",
+		Habitual: true, Nota: "Wizards no traduce el nombre de esta variante.",
+		Secciones: []Seccion{
+			queEs("Una variante en la que, además del mazo, cada jugador tiene un mazo de planos. Siempre hay un plano boca arriba en la zona de mando que cambia la partida (901.1, 901.4, 901.5)."),
+			comoFunciona("En tu fase principal, con la pila vacía, puedes tirar el dado planar: la primera vez en el turno es gratis y cada una de las siguientes cuesta un maná más (901.9). El símbolo de planeswalker te lleva a otro plano y el de caos activa el caos del plano actual (901.9b, 901.9c)."),
+			detalles("El mazo de planos tiene al menos diez cartas, sin repetir nombres (901.3). El plano lo controla el jugador del turno (901.6)."),
+			ojo("Ver escenario E208."),
+		},
+		Alias: []string{"planechase", "plano", "dado planar", "caos"},
+	},
+	{
+		ID: "archenemy", Tipo: Commander, Nombre: "Archenemy", Ingles: "Archenemy", Reglas: "904.1, 904.5",
+		Habitual: true, Nota: "Wizards no traduce el nombre de esta variante.",
+		Secciones: []Seccion{
+			queEs("Un jugador, el archienemigo, contra un equipo formado por todos los demás (904.1, 904.2)."),
+			comoFunciona("El archienemigo empieza con **40 vidas** y los demás con 20 (904.5), y juega primero (904.6). Justo al empezar cada una de sus primeras fases principales pone en marcha un plan de su mazo de planes (904.9)."),
+			detalles("El mazo de planes tiene al menos veinte cartas, con no más de dos copias de cada una (904.3). También se puede jugar con reglas de Commander (904.13a)."),
+			ojo("Ver escenario E209."),
+		},
+		Alias: []string{"archenemy", "archienemigo", "plan", "scheme"},
 	},
 
 	// ===================== ESCENARIOS =====================
@@ -3512,10 +4016,10 @@ var contenido = []Entrada{
 		Relacionadas: []string{"profetizar"},
 	},
 	{
-		ID: "e117", Tipo: Escenario, Nombre: "Uso ninjutsu. ¿Se disparan las habilidades «siempre que ataque» del ninja?",
+		ID: "e117", Tipo: Escenario, Nombre: "Uso ninjutsu. ¿Se disparan las habilidades «cuando entre» del ninja? ¿Y las de «siempre que ataque»?",
 		Secciones: []Seccion{
-			solucion("**No.**"),
-			porQue("Entra girado y atacando, pero nunca fue declarado atacante (702.49a, ruling oficial)."),
+			solucion("Las de «cuando entre», **sí**. Las de «siempre que ataque», **no**. Si el ninja sale de tu mano antes de que se resuelva el ninjutsu, no entra y no se dispara nada."),
+			porQue("Ninjutsu pone la carta en el campo de batalla (702.49a), y las habilidades de entrar se disparan entre como entre el permanente (603.6a). Pero entra girado y atacando sin haber sido declarado atacante, y no entra hasta que se resuelve la habilidad (ruling oficial)."),
 		},
 		Relacionadas: []string{"ninjutsu"},
 	},
@@ -3927,5 +4431,334 @@ var contenido = []Entrada{
 			porQue("El mareo de invocación solo impide atacar y activar habilidades con el símbolo de girar o de enderezar (302.6), y las de lealtad tienen sus propias reglas (606.3). Los planeswalkers se pueden atacar (306.6)."),
 		},
 		Relacionadas: []string{"planeswalker", "mareo-de-invocacion"},
+	},
+	// --- Tanda 7 (v1.28.0): colecciones de 2017-2018, clásicas de cubo y Commander ---
+	{
+		ID: "e169", Tipo: Escenario, Nombre: "¿Puedo espolear a mi criatura después de declarar bloqueos?",
+		Secciones: []Seccion{
+			solucion("**No**: se decide al declararla atacante. Y si tiene vigilancia, espolearla no hace nada, porque ya estará enderezada."),
+			porQue("Espolear «en cuanto ataque» es un coste opcional de atacar (701.43d), que se elige al declarar atacantes (508.1g, ruling oficial). Si la criatura está enderezada en tu paso de enderezar, el efecto termina sin más (ruling oficial)."),
+		},
+		Relacionadas: []string{"espolear", "vigilancia"},
+	},
+	{
+		ID: "e170", Tipo: Escenario, Nombre: "Tengo una carta partida con secuela. ¿Puedo lanzar la mitad de secuela desde la mano?",
+		Secciones: []Seccion{
+			solucion("**No**, solo desde el cementerio. Lo normal es lanzar la otra mitad desde la mano y, cuando la carta esté en el cementerio, la de secuela, que después se exilia."),
+			porQue("La mitad con secuela solo se puede lanzar desde un cementerio, y así lanzada se exilia al salir de la pila (702.127a)."),
+		},
+		Relacionadas: []string{"secuela", "carta-partida"},
+	},
+	{
+		ID: "e171", Tipo: Escenario, Nombre: "Un efecto me deja buscar una carta de valor de maná 4 o menos. ¿Puedo coger una carta partida cuyas mitades cuestan 2 y 3?",
+		Secciones: []Seccion{
+			solucion("**No**: en la biblioteca su valor de maná es 5, la suma de las dos mitades."),
+			porQue("Fuera de la pila, una carta partida tiene las dos mitades a la vez, y su valor de maná sale de los dos costes juntos (709.4, 709.4b, ruling oficial)."),
+		},
+		Relacionadas: []string{"carta-partida"},
+	},
+	{
+		ID: "e172", Tipo: Escenario, Nombre: "Controlo 10 permanentes contando tierras y fichas, pero nada con ascender. ¿Tengo la bendición de la ciudad?",
+		Secciones: []Seccion{
+			solucion("**No**: hace falta un permanente con ascender en juego, o resolver un hechizo que lo tenga. Cuando por fin la consigues, ya no la pierdes."),
+			porQue("La bendición la da la habilidad de ascender (702.131a, 702.131b), no tener diez permanentes sin más (ruling oficial). Una vez obtenida, dura el resto de la partida (702.131b)."),
+		},
+		Relacionadas: []string{"ascender"},
+	},
+	{
+		ID: "e173", Tipo: Escenario, Nombre: "Giro un artefacto para sacar maná y lanzo un hechizo con improvisar. ¿Puedo girarlo otra vez para improvisar?",
+		Secciones: []Seccion{
+			solucion("**No**: ya está girado. Y con improvisar solo pagas maná genérico."),
+			porQue("Improvisar gira artefactos **enderezados** para pagar maná genérico (702.126a), y no paga maná de color (ruling oficial)."),
+		},
+		Relacionadas: []string{"improvisar"},
+	},
+	{
+		ID: "e174", Tipo: Escenario, Nombre: "Embalsamo una criatura que tenía una habilidad de «cuando entre». ¿Se dispara en la ficha?",
+		Secciones: []Seccion{
+			solucion("**Sí.**"),
+			porQue("La ficha es una copia de la carta (702.128a), con sus habilidades, y entra en el campo de batalla, así que sus «cuando entre» se disparan (603.6a, ruling oficial)."),
+		},
+		Relacionadas: []string{"embalsamar", "ficha"},
+	},
+	{
+		ID: "e175", Tipo: Escenario, Nombre: "Ataco con dos criaturas 3/3 con mentor y una 2/2. ¿Puede la 2/2 recibir los dos contadores?",
+		Secciones: []Seccion{
+			solucion("**No.** Tras el primero es una 3/3 y ya no tiene menos fuerza, así que el segundo no hace nada."),
+			porQue("Mentor pone el contador sobre una atacante con menos fuerza (702.134a), y eso se vuelve a comprobar al resolverse (ruling oficial)."),
+		},
+		Relacionadas: []string{"mentor"},
+	},
+	{
+		ID: "e176", Tipo: Escenario, Nombre: "¿Puedo recargar un conjuro en el turno del rival?",
+		Secciones: []Seccion{
+			solucion("**No**: respeta el momento normal de su tipo."),
+			porQue("Recargar solo te deja lanzarlo desde el cementerio (702.133a); cuándo, lo marca su tipo (117.1a, ruling oficial)."),
+		},
+		Relacionadas: []string{"recargar"},
+	},
+	{
+		ID: "e177", Tipo: Escenario, Nombre: "Bloqueo con dos criaturas a una con afligir 2. ¿Cuántas vidas pierdo?",
+		Secciones: []Seccion{
+			solucion("**2**: se dispara una sola vez. Y las pierdes antes del daño de combate."),
+			porQue("Afligir se dispara cuando la criatura queda bloqueada (702.130a), una vez aunque la bloqueen varias, y es pérdida de vidas, no daño (ruling oficial)."),
+		},
+		Relacionadas: []string{"afligir"},
+	},
+	{
+		ID: "e178", Tipo: Escenario, Nombre: "Sacrifico una Pista en mi turno. ¿Se cumple revuelta?",
+		Secciones: []Seccion{
+			solucion("**Sí**: vale cualquier permanente tuyo que haya dejado el campo de batalla, también una ficha."),
+			porQue("Revuelta no tiene reglas propias (207.2c): mira si un permanente que controlabas dejó el campo de batalla este turno, por el motivo que sea (ruling oficial)."),
+		},
+		Relacionadas: []string{"revuelta", "investigar"},
+	},
+	{
+		ID: "e179", Tipo: Escenario, Nombre: "Mi criatura con enfurecer es bloqueada por dos criaturas. ¿Cuántas veces se dispara?",
+		Secciones: []Seccion{
+			solucion("**Una**: el daño de combate se hace todo a la vez. Y si muere, se dispara igualmente."),
+			porQue("Todo el daño de combate se hace al mismo tiempo (510.2), y varias fuentes a la vez disparan enfurecer una sola vez (ruling oficial)."),
+		},
+		Relacionadas: []string{"enfurecer"},
+	},
+	{
+		ID: "e180", Tipo: Escenario, Nombre: "¿Puedo lanzar un conjuro legendario si solo controlo un artefacto legendario?",
+		Secciones: []Seccion{
+			solucion("**No**: hace falta una criatura o un planeswalker legendarios."),
+			porQue("Un instantáneo o un conjuro legendario solo se puede lanzar si controlas una criatura o un planeswalker legendarios (205.4e)."),
+		},
+		Relacionadas: []string{"historico"},
+	},
+	{
+		ID: "e181", Tipo: Escenario, Nombre: "Juego una criatura con «Camarada de …» fuera de Commander. ¿Sirve de algo?",
+		Secciones: []Seccion{
+			solucion("**Sí**: al entrar, un jugador objetivo puede buscar la otra carta en su biblioteca. Puedes elegirte a ti o a otro jugador."),
+			porQue("Además de la regla de Commander, «Camarada de» tiene una habilidad disparada de entrar que funciona en cualquier partida (702.124j, ruling oficial)."),
+		},
+		Relacionadas: []string{"camarada-de"},
+	},
+	{
+		ID: "e182", Tipo: Escenario, Nombre: "Me contrarrestan un hechizo al que le pagué recuperar. ¿Vuelve a mi mano?",
+		Secciones: []Seccion{
+			solucion("**No**: va al cementerio. Solo vuelve si se resuelve."),
+			porQue("Recuperar devuelve el hechizo a tu mano en vez de al cementerio **al resolverse** (702.27a), y uno contrarrestado no se resuelve (701.6a)."),
+		},
+		Relacionadas: []string{"recuperar", "contrarrestar"},
+	},
+	{
+		ID: "e183", Tipo: Escenario, Nombre: "Le robo al rival una criatura con eco. ¿Tengo que pagarlo?",
+		Secciones: []Seccion{
+			solucion("**Sí**, en tu siguiente mantenimiento, o se sacrifica."),
+			porQue("Eco se dispara si el permanente pasó a estar bajo tu control desde tu último mantenimiento (702.30a), y eso incluye ganar su control (ruling oficial)."),
+		},
+		Relacionadas: []string{"eco"},
+	},
+	{
+		ID: "e184", Tipo: Escenario, Nombre: "Me quedan 2 cartas en la biblioteca y tengo una carta con dragar 3 en el cementerio. ¿Puedo usarla?",
+		Secciones: []Seccion{
+			solucion("**No**: hacen falta al menos 3 cartas en la biblioteca."),
+			porQue("Con menos cartas que el número de dragar, no se puede usar (702.52a, 702.52b)."),
+		},
+		Relacionadas: []string{"dragar"},
+	},
+	{
+		ID: "e185", Tipo: Escenario, Nombre: "Tengo una 2/2 con evolucionar y entra una 1/3. ¿Evoluciona?",
+		Secciones: []Seccion{
+			solucion("**Sí**, porque tiene más resistencia."),
+			porQue("Basta con que la fuerza **o** la resistencia sea mayor (702.100a), comparando fuerza con fuerza y resistencia con resistencia (ruling oficial)."),
+		},
+		Relacionadas: []string{"evolucionar"},
+	},
+	{
+		ID: "e186", Tipo: Escenario, Nombre: "Mi criatura con infectar y vínculo vital golpea al rival. ¿Qué pasa?",
+		Secciones: []Seccion{
+			solucion("El rival recibe contadores de veneno en vez de perder vidas, y tú **sí** ganas vidas."),
+			porQue("El daño de infectar a un jugador da contadores de veneno (702.90b), pero sigue siendo daño, así que vínculo vital funciona (702.15b, ruling oficial)."),
+		},
+		Relacionadas: []string{"infectar", "vinculo-vital"},
+	},
+	{
+		ID: "e187", Tipo: Escenario, Nombre: "El rival ataca con aniquilador 2. ¿Elijo yo qué sacrifico? ¿Puedo bloquear antes de sacrificar?",
+		Secciones: []Seccion{
+			solucion("Eliges tú qué sacrificas. Pero se sacrifica **antes** de declarar bloqueos, así que lo que sacrifiques ya no podrá bloquear."),
+			porQue("Aniquilador se dispara al atacar y te hace sacrificar N permanentes (702.86a); se resuelve en el paso de declarar atacantes, antes de los bloqueos (ruling oficial)."),
+		},
+		Relacionadas: []string{"aniquilador", "sacrificar"},
+	},
+	{
+		ID: "e188", Tipo: Escenario, Nombre: "Tengo dos permanentes con exaltado y ataco con una sola criatura. ¿Cuánto recibe?",
+		Secciones: []Seccion{
+			solucion("**+2/+2**: cada exaltado se dispara por separado."),
+			porQue("Exaltado se dispara cuando una criatura tuya ataca sola (702.83a), y cada instancia funciona por su cuenta (113.2c)."),
+		},
+		Relacionadas: []string{"exaltado"},
+	},
+	{
+		ID: "e189", Tipo: Escenario, Nombre: "¿Puedo poner un Aura en mi propia criatura con velo?",
+		Secciones: []Seccion{
+			solucion("**No**: velo impide ser objetivo de cualquier hechizo o habilidad, también de los tuyos."),
+			porQue("Velo impide ser objetivo de cualquiera (702.18a), y un hechizo de Aura siempre hace objetivo (115.1b). Con antimaleficio sí podrías, porque solo protege de los rivales (702.11b)."),
+		},
+		Relacionadas: []string{"velo", "antimaleficio", "encantar"},
+	},
+	{
+		ID: "e190", Tipo: Escenario, Nombre: "Una criatura roja con intimidar ataca. ¿Puedo bloquearla con una criatura roja y verde? ¿Y con una criatura artefacto azul?",
+		Secciones: []Seccion{
+			solucion("**Sí** a las dos: la roja y verde comparte el rojo, y una criatura artefacto siempre puede."),
+			porQue("Con intimidar solo la bloquean criaturas artefacto o que compartan un color con ella (702.13b)."),
+		},
+		Relacionadas: []string{"intimidar"},
+	},
+	{
+		ID: "e191", Tipo: Escenario, Nombre: "Muevo el Equipo con arma viviente a otra criatura. ¿Qué le pasa al Germen?",
+		Secciones: []Seccion{
+			solucion("Se queda 0/0 y muere."),
+			porQue("El Germen es una ficha 0/0 (702.92a), y una criatura con resistencia 0 o menos va al cementerio (704.5f, ruling oficial)."),
+		},
+		Relacionadas: []string{"arma-viviente", "equipar"},
+	},
+	{
+		ID: "e192", Tipo: Escenario, Nombre: "Copio mi hechizo con rebote. ¿Rebota también la copia?",
+		Secciones: []Seccion{
+			solucion("**No.** El original sí, si lo lanzaste desde la mano y se resuelve."),
+			porQue("Rebote solo funciona con un hechizo lanzado desde tu mano (702.88a), y una copia no se lanza (707.10, ruling oficial)."),
+		},
+		Relacionadas: []string{"rebote"},
+	},
+	{
+		ID: "e193", Tipo: Escenario, Nombre: "Lanzo un hechizo con sobrecarga. ¿Afecta a un permanente del rival con antimaleficio?",
+		Secciones: []Seccion{
+			solucion("**Sí**: con sobrecarga no hace objetivo."),
+			porQue("Pagando la sobrecarga, el hechizo no tiene objetivos y puede afectar a lo que no podría elegir como objetivo (702.96b, ruling oficial)."),
+		},
+		Relacionadas: []string{"sobrecarga", "antimaleficio"},
+	},
+	{
+		ID: "e194", Tipo: Escenario, Nombre: "Mi criatura con fabricar 2 muere en respuesta a la habilidad. ¿Qué pasa?",
+		Secciones: []Seccion{
+			solucion("Creas los dos Servos."),
+			porQue("Fabricar se resuelve aunque la criatura ya no esté (113.7a); si no puedes poner los contadores, creas las fichas (702.123a, ruling oficial)."),
+		},
+		Relacionadas: []string{"fabricar"},
+	},
+	{
+		ID: "e195", Tipo: Escenario, Nombre: "Mi criatura cruza islas. El rival controla una tierra no básica con el tipo Isla. ¿Puede bloquearme?",
+		Secciones: []Seccion{
+			solucion("**No**: basta con que controle una tierra con el tipo Isla."),
+			porQue("Cruzar islas impide el bloqueo si el jugador defensor controla una tierra con ese tipo, sea básica o no (702.14c)."),
+		},
+		Relacionadas: []string{"cruza-tierra"},
+	},
+	{
+		ID: "e196", Tipo: Escenario, Nombre: "Copio a mi comandante con un Clon. ¿La copia es mi comandante?",
+		Secciones: []Seccion{
+			solucion("**No.** Su daño no cuenta para los 21 y, si muere, no va a la zona de mando."),
+			porQue("Ser comandante es algo de la carta, no una característica (903.3), y una copia solo toma las características copiables (707.2)."),
+		},
+		Relacionadas: []string{"comandante"},
+	},
+	{
+		ID: "e197", Tipo: Escenario, Nombre: "Me exilian el comandante «hasta que» un permanente del rival deje el campo de batalla. ¿Lo mando a la zona de mando?",
+		Secciones: []Seccion{
+			solucion("Puedes, pero entonces **ya no vuelve** cuando ese permanente se vaya. Si lo dejas en el exilio, volverá entonces, pero ya no podrás pasarlo a la zona de mando más tarde."),
+			porQue("Solo puedes moverlo justo después de que llegue al exilio (903.9a). El efecto devuelve la carta exiliada con él (610.3), y si la cambias de zona ya es otro objeto que no tiene nada que ver con ese efecto (400.7, 607.2a)."),
+		},
+		Relacionadas: []string{"volver-a-la-zona-de-mando", "exiliar"},
+	},
+	{
+		ID: "e198", Tipo: Escenario, Nombre: "El rival me roba el comandante y me ataca con él. ¿Cuenta para los 21 de daño de comandante?",
+		Secciones: []Seccion{
+			solucion("**Sí**: cuenta el daño de combate de ese comandante, lo controle quien lo controle."),
+			porQue("Se pierde con 21 puntos de daño de combate del mismo comandante (903.10a), y sigue siendo un comandante aunque cambie de controlador (903.3)."),
+		},
+		Relacionadas: []string{"dano-de-comandante"},
+	},
+	{
+		ID: "e199", Tipo: Escenario, Nombre: "El comandante del rival tiene infectar y me hace daño de combate. ¿Cuenta como daño de comandante?",
+		Secciones: []Seccion{
+			solucion("**Sí**, porque es daño de combate, aunque te dé contadores de veneno en vez de quitarte vidas. Normalmente perderás antes por los 10 venenos."),
+			porQue("Cuenta el daño de combate del comandante (903.10a), y el de infectar sigue siendo daño (702.90b). Con 10 venenos se pierde (704.5c)."),
+		},
+		Relacionadas: []string{"dano-de-comandante", "infectar"},
+	},
+	{
+		ID: "e200", Tipo: Escenario, Nombre: "Mi comandante ha vuelto a mi mano y lo lanzo desde ahí. ¿Pago impuesto?",
+		Secciones: []Seccion{
+			solucion("**No**: solo se paga al lanzarlo desde la zona de mando, y esta vez tampoco sube."),
+			porQue("El impuesto se aplica a los lanzamientos desde la zona de mando y cuenta solo esos (903.8)."),
+		},
+		Relacionadas: []string{"impuesto-de-comandante"},
+	},
+	{
+		ID: "e201", Tipo: Escenario, Nombre: "Una carta dice «cada jugador vota». ¿Voto yo también? ¿Podemos responder sabiendo el resultado?",
+		Secciones: []Seccion{
+			solucion("**Sí** votas, por orden de turno empezando por quien diga la carta. Y no se puede responder: se vota al resolverse."),
+			porQue("Votan todos los jugadores en orden (701.38a), y la votación ocurre al resolverse el hechizo o la habilidad (ruling oficial)."),
+		},
+		Relacionadas: []string{"votar"},
+	},
+	{
+		ID: "e202", Tipo: Escenario, Nombre: "Lanzo una oferta tentadora y aceptan dos oponentes. ¿Cuántas veces consigo el efecto?",
+		Secciones: []Seccion{
+			solucion("**Tres**: la tuya, más una por cada oponente que aceptó."),
+			porQue("Oferta tentadora no tiene reglas propias (207.2c): tras los oponentes, el efecto se repite para ti tantas veces como oponentes aceptaron (ruling oficial)."),
+		},
+		Relacionadas: []string{"oferta-tentadora"},
+	},
+	{
+		ID: "e203", Tipo: Escenario, Nombre: "¿Funciona la eminencia de mi comandante si aún no lo he lanzado?",
+		Secciones: []Seccion{
+			solucion("**Sí**: funciona desde la zona de mando, porque así lo dice la carta."),
+			porQue("Una habilidad que dice en qué zonas funciona, funciona desde ellas (113.6b)."),
+		},
+		Relacionadas: []string{"eminencia", "comandante"},
+	},
+	{
+		ID: "e204", Tipo: Escenario, Nombre: "Se dispara mi teniente, pero el rival me ha robado el comandante. ¿Consigo el efecto?",
+		Secciones: []Seccion{
+			solucion("**No**: tienes que controlar a tu comandante cuando se resuelve."),
+			porQue("Teniente no tiene reglas propias (207.2c): la carta pide que controles a tu comandante, y se comprueba al resolverse (ruling oficial)."),
+		},
+		Relacionadas: []string{"teniente", "comandante"},
+	},
+	{
+		ID: "e205", Tipo: Escenario, Nombre: "Ataco a tres oponentes, a cada uno con una criatura. ¿Cuánto recibe mi criatura con reyerta?",
+		Secciones: []Seccion{
+			solucion("**+3/+3**: cuenta oponentes atacados, no criaturas."),
+			porQue("Reyerta da +1/+1 por cada oponente al que atacaste en ese combate (702.121a, ruling oficial)."),
+		},
+		Relacionadas: []string{"reyerta", "partida-multijugador"},
+	},
+	{
+		ID: "e206", Tipo: Escenario, Nombre: "En Gigante de dos cabezas, ¿cuántas vidas y venenos tiene cada equipo? ¿Mi compañero puede bloquear a una criatura que me ataca a mí?",
+		Secciones: []Seccion{
+			solucion("**30 vidas** compartidas, y se pierde con **15 venenos**. Y **sí**: el equipo bloquea a cualquier criatura que ataque a alguno de los dos."),
+			porQue("Cada equipo comparte 30 vidas (810.4) y pierde con 15 contadores de veneno (810.8d). Las criaturas del equipo defensor pueden bloquear a las que atacan a cualquiera de sus jugadores (805.10d)."),
+		},
+		Relacionadas: []string{"gigante-de-dos-cabezas"},
+	},
+	{
+		ID: "e207", Tipo: Escenario, Nombre: "En Gigante de dos cabezas, mi compañero pierde por un efecto. ¿Sigo jugando?",
+		Secciones: []Seccion{
+			solucion("**No**: si pierde un jugador, pierde todo el equipo."),
+			porQue("En Gigante de dos cabezas se gana y se pierde en equipo (810.8a)."),
+		},
+		Relacionadas: []string{"gigante-de-dos-cabezas"},
+	},
+	{
+		ID: "e208", Tipo: Escenario, Nombre: "En Planechase, ¿cuánto cuesta tirar el dado planar?",
+		Secciones: []Seccion{
+			solucion("La primera vez en el turno, nada; después, un maná más cada vez. Solo en tu fase principal y con la pila vacía."),
+			porQue("Tirar el dado cuesta tantos manás como veces lo tiraste antes en ese turno (901.9)."),
+		},
+		Relacionadas: []string{"planechase"},
+	},
+	{
+		ID: "e209", Tipo: Escenario, Nombre: "En Archenemy, ¿quién empieza y con cuántas vidas?",
+		Secciones: []Seccion{
+			solucion("Empieza el archienemigo, con **40 vidas**; los demás, con 20."),
+			porQue("El archienemigo empieza con 40 vidas y los demás con 20 (904.5), y es quien juega el primer turno (904.6)."),
+		},
+		Relacionadas: []string{"archenemy"},
 	},
 }

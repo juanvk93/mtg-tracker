@@ -16,7 +16,7 @@ var (
 	reReglaSola      = regexp.MustCompile(`^(\d{3}\.\d+[a-z]?(–[a-z])?|Glosario|ruling oficial|` + reMTR + `)$`) // referencias en el texto
 	reCarta          = regexp.MustCompile(`^.+ \([A-Z0-9]{3,5}\)$`)
 	reParentesis     = regexp.MustCompile(`\(([^()]*)\)`)
-	reReglaCommander = regexp.MustCompile(`^(903|80\d)\.`)
+	reReglaCommander = regexp.MustCompile(`^(8\d\d|90\d)\.`)
 )
 
 // textos devuelve todos los textos de una entrada que se muestran en la página.
@@ -113,9 +113,9 @@ func TestEntradasBienFormadas(t *testing.T) {
 		if familia != "" && !strings.HasPrefix(e.Reglas, familia) {
 			t.Errorf("%q: una %s está en la regla %s…, no en %q", e.ID, e.Tipo, familia, e.Reglas)
 		}
-		// Las fichas de Commander salen de la regla 903 (Commander) o de las 800 (multijugador)
+		// Las fichas de Commander salen de las reglas de multijugador (800-810) o de las variantes (901-904)
 		if e.Tipo == Commander && !reReglaCommander.MatchString(e.Reglas) {
-			t.Errorf("%q: una ficha de Commander cita primero la regla 903 o una 80x, no %q", e.ID, e.Reglas)
+			t.Errorf("%q: una ficha de Commander cita primero una regla de multijugador (8xx) o de variante (90x), no %q", e.ID, e.Reglas)
 		}
 		// Método anti-invención: o el nombre sale impreso en una carta (y se guarda cuál), o
 		// sale de un artículo oficial de Wizards en español (colección sin cartas en español
@@ -391,6 +391,21 @@ func TestBuscadorBilingue(t *testing.T) {
 		"addendum": "adenda", "loyalty": "planeswalker", "lealtad": "planeswalker", "devotion": "devocion",
 		"party": "grupo", "mdfc": "carta-modal-de-dos-caras", "keyword counter": "contador-de-habilidad",
 		"contador de volar": "contador-de-habilidad", "monarch": "monarca",
+		// Tanda 7: colecciones de 2017-2018, clásicas de cubo y Commander
+		"aftermath": "secuela", "ascend": "ascender", "city's blessing": "ascender", "improvise": "improvisar",
+		"embalm": "embalsamar", "eternalize": "eternizar", "jump-start": "recargar", "afflict": "afligir",
+		"partner with": "camarada-de", "exert": "espolear", "support": "apoyar", "vote": "votar",
+		"revolt": "revuelta", "enrage": "enfurecer", "undergrowth": "despojos", "historic": "historico",
+		"conjuro legendario": "historico", "split card": "carta-partida", "-1/-1 counter": "contadores-mas-menos",
+		"buyback": "recuperar", "echo": "eco", "dredge": "dragar", "evolve": "evolucionar", "infect": "infectar",
+		"wither": "debilitar", "annihilator": "aniquilador", "exalted": "exaltado", "shroud": "velo",
+		"fear": "inspirar-temor", "intimidate": "intimidar", "living weapon": "arma-viviente", "germen": "arma-viviente",
+		"rebound": "rebote", "overload": "sobrecarga", "fabricate": "fabricar", "servo": "fabricar",
+		"retrace": "desandar", "islandwalk": "cruza-tierra", "cruza islas": "cruza-tierra", "melee": "reyerta",
+		"eminence": "eminencia", "lieutenant": "teniente", "join forces": "unir-fuerzas",
+		"tempting offer": "oferta-tentadora", "will of the council": "voluntad-del-consejo",
+		"council's dilemma": "dilema-del-consejo", "parley": "parlamentar", "two-headed giant": "gigante-de-dos-cabezas",
+		"2hg": "gigante-de-dos-cabezas", "dado planar": "planechase", "archienemigo": "archenemy",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {
@@ -635,5 +650,37 @@ func TestMecanicasTanda6(t *testing.T) {
 	// Partner es «Camarada» y Companion es «Compañero»: dos habilidades distintas
 	if m["camarada"].Ingles != "Partner" || m["companero"].Ingles != "Companion" {
 		t.Error("camarada debe ser Partner y compañero, Companion")
+	}
+}
+
+// Las fichas de la tanda 7 (2017-2018, clásicas de cubo y Commander) deben estar siempre.
+func TestMecanicasTanda7(t *testing.T) {
+	m := porID()
+	quiero := map[Tipo][]string{
+		Habilidad: {"secuela", "ascender", "improvisar", "embalsamar", "eternizar", "mentor", "recargar", "afligir",
+			"camarada-de", "recuperar", "eco", "dragar", "evolucionar", "infectar", "debilitar", "aniquilador",
+			"exaltado", "velo", "inspirar-temor", "intimidar", "arma-viviente", "rebote", "sobrecarga", "fabricar",
+			"desandar", "cruza-tierra", "reyerta"},
+		Accion: {"espolear", "apoyar", "votar"},
+		PalabraHabilidad: {"revuelta", "enfurecer", "despojos", "eminencia", "teniente", "unir-fuerzas",
+			"oferta-tentadora", "voluntad-del-consejo", "dilema-del-consejo", "parlamentar"},
+		Concepto:  {"historico", "carta-partida", "contadores-mas-menos"},
+		Commander: {"gigante-de-dos-cabezas", "planechase", "archenemy"},
+	}
+	for tipo, ids := range quiero {
+		for _, id := range ids {
+			if e, ok := m[id]; !ok || e.Tipo != tipo {
+				t.Errorf("falta %q (%s)", id, tipo)
+			}
+		}
+	}
+	for i := 169; i <= 209; i++ {
+		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
+			t.Errorf("falta el escenario E%d", i)
+		}
+	}
+	// Exert es «espolear» y Shroud es «Velo» (no «antimaleficio»): nombres que de memoria se fallan
+	if m["espolear"].Ingles != "Exert" || m["velo"].Ingles != "Shroud" {
+		t.Error("espolear debe ser Exert y velo, Shroud")
 	}
 }

@@ -42,7 +42,7 @@ const (
 	PalabraHabilidad Tipo = "palabra"   // palabra de habilidad (207.2c): sin reglas propias
 	Concepto         Tipo = "concepto"  // término general de las reglas
 	Draft            Tipo = "draft"     // regla propia del draft (sobre todo de las MTR)
-	Commander        Tipo = "commander" // formato Commander y partidas multijugador (903, 800-806)
+	Commander        Tipo = "commander" // Commander, partidas multijugador y variantes (903, 800-810, 901-904)
 	Escenario        Tipo = "escenario" // situación dudosa con su solución
 )
 

@@ -97,6 +97,8 @@ func TestPlantillaReglamento(t *testing.T) {
 		`<span class="rg-etq">E138</span>`, `<a href="#e138">escenario E138</a>`,
 		// Tanda 6: grupo Commander, híbridos con icono y escenarios hasta E168
 		`data-tipo="commander"`, `id="impuesto-de-comandante"`, `class="ms ms-rg ms-cost"`, `<span class="rg-etq">E168</span>`,
+		// Tanda 7: variantes multijugador en el grupo Commander y escenarios hasta E209
+		`id="gigante-de-dos-cabezas"`, `id="espolear"`, `<span class="rg-etq">E209</span>`,
 	} {
 		if !strings.Contains(html, quiero) {
 			t.Errorf("reglamento.html no contiene %q", quiero)

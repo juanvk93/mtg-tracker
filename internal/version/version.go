@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.27.0"
+const Version = "1.28.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,17 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.28.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Reglamento: mecánicas de las colecciones de 2017 y 2018, como espolear, Secuela, Ascender, Embalsamar, Eternizar, Mentor, Recargar, Revuelta o Enfurecer, y los conceptos histórico y carta partida",
+				"Más clásicas de cubo: Recuperar, Eco, Dragar, Evolucionar, Infectar, Debilitar, Aniquilador, Exaltado, Velo, Inspirar temor, Intimidar, Arma viviente, Rebote, Sobrecarga, Fabricar, Desandar y Cruza [tipo de tierra]",
+				"Commander y multijugador: votar, Reyerta, Eminencia, Teniente, Oferta tentadora y otras palabras de Commander, y las variantes Gigante de dos cabezas, Planechase y Archenemy",
+				"41 escenarios nuevos, como copiar o robar un comandante, qué pasa si exilian tu comandante «hasta que…» o cómo funcionan el aniquilador y el exaltado",
+				"El escenario de ninjutsu explica también que las habilidades de «cuando entre» del ninja sí se disparan",
+			},
+		},
 		{
 			Version: "1.27.0",
 			Fecha:   "2026-12-12",

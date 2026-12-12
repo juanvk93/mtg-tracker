@@ -109,7 +109,7 @@ var contenido = []Entrada{
 		Impreso: "Encantar criatura.", Carta: "Involucionar (TRK)",
 		Secciones: []Seccion{
 			queHace("En las Auras, dice a qué se puede anexar y, por tanto, qué puede ser su objetivo al lanzarla (702.5a)."),
-			detalles("Si lo encantado deja de ser válido o desaparece, el Aura va al cementerio como acción basada en estado (704.5m)."),
+			detalles("Si lo encantado deja de ser válido o desaparece, el Aura va al cementerio como acción basada en estado (704.5m), salvo las Auras con concesión, que vuelven a ser criatura (702.103f)."),
 		},
 		Alias:        []string{"encantar", "aura", "enchant"},
 		Relacionadas: []string{"proteccion", "acciones-basadas-en-estado"},
@@ -344,7 +344,7 @@ var contenido = []Entrada{
 		Impreso: "Estallido solar. (Este artefacto entra con un contador de carga sobre él por cada color de maná usado para lanzarlo.)", Carta: "Explosivos diseñados (TRK)",
 		Secciones: []Seccion{
 			queHace("Entra con un contador por cada color de maná que usaste para lanzarlo: contadores +1/+1 si entra como criatura y contadores de carga si no (702.44a)."),
-			detalles("Solo funciona si entra desde la pila al resolverse como hechizo (702.44b). Como hay cinco colores, como mucho son 5 contadores (105.1). El maná incoloro no es un color y no suma (ruling oficial)."),
+			detalles("Solo funciona si entra desde la pila al resolverse como hechizo (702.44b). Como hay cinco colores, cada estallido solar pone como mucho 5 contadores (105.1, 702.44d), salvo que otro efecto cambie cuántos se ponen. El maná incoloro no es un color y no suma (ruling oficial)."),
 		},
 		Alias: []string{"estallido solar", "sunburst"},
 	},
@@ -363,7 +363,7 @@ var contenido = []Entrada{
 		Secciones: []Seccion{
 			queHace("Al lanzar el hechizo, por cada maná de color de su coste puedes girar una criatura tuya enderezada de ese color en vez de pagarlo, y por cada maná genérico, cualquier criatura tuya enderezada (702.51a)."),
 			detalles("No es un coste alternativo: se aplica cuando ya se sabe el coste total (702.51b). Una criatura multicolor paga {1} o un maná de uno de sus colores (ruling oficial)."),
-			ojo("Puedes girar criaturas que acaban de llegar. Una atacante normalmente ya está girada, pero si sigue enderezada (por ejemplo, con vigilancia) puedes girarla y no sale del combate (508.1f). Ver escenario E34."),
+			ojo("Puedes girar criaturas que acaban de llegar. Una atacante normalmente ya está girada, pero si sigue enderezada (por ejemplo, con vigilancia) puedes girarla y no sale del combate (506.4b). Ver escenario E34."),
 		},
 		Alias:        []string{"convocar", "convoke"},
 		Relacionadas: []string{"mareo-de-invocacion"},
@@ -384,7 +384,7 @@ var contenido = []Entrada{
 		Secciones: []Seccion{
 			queHace("«Tripular N»: giras otras criaturas tuyas enderezadas con fuerza total N o más y el Vehículo pasa a ser una criatura artefacto hasta el final del turno (702.122a)."),
 			detalles("Se puede activar siempre que tengas prioridad (117.1b). Para atacar con él tiene que ser una criatura al empezar el paso de declarar atacantes: tripúlalo como muy tarde en el inicio del combate (ruling oficial)."),
-			ojo("Puedes tripular con criaturas que acaban de llegar, pero el Vehículo solo ataca si lo controlas desde el comienzo de tu turno. Ver escenario E35."),
+			ojo("Puedes tripular con criaturas que acaban de llegar, pero el Vehículo solo ataca si lo controlas desde el comienzo de tu turno, salvo que tenga prisa (302.6, 702.10b). Ver escenario E35."),
 		},
 		Alias:        []string{"tripular", "tripula", "crew", "vehículo", "vehicle"},
 		Relacionadas: []string{"mareo-de-invocacion", "pertrechar"},
@@ -396,7 +396,7 @@ var contenido = []Entrada{
 		Impreso: "¡Enciende el motor (Si no tienes velocidad, empieza en 1. Aumenta una vez en cada uno de tus turnos cuando un oponente pierde vidas. La velocidad máxima es 4.) … Velocidad máxima — …", Carta: "Sifón etéreo (DFT)",
 		Secciones: []Seccion{
 			queHace("Si controlas un permanente con esta habilidad y no tienes velocidad, tu velocidad pasa a ser 1 (702.179a). Desde entonces, en cada uno de tus turnos, la primera vez que un oponente pierde vidas tu velocidad sube 1, hasta un máximo de 4 (702.179d)."),
-			detalles("La velocidad es del jugador, no del permanente: si pierdes ese permanente, tu velocidad no baja, y cada jugador lleva la suya (ruling oficial). «Velocidad máxima — [habilidad]»: el objeto tiene esa habilidad mientras tu velocidad sea 4 (702.178a, 702.179e). Pasar a velocidad 1 es una acción basada en estado, no una habilidad disparada, y también ocurre si te haces con el control de un permanente del rival que la tenga (702.179a, ruling oficial). Si algo mira tu velocidad y no tienes, cuenta como 0 (702.179f)."),
+			detalles("La velocidad es del jugador, no del permanente: si pierdes ese permanente, tu velocidad no baja, y cada jugador lleva la suya (ruling oficial); aunque alguna carta, como Hostigador caparagudo, sí puede bajar la de un oponente. «Velocidad máxima — [habilidad]»: el objeto tiene esa habilidad mientras tu velocidad sea 4 (702.178a, 702.179e). Pasar a velocidad 1 es una acción basada en estado, no una habilidad disparada, y también ocurre si te haces con el control de un permanente del rival que la tenga (702.179a, ruling oficial). Si algo mira tu velocidad y no tienes, cuenta como 0 (702.179f)."),
 			ojo("Sube como mucho 1 por turno, por muchas veces que el rival pierda vidas, y solo en tu turno (702.179d). Ver escenario E38."),
 		},
 		Alias:        []string{"enciende el motor", "velocidad", "velocidad máxima", "start your engines", "speed", "max speed"},
@@ -661,7 +661,7 @@ var contenido = []Entrada{
 		Secciones: []Seccion{
 			queHace("Pagas el coste, exilias el permanente y los materiales indicados, y la carta vuelve al campo de batalla transformada. Solo como un conjuro (702.167a)."),
 			detalles("Los materiales pueden ser permanentes tuyos o cartas de tu cementerio (702.167a, 702.167b). Puedes usar fichas como material, pero lo que mira «las cartas usadas para elaborarla» no las cuenta (ruling oficial)."),
-			ojo("Vuelve como un permanente nuevo: si es una criatura, no puede atacar hasta tu próximo turno (400.7, 302.6). Ver escenario E80."),
+			ojo("Vuelve como un permanente nuevo: si es una criatura, no puede atacar hasta tu próximo turno, salvo que tenga prisa (400.7, 302.6, 702.10b). Ver escenario E80."),
 		},
 		Alias:        []string{"elaborar", "craft"},
 		Relacionadas: []string{"transformar", "exiliar", "mareo-de-invocacion"},
@@ -714,7 +714,7 @@ var contenido = []Entrada{
 		Impreso: "Inminente 5—{1}{B}. (Si lanzas este hechizo por su coste de inminente, entra con cinco contadores de tiempo y no es una criatura hasta que se remueva el último. Al comienzo de tu paso final, remueve un contador de tiempo de él.)", Carta: "Amo de Oscuridad Lóbrega (DSK)",
 		Secciones: []Seccion{
 			queHace("Puedes lanzarlo pagando su coste de inminente en vez de su coste de maná. Entonces entra con N contadores de tiempo y, mientras tenga alguno, no es una criatura. Al comienzo de tu paso final le quitas uno (702.176a)."),
-			detalles("Sigue siendo lanzar un hechizo de criatura: se lanza en su momento normal y se puede contrarrestar (ruling oficial). Una copia suya no tiene contadores de tiempo y es una criatura (ruling oficial)."),
+			detalles("Sigue siendo lanzar un hechizo de criatura: se lanza en su momento normal y se puede contrarrestar (ruling oficial). Un permanente que entra como copia suya no tiene contadores de tiempo y es una criatura (ruling oficial)."),
 			ojo("Mientras no es una criatura no puede atacar (506.3). Ver escenario E101."),
 		},
 		Alias:        []string{"inminente", "impending", "contadores de tiempo", "time counters", "amo", "overlord"},
@@ -833,7 +833,7 @@ var contenido = []Entrada{
 		ID: "ninjutsu", Tipo: Habilidad, Nombre: "Ninjutsu", Ingles: "Ninjutsu", Reglas: "702.49",
 		Impreso: "Ninjutsu {U}. ({U}, regresar un atacante no bloqueado que controlas a la mano de su propietario: Pon esta carta en el campo de batalla de tu mano girada y atacando.)", Carta: "Hacker del circuito lunar (NEO)",
 		Secciones: []Seccion{
-			queHace("Con la carta en la mano, pagas el coste, la muestras y devuelves a la mano un atacante tuyo no bloqueado. La carta entra girada y atacando (702.49a) al mismo jugador o planeswalker que atacaba la criatura devuelta (702.49c)."),
+			queHace("Con la carta en la mano, pagas el coste, la muestras y devuelves a la mano un atacante tuyo no bloqueado. La carta entra girada y atacando (702.49a) al mismo jugador, planeswalker o batalla que atacaba la criatura devuelta (702.49c)."),
 			detalles("Solo se puede usar después de declarar las bloqueadoras, porque antes ningún atacante es «no bloqueado» (ruling oficial). Si esperas al paso de daño, normalmente el daño ya estará hecho; si hay daña primero, puedes usarlo en el paso de daño de primer golpe y el ninja hace daño en el paso normal (ruling oficial)."),
 			ojo("Sus habilidades de «cuando entre» sí se disparan (603.6a), pero como no fue declarado atacante, no dispara las de «siempre que ataque» (ruling oficial). Ver escenario E117."),
 		},
@@ -845,7 +845,7 @@ var contenido = []Entrada{
 		Impreso: `Irrupción {2}{B}. (Si lanzas este hechizo pagando su coste de irrupción, gana la habilidad de prisa y "Cuando esta criatura muera, roba una carta". Sacrifícala al comienzo del próximo paso final.)`, Carta: "Apaleadora nocturna (SNC)",
 		Secciones: []Seccion{
 			queHace("Puedes lanzar la criatura por su coste de irrupción. Si lo haces, tiene prisa y «Cuando esta criatura muera, roba una carta», y se sacrifica al comienzo del siguiente paso final (702.152a)."),
-			detalles("Sigue siendo lanzarla: va a la pila, se puede contrarrestar y se lanza en el momento normal de una criatura (ruling oficial). Se roba si muere por cualquier motivo, no solo al sacrificarla (ruling oficial). Una copia de ella no tiene prisa ni se sacrifica (ruling oficial)."),
+			detalles("Sigue siendo lanzarla: va a la pila, se puede contrarrestar y se lanza en el momento normal de una criatura (ruling oficial). Se roba si muere por cualquier motivo, no solo al sacrificarla (ruling oficial). Una criatura que entra como copia suya, o se convierte en copia, no tiene prisa, no se sacrifica ni hace robar (ruling oficial)."),
 			ojo("Ver escenario E135."),
 		},
 		Alias:        []string{"irrupcion", "blitz"},
@@ -1039,7 +1039,7 @@ var contenido = []Entrada{
 		Secciones: []Seccion{
 			queHace("Pagando el coste de mutación, lanzas la criatura apuntando a una criatura que no sea Humano y de la que seas propietario. Al resolverse, se pone encima o debajo de ella y forman una sola criatura (702.140a, 702.140c)."),
 			detalles("La criatura mutada tiene las habilidades de todas sus cartas; todo lo demás (nombre, fuerza, resistencia…) sale de la de arriba (702.140e). No es una criatura nueva: no dispara «cuando entre» y, si la de debajo ya podía atacar, sigue pudiendo (731.2b, 731.2c)."),
-			ojo("Si el objetivo deja de ser legal, entra como una criatura normal (702.140b). Si la criatura mutada deja el campo de batalla, todas sus cartas van a la misma zona (731.3). Ver escenario E133."),
+			ojo("Si el objetivo deja de ser legal, entra como una criatura normal (702.140b). Si la criatura mutada deja el campo de batalla, todas sus cartas la dejan a la vez y cada una va a la zona que le toque, normalmente la misma; si una era tu comandante, puedes mandar solo esa a la zona de mando (731.3, 903.9c). Ver escenario E133."),
 		},
 		Alias:        []string{"mutacion", "mutar", "mutate"},
 		Relacionadas: []string{"mareo-de-invocacion"},
@@ -1266,7 +1266,7 @@ var contenido = []Entrada{
 		Impreso: "Infectar. (Esta criatura hace daño a las criaturas en forma de contadores -1/-1 y a los jugadores en forma de contadores de veneno.)", Carta: "Myr de la plaga (ONC)",
 		Secciones: []Seccion{
 			queHace("Su daño a las criaturas se convierte en contadores -1/-1, y a los jugadores, en contadores de veneno en vez de pérdida de vidas (702.90b, 702.90c)."),
-			detalles("Con 10 contadores de veneno se pierde la partida (704.5c). Sigue siendo daño a todos los efectos: con vínculo vital, ganas vidas (ruling oficial). Los contadores -1/-1 se quedan sobre la criatura (ruling oficial)."),
+			detalles("Con 10 contadores de veneno se pierde la partida; en Gigante de dos cabezas, el equipo pierde con 15 (704.5c, 704.6b). Sigue siendo daño a todos los efectos: con vínculo vital, ganas vidas (ruling oficial). Los contadores -1/-1 se quedan sobre la criatura (ruling oficial)."),
 			ojo("Ver escenario E186."),
 		},
 		Alias:        []string{"infectar", "infect"},
@@ -1480,7 +1480,7 @@ var contenido = []Entrada{
 		Impreso: "Ingerir. (Siempre que esta criatura haga daño de combate a un jugador, ese jugador exilia la primera carta de su biblioteca.)", Carta: "Comedor de las profundidades (BFZ)",
 		Secciones: []Seccion{
 			queHace("Cuando hace daño de combate a un jugador, ese jugador exilia la primera carta de su biblioteca (702.115a)."),
-			detalles("La carta se exilia boca arriba. Si no le quedan cartas, no pasa nada: no pierde hasta que tenga que robar (ruling oficial)."),
+			detalles("La carta se exilia boca arriba (406.3). Si no le quedan cartas, no pasa nada: no pierde hasta que tenga que robar (ruling oficial)."),
 		},
 		Alias:        []string{"ingerir", "ingest"},
 		Relacionadas: []string{"exiliar", "vacio"},
@@ -2062,7 +2062,7 @@ var contenido = []Entrada{
 		Impreso: "…otra criatura objetivo que controlas lucha contra hasta una criatura objetivo que controla un oponente", Carta: "Yoshimaru, callejero peleón (FRA)",
 		Secciones: []Seccion{
 			queHace("Cada una de las dos criaturas hace a la otra daño igual a su fuerza (701.14a)."),
-			detalles("No es daño de combate (701.14d), así que arrolla y daña primero no influyen. Toque mortal y vínculo vital sí funcionan, porque se aplican a cualquier daño (702.2b, 702.15b). Si una de las dos deja de estar en el campo o deja de ser un objetivo legal, ninguna lucha (701.14b)."),
+			detalles("No es daño de combate (701.14d), así que arrolla y daña primero no influyen. Toque mortal y vínculo vital sí funcionan, porque se aplican a cualquier daño (702.2b, 702.15b). Si una de las dos deja de estar en el campo, deja de ser una criatura o deja de ser un objetivo legal, ninguna lucha (701.14b)."),
 		},
 		Alias:        []string{"luchar", "lucha", "pelear", "fight"},
 		Relacionadas: []string{"toque-mortal", "vinculo-vital"},
@@ -2222,7 +2222,7 @@ var contenido = []Entrada{
 		ID: "descubrir", Tipo: Accion, Nombre: "Descubrir", Ingles: "Discover", Reglas: "701.57",
 		Impreso: "…descubre 5. (Exilia cartas de la parte superior de tu biblioteca hasta que exilies una carta que no sea tierra con valor de maná de 5 o menos. Lánzala sin pagar su coste de maná o ponla en tu mano. Pon el resto en el fondo en un orden aleatorio.)", Carta: "USS Discovery, en alerta negra (TRK)",
 		Secciones: []Seccion{
-			queHace("«Descubre N»: exilias cartas de arriba de tu biblioteca hasta exiliar una que no sea tierra con valor de maná N o menos. Puedes lanzarla sin pagar su coste de maná; si no, va a tu mano. El resto va al fondo en orden aleatorio (701.57a)."),
+			queHace("«Descubre N»: exilias cartas de arriba de tu biblioteca hasta exiliar una que no sea tierra con valor de maná N o menos. Puedes lanzarla sin pagar su coste de maná si el hechizo resultante tiene valor de maná N o menos; si no la lanzas, va a tu mano. El resto va al fondo en orden aleatorio (701.57a)."),
 			detalles("Cuenta como que descubriste aunque algo no se pudiera hacer (701.57b). La última carta exiliada, si tiene valor de maná N o menos, es la «carta descubierta», la lances o no (701.57c)."),
 		},
 		Alias: []string{"descubrir", "descubre", "discover"},
@@ -2417,7 +2417,7 @@ var contenido = []Entrada{
 		Impreso: "Cuando la Gárgola de claustro entre al campo de batalla, adéntrate en la mazmorra. (Entra en la primera sala o avanza a la siguiente.)", Carta: "Gárgola de claustro (AFR)",
 		Secciones: []Seccion{
 			queHace("Si no estás en ninguna mazmorra, eliges una carta de mazmorra de fuera del juego, la pones en la zona de mando y entras en su primera sala. Si ya estás en una, avanzas a la sala siguiente siguiendo una flecha (701.49a, 701.49b). Cada sala tiene una habilidad que se dispara al entrar en ella (309.4c)."),
-			detalles("Las mazmorras no forman parte del mazo ni del banquillo, y puedes usar cualquiera, incluso una que ya hayas completado (309.2, ruling oficial). Cuando se resuelve la última sala, la mazmorra queda completada y sale de la partida (309.6, 309.7). Solo se puede estar en una a la vez (309.3)."),
+			detalles("Las mazmorras no forman parte del mazo ni del banquillo, y puedes usar cualquiera, incluso una que ya hayas completado, salvo la de la iniciativa (Undercity, en inglés), en la que solo se entra con la iniciativa (309.2, 727.2, ruling oficial). Si te adentras estando en la última sala, completas esa mazmorra y empiezas otra (701.49c). Cuando se resuelve la última sala, la mazmorra queda completada y sale de la partida (309.6, 309.7). Solo se puede estar en una a la vez (309.3)."),
 			ojo("No son permanentes ni se pueden lanzar (309.2c). Ver escenario E127."),
 		},
 		Alias:        []string{"adentrarse en la mazmorra", "adentrate", "mazmorra", "venture", "dungeon", "completar una mazmorra", "sala"},
@@ -2671,7 +2671,7 @@ var contenido = []Entrada{
 		ID: "aterrizaje", Tipo: PalabraHabilidad, Nombre: "Aterrizaje", Ingles: "Landfall", Reglas: "207.2c",
 		Impreso: "Aterrizaje — Siempre que una tierra que controlas entre, …", Carta: "Capitana Michael Burnham (TRK)",
 		Secciones: []Seccion{
-			queHace("Encabeza habilidades que se disparan cada vez que una tierra que controlas entra al campo de batalla."),
+			queHace("Encabeza habilidades que se disparan cada vez que una tierra entra bajo tu control; en unos pocos instantáneos y conjuros es una condición: el efecto mejora si este turno entró una tierra bajo tu control."),
 			detalles("Vale cualquier tierra que entre bajo tu control, no solo la que juegas en tu turno: también las que pone en el campo un efecto."),
 			ojo(ojoPalabra),
 		},
@@ -2711,7 +2711,7 @@ var contenido = []Entrada{
 		ID: "ferocidad", Tipo: PalabraHabilidad, Nombre: "Ferocidad", Ingles: "Ferocious", Reglas: "207.2c",
 		Impreso: "Ferocidad — Al comienzo del combate en tu turno, si controlas una criatura con fuerza de 4 o más, …", Carta: "Conejo pequeño y travieso (HOB)",
 		Secciones: []Seccion{
-			queHace("Encabeza habilidades que piden que controles una criatura con fuerza 4 o más."),
+			queHace("Encabeza habilidades que piden que controles una criatura con fuerza 4 o más; alguna cuenta cuántas controlas."),
 			detalles("Vale cualquier criatura que controles con fuerza 4 o más, incluida la propia carta si la tiene."),
 			ojo(ojoPalabra),
 		},
@@ -2754,7 +2754,7 @@ var contenido = []Entrada{
 		Articulo: "Mecánicas de El Confín de la Eternidad",
 		Secciones: []Seccion{
 			queHace("Encabeza habilidades que mejoran la carta si este turno un permanente que no sea tierra dejó el campo de batalla o si se teletransportó un hechizo."),
-			detalles("Da igual de quién fuera el permanente o el hechizo, y un hechizo teletransportado cuenta aunque lo contrarresten (ruling oficial). Si es una habilidad disparada y la condición no se cumple cuando tendría que dispararse, no se dispara (ruling oficial)."),
+			detalles("Da igual de quién fuera el permanente o el hechizo, y un hechizo teletransportado cuenta aunque lo contrarresten (ruling oficial). Si la habilidad disparada dice «si…» justo después del momento en que se dispara y la condición no se cumple, no se dispara (603.4, ruling oficial); si dice «a menos que…», se dispara igual."),
 			ojo(ojoPalabra),
 		},
 		Alias:        []string{"vacuo", "void"},
@@ -2808,8 +2808,8 @@ var contenido = []Entrada{
 		ID: "infundir", Tipo: PalabraHabilidad, Nombre: "Infundir", Ingles: "Infusion", Reglas: "207.2c",
 		Impreso: "Infundir - … Si ganaste vidas este turno, esa criatura también gana las habilidades de arrollar e indestructible hasta el final del turno.", Carta: "Florescencia (SOS)",
 		Secciones: []Seccion{
-			queHace("Encabeza efectos que mejoran si ganaste vidas este turno."),
-			detalles("Los que se comprueban al comienzo de tu paso final no se disparan si no ganaste vidas antes: no da tiempo a ganarlas durante el paso final (ruling oficial)."),
+			queHace("Encabeza efectos que cambian si ganaste vidas este turno (casi siempre a mejor; alguno te castiga si no las ganaste)."),
+			detalles("Las que dicen «al comienzo de tu paso final, si ganaste vidas…» no se disparan si no las ganaste antes: no da tiempo a ganarlas durante el paso final (603.4, ruling oficial). Las que dicen «a menos que» se disparan siempre."),
 			ojo(ojoPalabra),
 		},
 		Alias:        []string{"infundir", "infusion", "ganar vidas"},
@@ -2864,7 +2864,7 @@ var contenido = []Entrada{
 		ID: "corrupto", Tipo: PalabraHabilidad, Nombre: "Corrupto", Ingles: "Corrupted", Reglas: "207.2c",
 		Impreso: "Corrupto — Mientras un oponente tenga tres o más contadores de veneno, la Apóstol de la invasión tiene la habilidad de dañar dos veces.", Carta: "Apóstol de la invasión (ONE)",
 		Secciones: []Seccion{
-			queHace("Encabeza efectos que mejoran si un oponente tiene tres o más contadores de veneno. Así lo piden las 18 cartas."),
+			queHace("Encabeza efectos que mejoran si un jugador tiene tres o más contadores de veneno: casi siempre un oponente, pero algunas miran al controlador del objetivo, que puedes ser tú, y otras cuentan cada oponente envenenado."),
 			detalles("Los contadores de veneno los dan sobre todo las criaturas con tóxico (702.164c)."),
 			ojo(ojoPalabra),
 		},
@@ -2885,7 +2885,7 @@ var contenido = []Entrada{
 		ID: "descender", Tipo: PalabraHabilidad, Nombre: "Descender", Ingles: "Descend", Reglas: "207.2c, 700.11",
 		Impreso: "Descender 4 — Mientras haya cuatro o más cartas de permanente en tu cementerio, …", Carta: "Akawalli, la Torre Inquieta (LCI)",
 		Secciones: []Seccion{
-			queHace("«Descender 4» y «Descender 8» encabezan efectos que mejoran si tienes 4 u 8 cartas de permanente en tu cementerio."),
+			queHace("«Descender 4» y «Descender 8» encabezan efectos que mejoran si tienes cuatro u ocho o más cartas de permanente en tu cementerio."),
 			detalles("Las cartas de permanente son artefactos, batallas, criaturas, encantamientos, tierras y planeswalkers (110.4a). Otras cartas de la colección miran si «descendiste este turno»: si una carta de permanente fue a tu cementerio desde cualquier parte (700.11)."),
 			ojo(ojoPalabra),
 		},
@@ -3445,8 +3445,8 @@ var contenido = []Entrada{
 		ID: "dano-letal", Tipo: Concepto, Nombre: "Daño letal", Ingles: "Lethal damage", Reglas: "Glosario, 704.5g, 510.1",
 		Habitual: true,
 		Secciones: []Seccion{
-			queEs("Daño igual o mayor que la resistencia de la criatura (Glosario)."),
-			detalles("Con toque mortal, en combate, cualquier daño distinto de cero cuenta como letal a efectos de arrolla (702.2c)."),
+			queEs("Daño que, sumado al que ya tiene marcado ese turno, iguala o supera la resistencia de la criatura (Glosario, 120.6)."),
+			detalles("Con toque mortal, en combate, cualquier daño distinto de cero cuenta como letal a efectos de calcular el daño excedente, como con arrolla (702.2c)."),
 		},
 		Alias:        []string{"daño letal", "lethal damage"},
 		Relacionadas: []string{"arrolla", "toque-mortal", "acciones-basadas-en-estado"},
@@ -3520,7 +3520,7 @@ var contenido = []Entrada{
 		Impreso: "(En cuanto esta Saga entre y después de tu paso de robar, agrega un contador de sabiduría. Sacrifícala después de III.)", Carta: "Despertar a los muertos venerados (TDM)",
 		Secciones: []Seccion{
 			queEs("Un encantamiento con capítulos (I, II, III…). Cada capítulo es una habilidad disparada que se dispara cuando los contadores de sabiduría llegan a su número (715.2b)."),
-			comoFunciona("Entra con un contador de sabiduría, así que se dispara el capítulo I (715.3a). Al empezar tu primera fase principal le pones otro contador, sin usar la pila (715.3c). Cuando tiene tantos contadores como su último capítulo, y ese capítulo ya ha salido de la pila, la sacrificas (715.4)."),
+			comoFunciona("Salvo que tenga leer adelante, entra con un contador de sabiduría, así que se dispara el capítulo I (715.3a). Al empezar tu primera fase principal le pones otro contador, sin usar la pila (715.3c). Cuando tiene al menos tantos contadores como su último capítulo, y ninguno de sus capítulos sigue esperando en la pila, la sacrificas (715.4)."),
 			detalles("Algunas Sagas también son criaturas: sus otras habilidades funcionan aparte de los capítulos (715.1a)."),
 			ojo("El contador se pone al empezar la fase principal, después de robar, no en el mantenimiento (715.3c)."),
 		},
@@ -3558,7 +3558,7 @@ var contenido = []Entrada{
 			queEs("Si un permanente con contadores de aturdimiento fuera a enderezarse, en vez de eso le quitas uno de esos contadores (122.1d)."),
 			comoFunciona("Cada contador le cuesta un enderezamiento. Normalmente tus permanentes se enderezan en tu paso de enderezar (502.3)."),
 			detalles("No impide nada más: si el permanente está enderezado, puede atacar o bloquear como siempre (122.1d, 508.1a)."),
-			ojo("Con tres contadores, se queda girado tres pasos de enderezar seguidos. Ver escenario E52."),
+			ojo("Con tres contadores, si nada más intenta enderezarlo, se queda girado tres pasos de enderezar seguidos; cualquier otro efecto que lo enderece también gasta un contador (122.1d). Ver escenario E52."),
 		},
 		Alias: []string{"aturdimiento", "contador de aturdimiento", "aturdida", "stun", "stun counter"},
 	},
@@ -3600,7 +3600,7 @@ var contenido = []Entrada{
 		Impreso: "Batalla — Asedio", Carta: "Invasión de Alara (MOM)",
 		Secciones: []Seccion{
 			queEs("Un tipo de carta permanente. Se lanza en tu fase principal con la pila vacía y entra con tantos contadores de defensa como su número de defensa (310.1, 310.4b)."),
-			comoFunciona("En las de Asedio, al entrar su controlador elige a un oponente como protector (310.12a). La ataca su controlador, y el protector la defiende y es el único que puede bloquear a quien la ataca (310.9b, 310.9c). Cada punto de daño le quita un contador de defensa (310.6), y al quitarle el último se exilia y su controlador puede lanzarla transformada sin pagar su coste de maná (310.12b)."),
+			comoFunciona("En las de Asedio, al entrar su controlador elige a un oponente como protector (310.12a). Puede atacarla cualquier jugador salvo su protector, también su propio controlador (310.9b); el protector la defiende y es el único que puede bloquear a quien la ataca (310.9c). Cada punto de daño le quita un contador de defensa (310.6), y al quitarle el último se exilia y su controlador puede lanzarla transformada sin pagar su coste de maná (310.12b)."),
 			detalles("Si el protector se hace con el control del Asedio, se elige otro protector (ruling oficial)."),
 			ojo("Ver escenario E86."),
 		},
@@ -3734,7 +3734,7 @@ var contenido = []Entrada{
 		Impreso: `Las criaturas boca abajo que controlas tienen "{2}{U}{B}: Pon esta criatura boca arriba. Si no puedes, exíliala y luego puedes lanzar la carta exiliada sin pagar su coste de maná".`, Carta: "Etrata, fugitiva mortífera (MKM)",
 		Secciones: []Seccion{
 			queEs("Una criatura 2/2 sin nombre, texto, subtipos ni coste de maná, salvo que lo que la pone boca abajo diga otra cosa (708.2a). Las de disfrazarse y enmascarar tienen además rebatir {2} (702.168a, 701.58a)."),
-			comoFunciona("Según cómo llegó, se pone boca arriba pagando su coste de disfrazarse, o su coste de maná si es una carta de criatura. Es una acción especial (116.2b, 702.168d, 701.40b)."),
+			comoFunciona("Según cómo llegó, se pone boca arriba pagando su coste de metamorfosis o de disfrazarse, o su coste de maná si es una carta de criatura manifestada o encubierta. Es una acción especial (116.2b, 702.37e, 702.168d, 701.40b)."),
 			detalles("Si entra boca abajo, sus habilidades de «cuando entre» no se disparan (708.3). Tú puedes mirarla; el rival no (ruling oficial)."),
 			ojo("Si sale del campo de batalla, hay que enseñarla a todos (708.9). Ver escenario E74."),
 		},
@@ -3836,7 +3836,7 @@ var contenido = []Entrada{
 		Impreso: "Los jugadores no pueden activar las habilidades de lealtad de los planeswalkers.", Carta: "El Sol Inmortal (TRC)",
 		Secciones: []Seccion{
 			queEs("Un tipo de permanente con lealtad. Entra con tantos contadores de lealtad como su número impreso (306.5b) y tiene habilidades de lealtad, que se activan poniendo o quitando esos contadores (606.4)."),
-			comoFunciona("Solo puedes activar **una** habilidad de lealtad de cada planeswalker por turno, en tu fase principal y con la pila vacía (606.3). Se puede atacar a un planeswalker (306.6); el daño que recibe le quita contadores de lealtad (306.8), y con lealtad 0 va al cementerio (306.9)."),
+			comoFunciona("Normalmente solo puedes activar **una** habilidad de lealtad de cada planeswalker por turno, en tu fase principal y con la pila vacía (606.3); algunas cartas permiten más. Se puede atacar a un planeswalker (306.6); el daño que recibe le quita contadores de lealtad (306.8), y con lealtad 0 va al cementerio (306.9)."),
 			detalles("Si lo atacan, lo defiende su controlador, que puede bloquear (509.1a). El daño que no es de combate dirigido a un jugador ya no se puede desviar a su planeswalker: la carta tiene que decir que se lo hace a él (306.7)."),
 			ojo("Los planeswalkers antiguos llevan errata y son legendarios (306.4). Ver escenario E145, escenario E146 y escenario E168."),
 		},
@@ -3893,7 +3893,7 @@ var contenido = []Entrada{
 		Secciones: []Seccion{
 			queEs("Una designación que tiene un jugador. Nadie es monarca hasta que una carta lo dice, y solo hay uno a la vez (726.1, 726.3)."),
 			comoFunciona("Al comienzo de su paso final, el monarca roba una carta. Si una criatura le hace daño de combate, el controlador de esa criatura pasa a ser el monarca (726.2)."),
-			detalles("Si el monarca abandona la partida, pasa a serlo el jugador del turno (726.4). Si deja de ser monarca con el robo ya en la pila, roba igualmente (ruling oficial)."),
+			detalles("Si el monarca abandona la partida, pasa a serlo el jugador del turno; si el que se va es el jugador del turno, el siguiente en orden de turno (726.4). Si deja de ser monarca con el robo ya en la pila, roba igualmente (ruling oficial)."),
 			ojo("Ver escenario E154."),
 		},
 		Alias:        []string{"monarca", "monarch", "corona"},
@@ -3916,7 +3916,7 @@ var contenido = []Entrada{
 		ID: "carta-partida", Tipo: Concepto, Nombre: "Carta partida", Ingles: "Split card", Reglas: "709.3, 709.4",
 		Habitual: true,
 		Secciones: []Seccion{
-			queEs("Una carta con dos mitades que se lanzan por separado: al lanzarla eliges una (709.3)."),
+			queEs("Una carta con dos mitades que se lanzan por separado: al lanzarla eliges una (709.3), salvo que tenga fusionar y la lances desde la mano, que puedes lanzar las dos (702.102a)."),
 			comoFunciona("En la pila solo existe la mitad que lanzaste (709.3b). En cualquier otra zona (biblioteca, mano, cementerio…) la carta tiene **las dos mitades a la vez**: su valor de maná es la suma de los dos costes y tiene los dos nombres (709.4, 709.4b)."),
 			detalles("Sigue siendo una sola carta: si la descartas, descartas una (709.2). Una copia de una mitad copia esa misma mitad (ruling oficial)."),
 			ojo("Las Salas también son cartas partidas, con sus propias reglas (709.5). Ver escenario E171."),
@@ -3942,7 +3942,7 @@ var contenido = []Entrada{
 		Secciones: []Seccion{
 			queEs("El maná incoloro es uno de los seis tipos de maná (106.1b). El símbolo {C} representa un maná incoloro (107.4c)."),
 			comoFunciona("Un {C} en un coste solo se puede pagar con maná incoloro, no con maná de color (107.4c). En cambio, un coste genérico, como {2}, se paga con cualquier maná (107.4b)."),
-			detalles("Lo producen muchas tierras no básicas, los Yermos y las piedras de poder (111.10h)."),
+			detalles("Lo producen muchas tierras no básicas, los Yermos y las fichas de piedra de poder (estas últimas, 111.10h)."),
 			ojo("Ver escenario E234."),
 		},
 		Alias:        []string{"mana incoloro", "incoloro", "colorless", "colorless mana"},
@@ -3967,7 +3967,7 @@ var contenido = []Entrada{
 		Secciones: []Seccion{
 			queEs("Efectos que cambian un suceso por otro antes de que ocurra. La mayoría dicen «en vez de eso», pero también lo son los que dicen «omite» y los de «entra girado» o «entra con…» (614.1, 614.1a–d). Los de prevención impiden daño (615.1a)."),
 			comoFunciona("Se aplican en el momento en que el suceso va a ocurrir, no antes (614.1). Si varios afectan a lo mismo, elige el jugador afectado o el controlador del objeto afectado, y se aplican de uno en uno (616.1, 616.1f)."),
-			detalles("Un mismo efecto de reemplazo solo se aplica una vez a un suceso (614.5)."),
+			detalles("Por norma, un mismo efecto de reemplazo solo se aplica una vez a un suceso (614.5); una excepción es el de devolver el comandante a la zona de mando (903.9b)."),
 			ojo("Ver escenario E143 y escenario E216."),
 		},
 		Alias:        []string{"efectos de reemplazo", "reemplazo", "en vez de eso", "replacement", "prevencion", "prevenir"},
@@ -4118,7 +4118,7 @@ var contenido = []Entrada{
 		Impreso: "{T}: Agrega un maná de cualquier color en la identidad de color de tu comandante.", Carta: "Sello arcano (CMR)",
 		Secciones: []Seccion{
 			queEs("Los colores de todos los símbolos de maná de una carta, tanto en su coste como en su texto, más los que defina una habilidad o un indicador de color (903.4)."),
-			comoFunciona("Una carta solo puede ir en el mazo si todos sus colores de identidad están en la del comandante (903.5c). Un símbolo híbrido cuenta sus dos colores (903.4)."),
+			comoFunciona("Una carta solo puede ir en el mazo si todos sus colores de identidad están en la del comandante (903.5c). Un símbolo híbrido cuenta todos sus colores: {R/G}, rojo y verde; {2/W}, solo blanco (903.4, 107.4e)."),
 			detalles("El texto recordatorio entre paréntesis no cuenta (903.4c). La cara trasera de una carta de dos caras sí cuenta (903.4d), igual que la Aventura de una carta (903.4e)."),
 			ojo("Las cartas que agregan maná «de la identidad de color de tu comandante» no agregan nada si no tienes comandante o si es incoloro (ruling oficial). Ver escenario E150."),
 		},
@@ -4167,7 +4167,7 @@ var contenido = []Entrada{
 		Secciones: []Seccion{
 			queEs("Un draft seguido de una partida multijugador de Commander (903.13a)."),
 			comoFunciona("Normalmente son tres rondas. En cada una se abre un sobre y se cogen **dos cartas** cada vez, no una; el primer y el tercer sobre se pasan a la izquierda y el segundo a la derecha (903.13b, 903.13c)."),
-			detalles("El mazo es de **60 cartas o más**, sin máximo, y puede llevar varias copias de una misma carta de tu pool (903.13f). Con sobres de Commander Legends cada jugador puede añadir hasta dos El Flautista Prismático, solo para usarlos como comandantes (903.13e)."),
+			detalles("El mazo es de **60 cartas o más**, sin máximo, y puede llevar varias copias de una misma carta de tu pool (903.13f). Con sobres de Commander Legends o Commander Masters cada jugador puede añadir hasta dos El Flautista Prismático, y con los de Commander Legends: Batalla por Baldur's Gate hasta dos El sin rostro, solo para usarlos como comandantes (903.13e)."),
 			ojo("La partida sigue las reglas normales de Commander (903.13g). Durante el draft solo puedes mirar el sobre que tienes delante y tus cartas (903.13d). Ver escenario E155."),
 		},
 		Alias:        []string{"commander draft", "draft de commander", "flautista prismatico", "prismatic piper"},
@@ -4191,7 +4191,7 @@ var contenido = []Entrada{
 		Secciones: []Seccion{
 			queEs("Cuando un jugador pierde o se va en una partida multijugador, la partida sigue para los demás (800.4)."),
 			comoFunciona("Todo lo que es suyo sale de la partida, y terminan los efectos que le daban el control de algo. Lo que aún controlara se exilia (800.4a)."),
-			detalles("Si el monarca o quien tiene la iniciativa se va, pasa al jugador del turno (726.4, 727.4)."),
+			detalles("Si el monarca o quien tiene la iniciativa se va, pasa al jugador del turno; si el que se va es el jugador del turno, al siguiente en orden de turno (726.4, 727.4)."),
 			ojo("Ver escenario E152."),
 		},
 		Alias:        []string{"abandonar la partida", "perder en multijugador", "eliminado", "leave the game"},
@@ -4214,7 +4214,7 @@ var contenido = []Entrada{
 		ID: "planechase", Tipo: Commander, Nombre: "Planechase", Ingles: "Planechase", Reglas: "901.1, 901.9",
 		Habitual: true, Nota: "Wizards no traduce el nombre de esta variante.",
 		Secciones: []Seccion{
-			queEs("Una variante en la que, además del mazo, cada jugador tiene un mazo de planos. Siempre hay un plano boca arriba en la zona de mando que cambia la partida (901.1, 901.4, 901.5)."),
+			queEs("Una variante en la que, además del mazo, cada jugador tiene un mazo de planos. Casi siempre hay un plano boca arriba en la zona de mando que cambia la partida; a veces, por un momento, es un fenómeno (901.5, 901.7, 312.5)."),
 			comoFunciona("En tu fase principal, con la pila vacía, puedes tirar el dado planar: la primera vez en el turno es gratis y cada una de las siguientes cuesta un maná más (901.9). El símbolo de planeswalker te lleva a otro plano y el de caos activa el caos del plano actual (901.9b, 901.9c)."),
 			detalles("El mazo de planos tiene al menos diez cartas, sin repetir nombres (901.3). El plano lo controla el jugador del turno (901.6)."),
 			ojo("Ver escenario E208."),
@@ -4380,7 +4380,7 @@ var contenido = []Entrada{
 	{
 		ID: "e17", Tipo: Escenario, Nombre: "¿Puedo pertrechar varias veces en el mismo turno?",
 		Secciones: []Seccion{
-			solucion("**Sí**, girando cada vez una criatura distinta que esté enderezada. Los contadores se suman."),
+			solucion("**Sí**, girando cada vez otra criatura tuya que esté enderezada (normalmente una distinta, porque la que ya giraste sigue girada). Los contadores se suman."),
 			porQue("Pertrechar no tiene límite por turno: solo exige girar otra criatura enderezada y hacerlo como un conjuro (702.184a, 602.5d). Se puede activar tenga los contadores que tenga (722.4)."),
 		},
 		Relacionadas: []string{"pertrechar"},
@@ -4556,7 +4556,7 @@ var contenido = []Entrada{
 		Relacionadas: []string{"enciende-el-motor"},
 	},
 	{
-		ID: "e39", Tipo: Escenario, Nombre: "Armonizo un hechizo de coste {5}{R}{R} girando una criatura 4/4. ¿Cuánto pago?",
+		ID: "e39", Tipo: Escenario, Nombre: "Lanzo un hechizo con armonizar {5}{R}{R} girando una criatura 4/4. ¿Cuánto pago?",
 		Secciones: []Seccion{
 			solucion("**{1}{R}{R}.**"),
 			porQue("Girar la criatura rebaja tanto maná genérico como fuerza tenga (702.180a), pero nunca el de color (ruling oficial). Con una 7/7 pagarías {R}{R}, porque solo hay 5 genéricos que rebajar."),
@@ -4670,7 +4670,7 @@ var contenido = []Entrada{
 	{
 		ID: "e53", Tipo: Escenario, Nombre: "Mi criatura recibió +2/+2 hasta el final del turno y después se transforma. ¿Lo conserva? ¿Puede atacar?",
 		Secciones: []Seccion{
-			solucion("**Sí** a las dos, si la controlas desde el principio del turno."),
+			solucion("**Sí** a las dos, si la controlas desde el principio del turno y la cara a la que se transforma sigue siendo una criatura."),
 			porQue("Al transformarse no pasa a ser un objeto nuevo y los efectos le siguen afectando (701.27c). Para atacar cuenta desde cuándo controlas el permanente (302.6)."),
 		},
 		Relacionadas: []string{"transformar", "mareo-de-invocacion"},
@@ -4848,8 +4848,8 @@ var contenido = []Entrada{
 	{
 		ID: "e75", Tipo: Escenario, Nombre: "Mi criatura con tóxico 1 es bloqueada. ¿El rival recibe algún contador de veneno?",
 		Secciones: []Seccion{
-			solucion("**No.**"),
-			porQue("Tóxico solo da veneno con el daño de combate que hace a un jugador (702.164c). Si el daño va a una criatura, no hay veneno (ruling oficial)."),
+			solucion("**No**, salvo que tenga arrolla y le llegue daño al jugador."),
+			porQue("Tóxico solo da veneno con el daño de combate que hace a un jugador (702.164c). Si el daño va a una criatura, no hay veneno (ruling oficial); con arrolla, el daño sobrante que llega al jugador sí da veneno (702.164c, 702.19b)."),
 		},
 		Relacionadas: []string{"toxico", "contadores-de-veneno"},
 	},
@@ -4857,7 +4857,7 @@ var contenido = []Entrada{
 		ID: "e76", Tipo: Escenario, Nombre: "Mi carta con vacío tiene {B} en su coste. ¿Es negra para la protección contra negro del rival?",
 		Secciones: []Seccion{
 			solucion("**No.** Es incolora, así que la protección contra negro no le afecta."),
-			porQue("Vacío hace que la carta sea incolora en todas las zonas, aunque su coste tenga maná de color (702.114a, ruling oficial), y la protección solo afecta a lo que tiene la cualidad indicada (702.16b)."),
+			porQue("Vacío hace que la carta sea incolora en todas las zonas, aunque su coste tenga maná de color (702.114a, ruling oficial), y la protección solo afecta a lo que tiene la cualidad indicada: objetivos, daño, Auras, Equipos y bloqueos (702.16b, 702.16c, 702.16d, 702.16e, 702.16f)."),
 		},
 		Relacionadas: []string{"vacio", "proteccion"},
 	},
@@ -4945,7 +4945,7 @@ var contenido = []Entrada{
 		ID: "e87", Tipo: Escenario, Nombre: "Tengo una Sala con una puerta abierta. ¿Cómo abro la otra? ¿Puede responder el rival?",
 		Secciones: []Seccion{
 			solucion("Pagando su coste de maná en tu fase principal con la pila vacía. El rival **no** puede responder."),
-			porQue("Abrir una puerta es una acción especial (709.5e, 116.2m), y las acciones especiales no usan la pila (405.6d)."),
+			porQue("Abrir una puerta es una acción especial (709.5e, 116.2m), y las acciones especiales no usan la pila (405.6d). Pero si la puerta tiene una habilidad de «cuando abras», esa sí se dispara y el rival puede responder a ella (709.5h)."),
 		},
 		Relacionadas: []string{"sala"},
 	},
@@ -4953,7 +4953,7 @@ var contenido = []Entrada{
 		ID: "e88", Tipo: Escenario, Nombre: "Mi Caso pide no tener cartas en la mano. Me quedo sin cartas en el combate, pero robo una antes del paso final. ¿Se resuelve?",
 		Secciones: []Seccion{
 			solucion("**No.** Lo que cuenta es lo que pasa al comienzo de tu paso final."),
-			porQue("El Caso se resuelve al comienzo de tu paso final si en ese momento se cumple la condición (720.3a)."),
+			porQue("El Caso se resuelve al comienzo de tu paso final si la condición se cumple en ese momento (720.3a) y sigue cumpliéndose cuando la habilidad se resuelve (603.4)."),
 		},
 		Relacionadas: []string{"caso", "final-del-turno"},
 	},
@@ -5113,7 +5113,7 @@ var contenido = []Entrada{
 	{
 		ID: "e108", Tipo: Escenario, Nombre: "La bloqueadora tiene daña primero y toque mortal. ¿Mi atacante grande llega a hacer daño?",
 		Secciones: []Seccion{
-			solucion("**No**, salvo que tu atacante también tenga daña primero o daña dos veces."),
+			solucion("**No**, salvo que tu atacante también tenga daña primero o daña dos veces, o que sobreviva al daño (por ejemplo, si es indestructible o tiene un contador de escudo)."),
 			porQue("La bloqueadora hace daño en el primer paso, y con toque mortal basta 1 punto para destruir tu criatura (510.4, 702.2b). Tu atacante ya no está para el segundo paso."),
 		},
 		Relacionadas: []string{"dana-primero", "toque-mortal"},
@@ -5122,7 +5122,7 @@ var contenido = []Entrada{
 		ID: "e109", Tipo: Escenario, Nombre: "Ataco con una criatura con vigilancia y después la giro para usar su habilidad de {T}. ¿Sigue atacando? ¿Hace daño?",
 		Secciones: []Seccion{
 			solucion("**Sí** a las dos. Girarla no la saca del combate."),
-			porQue("Girar o enderezar una criatura que ya está atacando o bloqueando no la saca del combate ni evita su daño (506.4b). Toda criatura atacante hace su daño de combate (510.1a). Lo mismo vale para una bloqueadora que se gira después de bloquear."),
+			porQue("Girar o enderezar una criatura que ya está atacando o bloqueando no la saca del combate ni evita su daño (506.4b). Una criatura atacante hace daño de combate igual a su fuerza, esté girada o no (510.1a). Lo mismo vale para una bloqueadora que se gira después de bloquear."),
 		},
 		Relacionadas: []string{"vigilancia"},
 	},
@@ -5210,7 +5210,7 @@ var contenido = []Entrada{
 		ID: "e120", Tipo: Escenario, Nombre: "Lanzo una criatura con perturbar desde el cementerio y me la contrarrestan. ¿Vuelve al cementerio?",
 		Secciones: []Seccion{
 			solucion("**No**, se exilia."),
-			porQue("La cara trasera de las cartas con perturbar dice que, si fuera a ir a un cementerio desde cualquier parte, se exilia, y eso incluye la pila (702.146a, ruling oficial)."),
+			porQue("Se lanza transformada, con la cara trasera hacia arriba en la pila (702.146a), y esa cara dice que, si fuera a ir a un cementerio desde cualquier parte, se exilia; eso incluye la pila (ruling oficial)."),
 		},
 		Relacionadas: []string{"perturbar", "contrarrestar"},
 	},
@@ -5233,7 +5233,7 @@ var contenido = []Entrada{
 	{
 		ID: "e123", Tipo: Escenario, Nombre: "Ataco con una criatura con reclutar. ¿Puedo reclutar una criatura con vigilancia que también ataca, o una que acabo de jugar?",
 		Secciones: []Seccion{
-			solucion("**No** a las dos."),
+			solucion("**No** a las dos, salvo que la que acabas de jugar tenga prisa."),
 			porQue("La que se gira no puede estar atacando, aunque tenga vigilancia, y tiene que tener prisa o estar bajo tu control desde el principio del turno (702.154a, ruling oficial)."),
 		},
 		Relacionadas: []string{"reclutar", "vigilancia"},
@@ -5418,7 +5418,7 @@ var contenido = []Entrada{
 	{
 		ID: "e146", Tipo: Escenario, Nombre: "¿Puedo usar dos habilidades de lealtad del mismo planeswalker en un turno? ¿Y en el turno del rival?",
 		Secciones: []Seccion{
-			solucion("**No** a las dos: una por turno, en tu fase principal y con la pila vacía. Con dos planeswalkers distintos, una de cada uno."),
+			solucion("**No** a las dos: normalmente una por turno, en tu fase principal y con la pila vacía, salvo que una carta diga lo contrario. Con dos planeswalkers distintos, una de cada uno."),
 			porQue("Las habilidades de lealtad tienen esa restricción para cada permanente (606.3)."),
 		},
 		Relacionadas: []string{"planeswalker"},
@@ -5571,7 +5571,7 @@ var contenido = []Entrada{
 		ID: "e165", Tipo: Escenario, Nombre: "¿Cuenta para mi devoción al rojo un permanente con {R/G} en su coste? ¿Y mi Aura sobre una criatura del rival?",
 		Secciones: []Seccion{
 			solucion("**Sí** a las dos."),
-			porQue("Los símbolos híbridos cuentan para sus colores, y el Aura la controlas tú (700.5, ruling oficial)."),
+			porQue("Un símbolo híbrido es un símbolo de maná de color que cuenta para sus dos colores (107.4e, ruling oficial), y la devoción mira los permanentes que controlas, también un Aura sobre algo del rival (700.5)."),
 		},
 		Relacionadas: []string{"devocion"},
 	},
@@ -5779,7 +5779,7 @@ var contenido = []Entrada{
 	{
 		ID: "e191", Tipo: Escenario, Nombre: "Muevo el Equipo con arma viviente a otra criatura. ¿Qué le pasa al Germen?",
 		Secciones: []Seccion{
-			solucion("Se queda 0/0 y muere."),
+			solucion("Vuelve a ser 0/0 y muere, salvo que otro efecto le dé resistencia."),
 			porQue("El Germen es una ficha 0/0 (702.92a), y una criatura con resistencia 0 o menos va al cementerio (704.5f, ruling oficial)."),
 		},
 		Relacionadas: []string{"arma-viviente", "equipar"},
@@ -5949,7 +5949,7 @@ var contenido = []Entrada{
 		ID: "e212", Tipo: Escenario, Nombre: "Le robo al rival una criatura que dice «las criaturas que controlas obtienen +1/+1». ¿A quién mejora ahora?",
 		Secciones: []Seccion{
 			solucion("A **tus** criaturas: «controlas» se refiere ahora a ti."),
-			porQue("Un efecto de una habilidad estática no queda fijado: se aplica en cada momento a lo que diga su texto (611.3a), y el «tú» de una carta es su controlador actual."),
+			porQue("Un efecto de una habilidad estática no queda fijado: se aplica en cada momento a lo que diga su texto (611.3a), y en una habilidad estática el «tú» es quien controla ahora el permanente (109.5)."),
 		},
 		Relacionadas: []string{"capas"},
 	},
@@ -6229,7 +6229,7 @@ var contenido = []Entrada{
 	{
 		ID: "e247", Tipo: Escenario, Nombre: "¿Puedo usar empujón en el turno del rival? ¿Y sobre una de sus criaturas atacantes?",
 		Secciones: []Seccion{
-			solucion("**Sí** a las dos, si la carta dice «criatura atacante objetivo», como la mayoría. Es una habilidad activada desde la mano."),
+			solucion("**Sí** a las dos: todas las cartas con empujón dicen «criatura atacante objetivo». Es una habilidad activada desde la mano."),
 			porQue("Una habilidad activada se puede usar siempre que tengas prioridad (117.1b), y «criatura atacante objetivo» no exige que sea tuya."),
 		},
 		Relacionadas: []string{"empujon"},
@@ -6302,8 +6302,8 @@ var contenido = []Entrada{
 	{
 		ID: "e256", Tipo: Escenario, Nombre: "Detengo una criatura que ya está atacando. ¿Sale del combate?",
 		Secciones: []Seccion{
-			solucion("**No**: sigue atacando. Lo que no podrá es atacar ni bloquear en los próximos combates hasta tu siguiente turno."),
-			porQue("Detener impide atacar y bloquear (701.35a), pero no saca del combate a la que ya está en él (ruling oficial)."),
+			solucion("**No**: sigue atacando. Lo que no podrá, hasta tu siguiente turno, es atacar, bloquear ni activar sus habilidades."),
+			porQue("Detener impide atacar, bloquear y activar sus habilidades activadas hasta tu siguiente turno (701.35a), pero no saca del combate a la que ya está en él (ruling oficial)."),
 		},
 		Relacionadas: []string{"detener"},
 	},
@@ -6319,7 +6319,7 @@ var contenido = []Entrada{
 		ID: "e258", Tipo: Escenario, Nombre: "Tengo 5 vidas y mi criatura 2/2 con +2/+2 de hora fatídica recibe 3 de daño. Luego gano 1 vida. ¿Qué pasa?",
 		Secciones: []Seccion{
 			solucion("Muere: al subir a 6 vidas pierde el +2/+2, se queda en 2/2 con 3 de daño."),
-			porQue("Hora fatídica funciona mientras tienes 5 vidas o menos (207.2c, ruling oficial), y una criatura con daño igual o mayor que su resistencia se destruye (704.5g)."),
+			porQue("Hora fatídica no tiene reglas propias (207.2c): en un permanente, la mejora dura mientras tengas 5 vidas o menos y desaparece en cuanto tienes 6 (ruling oficial), y una criatura con daño igual o mayor que su resistencia se destruye (704.5g)."),
 		},
 		Relacionadas: []string{"hora-fatidica", "dano-letal"},
 	},

@@ -16,7 +16,6 @@
     <h1 class="page-title"><svg width="0.75em" height="0.75em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.05em"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg> Panel de Administración</h1>
     <p class="page-subtitle">Gestiona temporadas, sesiones y jugadores</p>
   </div>
-  <a href="/admin/logout" class="btn btn-secondary btn-sm" style="margin-left:auto">Cerrar sesión</a>
 </div>
 
 <div class="admin-grid">
@@ -44,6 +43,58 @@
           </select>
         </div>
         <button type="submit" class="btn btn-primary w-full" style="justify-content:center">Encender</button>
+      </form>
+      {{end}}
+    </div>
+
+    {{if .TemporadaActiva.ID}}
+    <div class="card">
+      <div class="section-title">Nueva sesión</div>
+      <form method="POST" action="/admin/sesion/crear">
+        <input type="hidden" name="temporada_id" value="{{.TemporadaActiva.ID}}">
+        <div class="form-group">
+          <label class="form-label">Fecha</label>
+          <input type="date" name="fecha" class="form-input" value="{{hoy}}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descripción (opcional)</label>
+          <input type="text" name="descripcion" class="form-input" placeholder="Draft Enero, Commander…">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Colección (opcional)</label>
+          <input type="text" name="coleccion" class="form-input" list="lista-colecciones" autocomplete="off" placeholder="Escribe el código o el nombre: DSK, Duskmourn… o «Cubo»">
+          {{template "datalistColecciones"}}
+        </div>
+        <div class="form-group">
+        <label class="check-modo">
+          <input type="checkbox" name="enfrentamiento_unico" checked>
+          <span><strong>Cada pareja se enfrenta una sola vez</strong><br>
+          <span class="text-xs text-muted">Si A gana a B, ya no se podrá marcar que B ganó a A.</span></span>
+        </label>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center">+ Crear sesión</button>
+      </form>
+    </div>
+    {{end}}
+
+    <!-- Próximo draft: sale en la portada con cuenta atrás y se puede añadir al calendario -->
+    <div class="card">
+      <div class="section-title">Próximo draft</div>
+      {{if .HayProximo}}
+      <p style="font-size:13px;margin-bottom:1rem">Apuntado: <strong>{{formatFechaHora .Proximo}}</strong></p>
+      {{else}}
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:1rem;line-height:1.5">Apunta cuándo es el siguiente draft y saldrá en la portada con una cuenta atrás.</p>
+      {{end}}
+      <form method="POST" action="/admin/proximo">
+        <div class="form-group">
+          <label class="form-label">Fecha y hora</label>
+          <input type="datetime-local" name="cuando" class="form-input" value="{{if .HayProximo}}{{formatoProximo .Proximo}}{{end}}" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center">{{if .HayProximo}}Cambiar la fecha{{else}}Guardar{{end}}</button>
+      </form>
+      {{if .HayProximo}}
+      <form method="POST" action="/admin/proximo/borrar" style="margin-top:8px">
+        <button type="submit" class="btn btn-secondary w-full" style="justify-content:center">Quitar</button>
       </form>
       {{end}}
     </div>
@@ -86,69 +137,6 @@
       {{end}}
     </div>
 
-    <!-- Próximo draft: sale en la portada con cuenta atrás y se puede añadir al calendario -->
-    <div class="card">
-      <div class="section-title">Próximo draft</div>
-      {{if .HayProximo}}
-      <p style="font-size:13px;margin-bottom:1rem">Apuntado: <strong>{{formatFechaHora .Proximo}}</strong></p>
-      {{else}}
-      <p style="font-size:12px;color:var(--text-muted);margin-bottom:1rem;line-height:1.5">Apunta cuándo es el siguiente draft y saldrá en la portada con una cuenta atrás.</p>
-      {{end}}
-      <form method="POST" action="/admin/proximo">
-        <div class="form-group">
-          <label class="form-label">Fecha y hora</label>
-          <input type="datetime-local" name="cuando" class="form-input" value="{{if .HayProximo}}{{formatoProximo .Proximo}}{{end}}" required>
-        </div>
-        <button type="submit" class="btn btn-primary w-full" style="justify-content:center">{{if .HayProximo}}Cambiar la fecha{{else}}Guardar{{end}}</button>
-      </form>
-      {{if .HayProximo}}
-      <form method="POST" action="/admin/proximo/borrar" style="margin-top:8px">
-        <button type="submit" class="btn btn-secondary w-full" style="justify-content:center">Quitar</button>
-      </form>
-      {{end}}
-    </div>
-
-    {{if .TemporadaActiva.ID}}
-    <div class="card">
-      <div class="section-title">Nueva sesión</div>
-      <form method="POST" action="/admin/sesion/crear">
-        <input type="hidden" name="temporada_id" value="{{.TemporadaActiva.ID}}">
-        <div class="form-group">
-          <label class="form-label">Fecha</label>
-          <input type="date" name="fecha" class="form-input" value="{{hoy}}" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Descripción (opcional)</label>
-          <input type="text" name="descripcion" class="form-input" placeholder="Draft Enero, Commander…">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Colección (opcional)</label>
-          <input type="text" name="coleccion" class="form-input" list="lista-colecciones" autocomplete="off" placeholder="Escribe el código o el nombre: DSK, Duskmourn… o «Cubo»">
-          {{template "datalistColecciones"}}
-        </div>
-        <div class="form-group">
-        <label class="check-modo">
-          <input type="checkbox" name="enfrentamiento_unico" checked>
-          <span><strong>Cada pareja se enfrenta una sola vez</strong><br>
-          <span class="text-xs text-muted">Si A gana a B, ya no se podrá marcar que B ganó a A.</span></span>
-        </label>
-        </div>
-        <button type="submit" class="btn btn-primary w-full" style="justify-content:center">+ Crear sesión</button>
-      </form>
-    </div>
-    {{end}}
-
-    <div class="card">
-      <div class="section-title">Nueva temporada</div>
-      <form method="POST" action="/admin/temporada/crear">
-        <div class="form-group">
-          <label class="form-label">Año</label>
-          <input type="number" name="anio" class="form-input" value="{{.AnioActual}}" min="2000" max="2100" required>
-        </div>
-        <button type="submit" class="btn btn-primary w-full" style="justify-content:center">+ Crear temporada</button>
-      </form>
-    </div>
-
     <div class="card">
       <div class="section-title">Nuevo jugador</div>
       <form method="POST" action="/admin/jugador/crear">
@@ -176,29 +164,89 @@
     </div>
 
     <div class="card">
-      <div class="section-title">Backup de datos</div>
-      <p style="font-size:12px;color:var(--text-muted);margin-bottom:1rem;line-height:1.5">
-        Exporta todos los datos a JSON para guardarlos a salvo e importa para restaurarlos.
-      </p>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <a href="/admin/exportar" class="btn btn-secondary w-full" style="justify-content:center">↓ Exportar JSON</a>
-        <a href="/admin/importar" class="btn btn-secondary w-full" style="justify-content:center">↑ Importar JSON</a>
-      </div>
-    </div>
-
-    <div class="card" style="border-color:rgba(160,57,26,0.25)">
-      <div class="section-title" style="color:#a0391a">Zona peligrosa</div>
-      <p style="font-size:12px;color:var(--text-muted);margin-bottom:1rem;line-height:1.5">
-        Borra <strong>todos</strong> los datos de la aplicación: jugadores, temporadas, sesiones y resultados. La operación es irreversible.
-      </p>
-      <button type="button" class="btn btn-danger w-full" style="justify-content:center" onclick="abrirModalFarewell()">
-        <i class="ms ms-ability-deathtouch" aria-hidden="true"></i> Farewell
-      </button>
+      <div class="section-title">Nueva temporada</div>
+      <form method="POST" action="/admin/temporada/crear">
+        <div class="form-group">
+          <label class="form-label">Año</label>
+          <input type="number" name="anio" class="form-input" value="{{.AnioActual}}" min="2000" max="2100" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center">+ Crear temporada</button>
+      </form>
     </div>
 
   </div>
 
   <div style="display:flex;flex-direction:column;gap:1.5rem">
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:1.25rem 1.5rem;border-bottom:0.5px solid var(--border)">
+        <span class="section-title" style="margin:0;border:none;padding:0">Jugadores</span>
+      </div>
+      {{if not .Jugadores}}
+      <div class="empty-state" style="padding:2rem"><p>Sin jugadores registrados</p></div>
+      {{else}}
+      <table class="admin-table">
+        <thead><tr><th>Jugador</th><th></th></tr></thead>
+        <tbody>
+          {{range .Jugadores}}
+          <tr{{if not .Activo}} style="opacity:0.5"{{end}}>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="avatar avatar-sm" style="background-color:{{.Color}}18;border-color:{{.Color}}30">{{renderAvatar .Avatar}}</div>
+                {{.Nombre}}
+                {{if not .Activo}}<span class="badge badge-cerrada" style="font-size:10px">inactivo</span>{{end}}
+              </div>
+            </td>
+            <td>
+              <div style="display:flex;gap:6px;justify-content:flex-end">
+                <a href="/admin/jugador/{{.ID}}/editar" class="btn btn-secondary btn-sm">✏ Editar</a>
+                <form method="POST" action="/admin/jugador/toggle" style="display:inline">
+                  <input type="hidden" name="id" value="{{.ID}}">
+                  <input type="hidden" name="activo" value="{{if .Activo}}false{{else}}true{{end}}">
+                  <button type="submit" class="btn btn-secondary btn-sm">{{if .Activo}}Desactivar{{else}}Activar{{end}}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{end}}
+    </div>
+
+    {{if .TemporadaActiva.ID}}
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:1.25rem 1.5rem;border-bottom:0.5px solid var(--border)">
+        <span class="section-title" style="margin:0;border:none;padding:0">Sesiones — Temporada {{.TemporadaActiva.Anio}}</span>
+      </div>
+      {{if not .Sesiones}}
+      <div class="empty-state" style="padding:2rem"><p>Sin sesiones en esta temporada</p></div>
+      {{else}}
+      <table class="admin-table admin-sesiones">
+        <thead><tr><th>Fecha</th><th>Descripción</th><th class="col-coleccion">Colección</th><th></th></tr></thead>
+        <tbody>
+          {{range .Sesiones}}
+          <tr>
+            <td style="white-space:nowrap">{{formatFechaCorta .Fecha}}</td>
+            <td>{{if .Descripcion}}{{.Descripcion}}{{else}}<span class="text-muted">Sin descripción</span>{{end}}</td>
+            <td class="col-coleccion">{{if .Coleccion}}{{with coleccion .Coleccion}}<span title="{{.Etiqueta}}">{{if .Codigo}}{{.Codigo}}{{else}}{{.Etiqueta}}{{end}}</span>{{end}}{{else}}<span class="text-muted">—</span>{{end}}</td>
+            <td>
+              <div class="admin-sesiones-botones">
+                <a href="/admin/sesion/{{.ID}}/resultados" class="btn btn-secondary btn-sm" title="Resultados">✏<span class="btn-texto"> Resultados</span></a>
+                <a href="/sesion/{{.ID}}" class="btn btn-secondary btn-sm" title="Ver sesión" style="padding:5px 8px">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{end}}
+    </div>
+    {{end}}
 
     <div class="card" style="padding:0;overflow:hidden">
       <div style="padding:1.25rem 1.5rem;border-bottom:0.5px solid var(--border)">
@@ -245,74 +293,25 @@
       {{end}}
     </div>
 
-    {{if .TemporadaActiva.ID}}
-    <div class="card" style="padding:0;overflow:hidden">
-      <div style="padding:1.25rem 1.5rem;border-bottom:0.5px solid var(--border)">
-        <span class="section-title" style="margin:0;border:none;padding:0">Sesiones — Temporada {{.TemporadaActiva.Anio}}</span>
+    <div class="card">
+      <div class="section-title">Backup de datos</div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:1rem;line-height:1.5">
+        Exporta todos los datos a JSON para guardarlos a salvo e importa para restaurarlos.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <a href="/admin/exportar" class="btn btn-secondary w-full" style="justify-content:center">↓ Exportar JSON</a>
+        <a href="/admin/importar" class="btn btn-secondary w-full" style="justify-content:center">↑ Importar JSON</a>
       </div>
-      {{if not .Sesiones}}
-      <div class="empty-state" style="padding:2rem"><p>Sin sesiones en esta temporada</p></div>
-      {{else}}
-      <table class="admin-table admin-sesiones">
-        <thead><tr><th>Fecha</th><th>Descripción</th><th class="col-coleccion">Colección</th><th></th></tr></thead>
-        <tbody>
-          {{range .Sesiones}}
-          <tr>
-            <td style="white-space:nowrap">{{formatFechaCorta .Fecha}}</td>
-            <td>{{if .Descripcion}}{{.Descripcion}}{{else}}<span class="text-muted">Sin descripción</span>{{end}}</td>
-            <td class="col-coleccion">{{if .Coleccion}}{{with coleccion .Coleccion}}<span title="{{.Etiqueta}}">{{if .Codigo}}{{.Codigo}}{{else}}{{.Etiqueta}}{{end}}</span>{{end}}{{else}}<span class="text-muted">—</span>{{end}}</td>
-            <td>
-              <div class="admin-sesiones-botones">
-                <a href="/admin/sesion/{{.ID}}/resultados" class="btn btn-secondary btn-sm" title="Resultados">✏<span class="btn-texto"> Resultados</span></a>
-                <a href="/sesion/{{.ID}}" class="btn btn-secondary btn-sm" title="Ver sesión" style="padding:5px 8px">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-                  </svg>
-                </a>
-              </div>
-            </td>
-          </tr>
-          {{end}}
-        </tbody>
-      </table>
-      {{end}}
     </div>
-    {{end}}
 
-    <div class="card" style="padding:0;overflow:hidden">
-      <div style="padding:1.25rem 1.5rem;border-bottom:0.5px solid var(--border)">
-        <span class="section-title" style="margin:0;border:none;padding:0">Jugadores</span>
-      </div>
-      {{if not .Jugadores}}
-      <div class="empty-state" style="padding:2rem"><p>Sin jugadores registrados</p></div>
-      {{else}}
-      <table class="admin-table">
-        <thead><tr><th>Jugador</th><th></th></tr></thead>
-        <tbody>
-          {{range .Jugadores}}
-          <tr{{if not .Activo}} style="opacity:0.5"{{end}}>
-            <td>
-              <div style="display:flex;align-items:center;gap:10px">
-                <div class="avatar avatar-sm" style="background-color:{{.Color}}18;border-color:{{.Color}}30">{{renderAvatar .Avatar}}</div>
-                {{.Nombre}}
-                {{if not .Activo}}<span class="badge badge-cerrada" style="font-size:10px">inactivo</span>{{end}}
-              </div>
-            </td>
-            <td>
-              <div style="display:flex;gap:6px;justify-content:flex-end">
-                <a href="/admin/jugador/{{.ID}}/editar" class="btn btn-secondary btn-sm">✏ Editar</a>
-                <form method="POST" action="/admin/jugador/toggle" style="display:inline">
-                  <input type="hidden" name="id" value="{{.ID}}">
-                  <input type="hidden" name="activo" value="{{if .Activo}}false{{else}}true{{end}}">
-                  <button type="submit" class="btn btn-secondary btn-sm">{{if .Activo}}Desactivar{{else}}Activar{{end}}</button>
-                </form>
-              </div>
-            </td>
-          </tr>
-          {{end}}
-        </tbody>
-      </table>
-      {{end}}
+    <div class="card" style="border-color:rgba(160,57,26,0.25)">
+      <div class="section-title" style="color:#a0391a">Zona peligrosa</div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:1rem;line-height:1.5">
+        Borra <strong>todos</strong> los datos de la aplicación: jugadores, temporadas, sesiones y resultados. La operación es irreversible.
+      </p>
+      <button type="button" class="btn btn-danger w-full" style="justify-content:center" onclick="abrirModalFarewell()">
+        <i class="ms ms-ability-deathtouch" aria-hidden="true"></i> Farewell
+      </button>
     </div>
 
     {{with .Novedades}}{{$actual := index . 0}}
@@ -337,6 +336,9 @@
 
   </div>
 </div>
+
+<!-- Cerrar sesión: al final del panel, con el mismo estilo que el botón Farewell -->
+<a href="/admin/logout" class="btn btn-danger w-full admin-logout">Cerrar sesión</a>
 
 <!-- Modal: Selector de emojis -->
 <div id="modal-emoji" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;align-items:center;justify-content:center;padding:1rem">

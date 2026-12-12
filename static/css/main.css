@@ -817,6 +817,7 @@ body {
 .admin-version-entrada { margin-top: 10px; }
 .admin-version-titulo { font-size: 12px; font-weight: 600; color: var(--text-muted); }
 .admin-version-entrada ul { margin: 4px 0 0; padding-left: 18px; color: var(--text-muted); line-height: 1.45; }
+.admin-logout { justify-content: center; margin-top: 1.5rem; }
 .admin-version-enlace { display: inline-block; margin-top: 10px; font-size: 13px; color: var(--brand); text-decoration: none; }
 .admin-grid .form-input, .admin-grid .form-select { min-width: 0; max-width: 100%; }
 .admin-grid .card:has(.admin-table) { overflow-x: auto; }

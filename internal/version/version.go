@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.43.3"
+const Version = "1.43.4"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,14 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.43.4",
+			Fecha:   "2026-12-13",
+			Cambios: []string{
+				"Admin: los bloques del panel, en un orden nuevo: mantener despierto, nueva sesión, próximo draft, dudas, nuevo jugador y nueva temporada; después jugadores, sesiones, temporadas, backup, zona peligrosa y versión",
+				"Admin: el botón «Cerrar sesión» pasa al final del panel, a todo el ancho y en rojo como el de Farewell",
+			},
+		},
 		{
 			Version: "1.43.3",
 			Fecha:   "2026-12-13",

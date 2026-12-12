@@ -16,7 +16,29 @@
     <h1 class="page-title">Reglamento</h1>
     <p class="page-subtitle">Habilidades, acciones, conceptos, draft, Commander y casos dudosos · busca en español o en inglés</p>
   </div>
+  <div class="rg-acciones">
+    <button type="button" id="rg-btn-test" class="btn btn-secondary btn-sm">🎯 Hazte un test</button>
+    <button type="button" id="rg-btn-duda" class="btn btn-secondary btn-sm" aria-expanded="false" aria-controls="rg-duda">✉ Enviar una duda</button>
+  </div>
 </div>
+
+<!-- Enviar una duda (handlers/dudas.go): sin JavaScript también se envía, y se vuelve aquí -->
+<section id="rg-duda" class="card rg-duda" hidden>
+  <form id="rg-duda-form" method="POST" action="/reglamento/duda">
+    <div class="section-title">Enviar una duda</div>
+    <p class="rg-duda-nota">¿Algo que no aparece en el reglamento? Escríbelo y se revisará para la próxima tanda.</p>
+    <label class="form-label" for="rg-duda-texto">Tu duda</label>
+    <textarea id="rg-duda-texto" name="texto" class="form-input" rows="3" maxlength="500" required></textarea>
+    <label class="form-label" for="rg-duda-autor">Tu nombre (opcional)</label>
+    <input type="text" id="rg-duda-autor" name="autor" class="form-input" maxlength="40" autocomplete="name">
+    <input type="text" name="web" class="rg-trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="rg-duda-botones">
+      <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+      <button type="button" id="rg-duda-cancelar" class="btn btn-secondary btn-sm">Cerrar</button>
+    </div>
+    <p id="rg-duda-estado" class="rg-duda-estado" aria-live="polite"></p>
+  </form>
+</section>
 
 <div id="rg-ancla"></div>
 <div class="rg-buscador">
@@ -49,6 +71,7 @@
 <div id="rg-vacio" class="empty-state rg-vacio" hidden>
   <div class="empty-title">Nada para «<span id="rg-vacio-q"></span>»</div>
   <p>Prueba con el nombre en inglés o en español, o con otra palabra.</p>
+  <button type="button" id="rg-vacio-duda" class="btn btn-secondary btn-sm" style="margin-top:0.75rem">✉ Enviarla como duda</button>
 </div>
 
 {{range .Grupos}}
@@ -106,9 +129,22 @@
   más mecánicas.
 </p>
 
+<!-- Test de reglas: escenarios al azar que uno mismo puntúa (static/js/test-reglas.js) -->
+<div id="rg-test" class="rg-test" hidden>
+  <div class="rg-test-caja" role="dialog" aria-modal="true" aria-labelledby="rg-test-titulo">
+    <div class="rg-test-cab">
+      <span id="rg-test-titulo" class="rg-test-titulo">🎯 Test de reglas</span>
+      <span id="rg-test-progreso" class="rg-test-progreso"></span>
+      <button type="button" id="rg-test-cerrar" class="rg-test-cerrar" aria-label="Cerrar el test">✕</button>
+    </div>
+    <div id="rg-test-cuerpo" class="rg-test-cuerpo"></div>
+  </div>
+</div>
+
 </main>
 <script src="/static/js/main.js?v={{appVersion}}"></script>
 <script src="/static/js/cartas.js?v={{appVersion}}"></script>
+<script src="/static/js/test-reglas.js?v={{appVersion}}"></script>
 <script>
 (function () {
   // De palabra clave (en inglés, normalizada) a ficha, y de símbolo a icono: los genera Go
@@ -492,6 +528,147 @@
   });
   window.addEventListener('popstate', function () {
     if (location.hash) irA(decodeURIComponent(location.hash.slice(1)), false);
+  });
+
+  // ===== Enviar una duda =====
+  var panelDuda = document.getElementById('rg-duda');
+  var formDuda = document.getElementById('rg-duda-form');
+  var textoDuda = document.getElementById('rg-duda-texto');
+  var autorDuda = document.getElementById('rg-duda-autor');
+  var estadoDuda = document.getElementById('rg-duda-estado');
+  var btnDuda = document.getElementById('rg-btn-duda');
+  try { autorDuda.value = localStorage.getItem('duda-autor') || ''; } catch (e) {}
+  function abrirDuda(abrir, texto) {
+    panelDuda.hidden = !abrir;
+    btnDuda.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    if (!abrir) return;
+    estadoDuda.textContent = '';
+    estadoDuda.className = 'rg-duda-estado';
+    if (texto) textoDuda.value = texto;
+    panelDuda.scrollIntoView({ block: 'nearest' });
+    textoDuda.focus();
+  }
+  btnDuda.addEventListener('click', function () { abrirDuda(panelDuda.hidden, ''); });
+  document.getElementById('rg-duda-cancelar').addEventListener('click', function () { abrirDuda(false); });
+  document.getElementById('rg-vacio-duda').addEventListener('click', function () {
+    abrirDuda(true, input.value.trim() ? '¿' + input.value.trim() + '?' : '');
+  });
+  formDuda.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var boton = formDuda.querySelector('[type="submit"]');
+    boton.disabled = true;
+    estadoDuda.className = 'rg-duda-estado';
+    estadoDuda.textContent = 'Enviando…';
+    try { localStorage.setItem('duda-autor', autorDuda.value.trim()); } catch (err) {}
+    fetch(formDuda.action, { method: 'POST', body: new URLSearchParams(new FormData(formDuda)), headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        estadoDuda.textContent = d.mensaje;
+        estadoDuda.classList.add(d.ok ? 'ok' : 'error');
+        if (d.ok) textoDuda.value = '';
+      })
+      .catch(function () {
+        estadoDuda.textContent = 'No se pudo enviar: comprueba la conexión y prueba otra vez.';
+        estadoDuda.classList.add('error');
+      })
+      .then(function () { boton.disabled = false; });
+  });
+
+  // ===== Test de reglas: 10 escenarios al azar que uno mismo puntúa =====
+  var T = window.MTGTest;
+  var capaTest = document.getElementById('rg-test');
+  var cuerpoTest = document.getElementById('rg-test-cuerpo');
+  var progresoTest = document.getElementById('rg-test-progreso');
+  var escenarios = [].slice.call(document.querySelectorAll('.rg-escenario'));
+  var porIdEsc = {};
+  escenarios.forEach(function (f) { porIdEsc[f.id] = f; });
+  var ronda = null;
+
+  function abrirTest() {
+    if (!T) return;
+    ronda = T.nuevaRonda(escenarios.map(function (f) { return f.id; }), Math.random);
+    capaTest.hidden = false;
+    document.body.classList.add('rg-test-abierto');
+    pintarPregunta();
+  }
+  function cerrarTest() {
+    capaTest.hidden = true;
+    document.body.classList.remove('rg-test-abierto');
+    ronda = null;
+  }
+  function boton(texto, clase, accion) {
+    var b = elemento('button', 'btn ' + clase, texto);
+    b.type = 'button';
+    b.addEventListener('click', accion);
+    return b;
+  }
+  // Pregunta y solución salen de la propia ficha del escenario (el mismo texto verificado)
+  function pintarPregunta() {
+    var f = porIdEsc[ronda.preguntas[ronda.actual]];
+    progresoTest.textContent = (ronda.actual + 1) + ' / ' + ronda.preguntas.length;
+    cuerpoTest.textContent = '';
+    cuerpoTest.appendChild(elemento('span', 'rg-etq', f.querySelector('.rg-etq').textContent));
+    var preg = elemento('p', 'rg-test-pregunta');
+    preg.innerHTML = f.querySelector('.rg-pregunta').innerHTML;
+    cuerpoTest.appendChild(preg);
+    var sol = elemento('div', 'rg-test-solucion');
+    sol.hidden = true;
+    var resumen = f.querySelector('.rg-resumen').cloneNode(true);
+    resumen.className = 'rg-test-resumen';
+    sol.appendChild(resumen);
+    sol.appendChild(f.querySelector('.rg-cuerpo').cloneNode(true));
+    cuerpoTest.appendChild(sol);
+    var acciones = elemento('div', 'rg-test-acciones');
+    var ver = boton('Ver solución', 'btn-primary', function () {
+      sol.hidden = false;
+      ver.remove();
+      acciones.appendChild(boton('✓ Acerté', 'btn-primary', function () { siguiente(true); }));
+      acciones.appendChild(boton('✗ Fallé', 'btn-secondary', function () { siguiente(false); }));
+    });
+    acciones.appendChild(ver);
+    cuerpoTest.appendChild(acciones);
+    cuerpoTest.scrollTop = 0;
+  }
+  function siguiente(acierto) {
+    if (T.responder(ronda, acierto)) pintarFinal();
+    else pintarPregunta();
+  }
+  function pintarFinal() {
+    var total = ronda.preguntas.length;
+    var guardada = null;
+    try { guardada = localStorage.getItem('test-reglas-mejor'); } catch (e) {}
+    var m = T.mejorMarca(guardada, ronda.aciertos);
+    try { localStorage.setItem('test-reglas-mejor', String(m.marca)); } catch (e) {}
+    progresoTest.textContent = '';
+    cuerpoTest.textContent = '';
+    cuerpoTest.appendChild(elemento('div', 'rg-test-nota', ronda.aciertos + ' / ' + total));
+    cuerpoTest.appendChild(elemento('p', 'rg-test-valoracion', T.valoracion(ronda.aciertos, total)));
+    cuerpoTest.appendChild(elemento('p', 'rg-test-marca', m.nueva && guardada !== null ? '¡Nueva mejor marca!' : 'Tu mejor marca: ' + m.marca + ' / ' + total));
+    if (ronda.fallos.length) {
+      var rel = elemento('div', 'rg-rel');
+      rel.appendChild(elemento('span', 'rg-sec-tit', 'Para repasar'));
+      ronda.fallos.forEach(function (id) {
+        var a = elemento('a', 'rg-rel-a', porIdEsc[id].querySelector('.rg-etq').textContent);
+        a.href = '#' + id;
+        a.title = porIdEsc[id].querySelector('.rg-pregunta').textContent;
+        rel.appendChild(a);
+      });
+      cuerpoTest.appendChild(rel);
+    }
+    var acciones = elemento('div', 'rg-test-acciones');
+    acciones.appendChild(boton('Otra ronda', 'btn-primary', abrirTest));
+    acciones.appendChild(boton('Cerrar', 'btn-secondary', cerrarTest));
+    cuerpoTest.appendChild(acciones);
+  }
+  document.getElementById('rg-btn-test').addEventListener('click', abrirTest);
+  document.getElementById('rg-test-cerrar').addEventListener('click', cerrarTest);
+  // Un enlace dentro del test (a una ficha o a otro escenario) cierra el test y va a la ficha
+  capaTest.addEventListener('click', function (e) {
+    if (e.target === capaTest) { cerrarTest(); return; }
+    if (e.target.closest('a[href^="#"]')) cerrarTest();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !capaTest.hidden) cerrarTest();
   });
 
   var params0 = new URLSearchParams(location.search);

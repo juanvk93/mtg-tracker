@@ -178,6 +178,7 @@ func TestIntegracionPaginasPublicas(t *testing.T) {
 		{"/reglamento?q=splice", 200, []string{`id="empalmar"`}, nil},
 		{"/reglamento?q=split+second", 200, []string{`id="fraccion-de-segundo"`}, nil},
 		{"/reglamento?modo=cartas&q=rogar", 200, []string{`data-modo="cartas"`, `id="rg-cartas"`, `/static/js/cartas.js?v=`}, nil},
+		{"/reglamento", 200, []string{`id="rg-btn-test"`, `id="rg-test"`, `/static/js/test-reglas.js?v=`, `id="rg-duda-form"`, `action="/reglamento/duda"`, `name="web" class="rg-trampa"`}, nil},
 		{"/vidas", 200, []string{`href="/commander"`}, nil},
 		{"/commander", 200, []string{`id="cmd-tpl"`, `/static/js/commander.js?v=`, `href="/vidas"`}, nil},
 		{"/healthz", 200, []string{"ok"}, nil},
@@ -647,6 +648,113 @@ func TestIntegracionSalonDeLaFama(t *testing.T) {
 				t.Errorf("%s: al salón le falta %q", ruta, quiero)
 			}
 		}
+	}
+}
+
+// TestIntegracionDudas: cualquiera envía una duda desde el reglamento (nombre opcional), caben
+// 10 pendientes y la 11.ª se descarta avisando; el admin las resuelve o borra.
+func TestIntegracionDudas(t *testing.T) {
+	d := bdPruebas(t)
+	h := router(t, d)
+	ck := login(t, h)
+	enviar := func(texto, autor string, extra map[string]string) *httptest.ResponseRecorder {
+		form := url.Values{"texto": {texto}, "autor": {autor}}
+		req := httptest.NewRequest("POST", "/reglamento/duda", strings.NewReader(form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.Header.Set("Accept", "application/json")
+		for k, v := range extra {
+			if k == "web" {
+				form.Set("web", v)
+				req = httptest.NewRequest("POST", "/reglamento/duda", strings.NewReader(form.Encode()))
+				req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+				req.Header.Set("Accept", "application/json")
+			} else {
+				req.Header.Set(k, v)
+			}
+		}
+		return pedir(h, req)
+	}
+	respuesta := func(rec *httptest.ResponseRecorder) (bool, string) {
+		var r struct {
+			OK      bool   `json:"ok"`
+			Mensaje string `json:"mensaje"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &r); err != nil {
+			t.Fatalf("respuesta no JSON (%d): %s", rec.Code, rec.Body.String())
+		}
+		return r.OK, r.Mensaje
+	}
+	pendientes := func() int { return contar(t, d, `SELECT COUNT(*) FROM dudas WHERE NOT resuelta`) }
+
+	if rec := enviar("¿El daño de comandante cuenta con infectar?", "  Ana  ", nil); rec.Code != 200 {
+		t.Fatalf("enviar una duda: %d %s", rec.Code, rec.Body.String())
+	} else if ok, _ := respuesta(rec); !ok {
+		t.Error("la duda debería aceptarse")
+	}
+	var autor string
+	d.QueryRow(`SELECT autor FROM dudas ORDER BY id LIMIT 1`).Scan(&autor)
+	if autor != "Ana" {
+		t.Errorf("el nombre se guarda sin espacios de más: %q", autor)
+	}
+	if rec := enviar("   ", "", nil); rec.Code != 400 {
+		t.Errorf("duda vacía: %d, quiero 400", rec.Code)
+	}
+	if rec := enviar(strings.Repeat("a", 501), "", nil); rec.Code != 400 {
+		t.Errorf("duda de 501 caracteres: %d, quiero 400", rec.Code)
+	}
+	if rec := enviar("Desde otra web", "", map[string]string{"Origin": "https://otra.example"}); rec.Code != 403 {
+		t.Errorf("duda desde otra web: %d, quiero 403", rec.Code)
+	}
+	if rec := enviar("Soy un bot", "", map[string]string{"web": "http://spam"}); rec.Code != 200 || pendientes() != 1 {
+		t.Errorf("el campo trampa no debe guardar nada: %d, %d pendientes", rec.Code, pendientes())
+	}
+
+	// Hasta 10 pendientes; la 11.ª se descarta y se avisa de que la bandeja está llena
+	for i := 2; i <= 10; i++ {
+		if rec := enviar(fmt.Sprintf("Duda %d", i), "", nil); rec.Code != 200 {
+			t.Fatalf("duda %d: %d", i, rec.Code)
+		}
+	}
+	rec := enviar("La undécima", "Beto", nil)
+	if ok, msg := respuesta(rec); rec.Code != http.StatusConflict || ok || !strings.Contains(msg, "bandeja de dudas está llena") {
+		t.Errorf("la 11.ª: %d %v %q", rec.Code, ok, msg)
+	}
+	if n := pendientes(); n != 10 {
+		t.Errorf("hay %d pendientes, quiero 10", n)
+	}
+
+	// El admin las ve, y al resolver una deja sitio
+	cuerpo := get(h, "/admin", ck).Body.String()
+	if !strings.Contains(cuerpo, "Dudas de la mesa · 10 de 10") || !strings.Contains(cuerpo, "La bandeja está llena") ||
+		!strings.Contains(cuerpo, "¿El daño de comandante cuenta con infectar?") {
+		t.Error("el panel de admin no muestra las dudas")
+	}
+	var id int
+	d.QueryRow(`SELECT id FROM dudas ORDER BY id LIMIT 1`).Scan(&id)
+	if rec := post(h, fmt.Sprintf("/admin/duda/%d/resolver", id), url.Values{}, ck); rec.Code != http.StatusFound {
+		t.Fatalf("resolver: %d", rec.Code)
+	}
+	if rec := enviar("Ahora sí cabe", "", nil); rec.Code != 200 {
+		t.Errorf("tras resolver una debería caber otra: %d", rec.Code)
+	}
+	if rec := post(h, fmt.Sprintf("/admin/duda/%d/borrar", id), url.Values{}, ck); rec.Code != http.StatusFound || contar(t, d, `SELECT COUNT(*) FROM dudas WHERE id = $1`, id) != 0 {
+		t.Errorf("borrar: %d", rec.Code)
+	}
+	if rec := post(h, "/admin/duda/99999/borrar", url.Values{}, ck); rec.Code != http.StatusNotFound {
+		t.Errorf("borrar una duda que no existe: %d, quiero 404", rec.Code)
+	}
+	// Sin JavaScript (sin Accept JSON) se vuelve al reglamento
+	req := httptest.NewRequest("POST", "/reglamento/duda", strings.NewReader(url.Values{"texto": {"x"}}.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	if rec := pedir(h, req); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/reglamento" {
+		t.Errorf("sin JavaScript: %d %q", rec.Code, rec.Header().Get("Location"))
+	}
+	// Farewell también las borra
+	if err := db.ResetearTodo(d); err != nil {
+		t.Fatal(err)
+	}
+	if n := contar(t, d, `SELECT COUNT(*) FROM dudas`); n != 0 {
+		t.Errorf("ResetearTodo deja %d dudas", n)
 	}
 }
 

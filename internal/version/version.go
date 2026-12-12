@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.39.0"
+const Version = "1.40.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,15 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.40.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Reglamento: botón «Enviar una duda» para mandar una pregunta de reglas desde la mesa, con tu nombre si quieres. Si una búsqueda no encuentra nada, se puede enviar como duda. Caben 10 pendientes: con la bandeja llena, la nueva se descarta y se avisa",
+				"Admin: las dudas recibidas, para marcarlas como resueltas o borrarlas. Las respuestas llegarán como escenarios en la siguiente tanda del reglamento",
+				"Reglamento: «Hazte un test», rondas de 10 escenarios al azar. Piensas la respuesta, ves la solución y marcas si acertaste; al final, tu puntuación, tu mejor marca y los escenarios para repasar",
+			},
+		},
 		{
 			Version: "1.39.0",
 			Fecha:   "2026-12-12",

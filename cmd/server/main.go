@@ -100,6 +100,7 @@ func nuevoRouter(h *handlers.AppHandlers) http.Handler {
 	mux.HandleFunc("GET /commander", h.Commander)
 	mux.HandleFunc("GET /proximo-draft.ics", h.ProximoDraftICS)
 	mux.HandleFunc("GET /reglamento", h.Reglamento)
+	mux.HandleFunc("POST /reglamento/duda", h.EnviarDuda)
 	mux.HandleFunc("GET /healthz", h.Healthz)
 	mux.HandleFunc("GET /version", h.Version)
 
@@ -141,6 +142,8 @@ func nuevoRouter(h *handlers.AppHandlers) http.Handler {
 	mux.HandleFunc("POST /admin/keepalive", handlers.MiddlewareAdmin(h.AdminKeepAlive))
 	mux.HandleFunc("POST /admin/proximo", handlers.MiddlewareAdmin(h.AdminGuardarProximo))
 	mux.HandleFunc("POST /admin/proximo/borrar", handlers.MiddlewareAdmin(h.AdminBorrarProximo))
+	mux.HandleFunc("POST /admin/duda/{id}/resolver", handlers.MiddlewareAdmin(h.AdminResolverDuda))
+	mux.HandleFunc("POST /admin/duda/{id}/borrar", handlers.MiddlewareAdmin(h.AdminBorrarDuda))
 
 	return comprimir(mux)
 }

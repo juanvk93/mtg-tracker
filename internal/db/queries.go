@@ -250,9 +250,57 @@ func ResetearTodo(db *sql.DB) error {
 	// TRUNCATE con CASCADE borra todas las tablas dependientes y reinicia los SERIAL.
 	// PostgreSQL admite múltiples tablas en un solo TRUNCATE.
 	_, err := db.Exec(`TRUNCATE TABLE 
-		colores_jugados, victorias, resultados, sesiones, temporadas, jugadores, proximo_draft 
+		colores_jugados, victorias, resultados, sesiones, temporadas, jugadores, proximo_draft, dudas 
 		RESTART IDENTITY CASCADE`)
 	return err
+}
+
+// ========== DUDAS DE LA MESA ==========
+
+// MaxDudasPendientes es cuántas dudas sin resolver caben en la bandeja (decisión del
+// usuario): con la bandeja llena, una duda nueva se descarta.
+const MaxDudasPendientes = 10
+
+// CrearDuda guarda una duda si caben (menos de MaxDudasPendientes sin resolver). La
+// comprobación va en la misma sentencia que el INSERT. Devuelve false si la bandeja está llena.
+func CrearDuda(db *sql.DB, texto, autor string) (bool, error) {
+	res, err := db.Exec(`INSERT INTO dudas (texto, autor)
+		SELECT $1, $2 WHERE (SELECT COUNT(*) FROM dudas WHERE NOT resuelta) < $3`, texto, autor, MaxDudasPendientes)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1, err
+}
+
+// ObtenerDudas devuelve las dudas: primero las pendientes (de la más antigua a la más
+// nueva) y luego las resueltas (de la más nueva a la más antigua).
+func ObtenerDudas(db *sql.DB) ([]models.Duda, error) {
+	rows, err := db.Query(`SELECT id, texto, autor, creada, resuelta FROM dudas
+		ORDER BY resuelta, CASE WHEN resuelta THEN -EXTRACT(EPOCH FROM creada) ELSE EXTRACT(EPOCH FROM creada) END, id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var dudas []models.Duda
+	for rows.Next() {
+		var d models.Duda
+		if err := rows.Scan(&d.ID, &d.Texto, &d.Autor, &d.Creada, &d.Resuelta); err != nil {
+			return nil, err
+		}
+		dudas = append(dudas, d)
+	}
+	return dudas, rows.Err()
+}
+
+// ResolverDuda marca una duda como resuelta (deja sitio en la bandeja).
+func ResolverDuda(db *sql.DB, id int) error {
+	return unaFila(db.Exec(`UPDATE dudas SET resuelta = true WHERE id = $1`, id))
+}
+
+// BorrarDuda borra una duda.
+func BorrarDuda(db *sql.DB, id int) error {
+	return unaFila(db.Exec(`DELETE FROM dudas WHERE id = $1`, id))
 }
 
 // ========== PRÓXIMO DRAFT ==========

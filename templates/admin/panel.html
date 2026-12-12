@@ -48,6 +48,44 @@
       {{end}}
     </div>
 
+    <!-- Dudas de la mesa enviadas desde el reglamento (handlers/dudas.go) -->
+    <div class="card" id="dudas">
+      <div class="section-title">Dudas de la mesa · {{len .DudasPendientes}} de {{.MaxDudas}}</div>
+      {{if not .DudasPendientes}}
+      <p style="font-size:12px;color:var(--text-muted);line-height:1.5">No hay dudas pendientes. Se envían desde el reglamento; caben {{.MaxDudas}} sin resolver.</p>
+      {{else}}
+      {{if ge (len .DudasPendientes) .MaxDudas}}<p class="duda-llena">La bandeja está llena: las dudas nuevas se descartan hasta que resuelvas o borres alguna.</p>{{end}}
+      <ul class="dudas-lista">
+        {{range .DudasPendientes}}
+        <li class="duda">
+          <p class="duda-texto">{{.Texto}}</p>
+          <div class="duda-meta">{{if .Autor}}{{.Autor}} · {{end}}{{formatFechaCorta .Creada}}</div>
+          <div class="duda-acciones">
+            <form method="POST" action="/admin/duda/{{.ID}}/resolver"><button type="submit" class="btn btn-secondary btn-sm">✓ Resuelta</button></form>
+            <form method="POST" action="/admin/duda/{{.ID}}/borrar"><button type="submit" class="btn btn-secondary btn-sm">Borrar</button></form>
+          </div>
+        </li>
+        {{end}}
+      </ul>
+      {{end}}
+      {{if .DudasResueltas}}
+      <details class="dudas-resueltas">
+        <summary>Resueltas ({{len .DudasResueltas}})</summary>
+        <ul class="dudas-lista">
+          {{range .DudasResueltas}}
+          <li class="duda resuelta">
+            <p class="duda-texto">{{.Texto}}</p>
+            <div class="duda-meta">{{if .Autor}}{{.Autor}} · {{end}}{{formatFechaCorta .Creada}}</div>
+            <div class="duda-acciones">
+              <form method="POST" action="/admin/duda/{{.ID}}/borrar"><button type="submit" class="btn btn-secondary btn-sm">Borrar</button></form>
+            </div>
+          </li>
+          {{end}}
+        </ul>
+      </details>
+      {{end}}
+    </div>
+
     <!-- Próximo draft: sale en la portada con cuenta atrás y se puede añadir al calendario -->
     <div class="card">
       <div class="section-title">Próximo draft</div>

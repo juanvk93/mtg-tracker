@@ -91,6 +91,15 @@ func aplicarEsquema(db *sql.DB) error {
 			id     INTEGER PRIMARY KEY CHECK (id = 1),
 			cuando TIMESTAMP NOT NULL
 		)`,
+		// Dudas de la mesa que se envían desde el reglamento (como mucho MaxDudasPendientes sin
+		// resolver); el admin las revisa y acaban como escenarios en la siguiente tanda
+		`CREATE TABLE IF NOT EXISTS dudas (
+			id       SERIAL PRIMARY KEY,
+			texto    TEXT NOT NULL,
+			autor    TEXT NOT NULL DEFAULT '',
+			creada   TIMESTAMPTZ NOT NULL DEFAULT now(),
+			resuelta BOOLEAN NOT NULL DEFAULT false
+		)`,
 		// Migraciones idempotentes de columnas añadidas después (pgx admite ADD COLUMN IF NOT EXISTS)
 		`ALTER TABLE jugadores ADD COLUMN IF NOT EXISTS activo BOOLEAN NOT NULL DEFAULT true`,
 		`ALTER TABLE resultados ADD COLUMN IF NOT EXISTS notas TEXT NOT NULL DEFAULT ''`,

@@ -31,6 +31,15 @@ type Sesion struct {
 	EnfrentamientoUnico bool
 }
 
+// Duda es una duda de reglas enviada desde el reglamento para revisarla en el admin.
+type Duda struct {
+	ID       int
+	Texto    string
+	Autor    string // opcional
+	Creada   time.Time
+	Resuelta bool
+}
+
 // Jugador representa un participante del grupo
 type Jugador struct {
 	ID     int

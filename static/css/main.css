@@ -2363,3 +2363,53 @@ button.cmd-chip { cursor: pointer; }
   .rg-carta-cuerpo { flex-direction: column; align-items: stretch; }
   .rg-carta-imgs { width: min(260px, 75%); align-self: center; }
 }
+
+/* Dudas de la mesa (admin) */
+.dudas-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.duda { padding: 10px 12px; border-radius: var(--radius-sm); border: 0.5px solid var(--border); background: var(--bg-surface); }
+.duda.resuelta { opacity: 0.7; }
+.duda-texto { margin: 0; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
+.duda-meta { margin-top: 4px; font-size: 11px; color: var(--text-faint); }
+.duda-acciones { display: flex; gap: 6px; margin-top: 8px; }
+.duda-llena { margin-bottom: 8px; font-size: 12px; font-weight: 600; color: #e0785a; }
+.dudas-resueltas { margin-top: 10px; }
+.dudas-resueltas summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+
+/* Reglamento: botones de la cabecera, enviar una duda y test de reglas */
+.rg-acciones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.rg-duda { margin-bottom: 1rem; }
+.rg-duda[hidden] { display: none; }
+.rg-duda-nota { font-size: 12px; color: var(--text-muted); margin: -0.25rem 0 0.75rem; }
+.rg-duda textarea { resize: vertical; min-height: 70px; margin-bottom: 0.6rem; }
+.rg-duda input.form-input { margin-bottom: 0.6rem; }
+.rg-trampa { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.rg-duda-botones { display: flex; gap: 8px; }
+.rg-duda-estado { margin-top: 0.6rem; font-size: 13px; color: var(--text-muted); }
+.rg-duda-estado:empty { display: none; }
+.rg-duda-estado.ok { color: #5aba7a; }
+.rg-duda-estado.error { color: #e0785a; }
+body.rg-test-abierto { overflow: hidden; }
+.rg-test {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+.rg-test[hidden] { display: none; }
+.rg-test-caja {
+  width: min(640px, 100%); max-height: min(88vh, 88dvh); display: flex; flex-direction: column;
+  border-radius: var(--radius); border: 0.5px solid var(--border-hover); background: var(--bg-card); box-shadow: var(--shadow-hover);
+}
+.rg-test-cab { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 0.5px solid var(--border); }
+.rg-test-titulo { font-weight: 700; color: var(--text); }
+.rg-test-progreso { margin-left: auto; font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.rg-test-cerrar { width: 32px; height: 32px; border-radius: 50%; border: 0.5px solid var(--border); background: var(--bg-surface); color: var(--text-muted); cursor: pointer; }
+.rg-test-cuerpo { padding: 16px; overflow-y: auto; }
+.rg-test-pregunta { margin: 8px 0 14px; font-size: 17px; font-weight: 600; line-height: 1.45; color: var(--text); }
+.rg-test-solucion { margin-bottom: 14px; padding: 12px; border-radius: var(--radius-sm); background: var(--bg-surface); }
+.rg-test-solucion[hidden] { display: none; }
+.rg-test-resumen { display: block; margin-bottom: 8px; font-size: 14px; line-height: 1.55; color: var(--text); }
+.rg-test-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.rg-test-nota { font-family: var(--font-display); font-size: 44px; font-weight: 700; text-align: center; color: var(--oro); }
+.rg-test-valoracion { text-align: center; font-size: 15px; color: var(--text); }
+.rg-test-marca { text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+.rg-test .rg-rel { margin-bottom: 14px; }

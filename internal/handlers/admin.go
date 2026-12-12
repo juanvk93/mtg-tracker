@@ -156,6 +156,19 @@ func (a *AppHandlers) AdminPanel(w http.ResponseWriter, r *http.Request) {
 		log.Println("Error al leer el próximo draft:", err)
 	}
 
+	dudas, err := db.ObtenerDudas(a.DB)
+	if err != nil {
+		log.Println("Error al leer las dudas:", err)
+	}
+	var pendientes, resueltas []models.Duda
+	for _, d := range dudas {
+		if d.Resuelta {
+			resueltas = append(resueltas, d)
+		} else {
+			pendientes = append(pendientes, d)
+		}
+	}
+
 	a.renderizar(w, "panel.html", map[string]interface{}{
 		"Temporadas":      temporadas,
 		"TemporadaActiva": temporada,
@@ -169,6 +182,9 @@ func (a *AppHandlers) AdminPanel(w http.ResponseWriter, r *http.Request) {
 		"HorasDefecto":      horasKeepAliveDefecto,
 		"Proximo":           proximo,
 		"HayProximo":        hayProximo,
+		"DudasPendientes":   pendientes,
+		"DudasResueltas":    resueltas,
+		"MaxDudas":          db.MaxDudasPendientes,
 	})
 }
 

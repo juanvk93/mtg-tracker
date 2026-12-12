@@ -107,6 +107,9 @@ func TestPlantillaReglamento(t *testing.T) {
 		`id="mana-pirexiano"`, `class="ms ms-up ms-cost"`, `<span class="rg-etq">E260</span>`,
 		`id="empalmar"`, `id="estirpe"`, `class="ms ms-2g ms-cost"`, `<span class="rg-etq">E276</span>`,
 		`id="fraccion-de-segundo"`, `id="se-desvanece"`, `<span class="rg-etq">E294</span>`,
+		// Modo «Cartas»: conmutador, panel, módulo y los dos mapas en JSON (como objetos, no texto)
+		`data-modo="cartas"`, `id="rg-cartas"`, `/static/js/cartas.js?v=`,
+		`var CLAVES = {"`, `"miracle":{"id":"milagro","nombre":"Milagro"}`, `var SIMBOLOS = {"`,
 	} {
 		if !strings.Contains(html, quiero) {
 			t.Errorf("reglamento.html no contiene %q", quiero)

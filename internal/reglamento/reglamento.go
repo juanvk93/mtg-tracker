@@ -20,6 +20,7 @@
 package reglamento
 
 import (
+	"encoding/json"
 	"html/template"
 	"regexp"
 	"sort"
@@ -255,6 +256,45 @@ type PaginaVista struct {
 	Total         int
 	VersionReglas string
 	VersionMTR    string
+	// Para la consulta de cartas (static/js/cartas.js): de palabra clave a ficha y de
+	// símbolo a icono, en JSON para el <script> de la página
+	ClavesJSON   template.JS
+	SimbolosJSON template.JS
+}
+
+// EnlaceFicha es la ficha a la que lleva una palabra clave de una carta.
+type EnlaceFicha struct {
+	ID     string `json:"id"`
+	Nombre string `json:"nombre"`
+}
+
+// PalabrasClave relaciona cada palabra clave, normalizada como Normalizar, con su ficha. Las
+// cartas de Scryfall traen sus palabras clave en inglés (keywords: «Miracle», «Level Up»),
+// así que vale el nombre en inglés de cada ficha y, si no lo pisa, cualquiera de sus alias.
+// No entran los escenarios ni las fichas de draft (no son palabras clave de cartas).
+func PalabrasClave() map[string]EnlaceFicha {
+	m := map[string]EnlaceFicha{}
+	vale := func(e Entrada) bool { return e.Tipo != Escenario && e.Tipo != Draft }
+	for _, e := range contenido {
+		if k := Normalizar(e.Ingles); vale(e) && k != "" {
+			if _, ya := m[k]; !ya {
+				m[k] = EnlaceFicha{ID: e.ID, Nombre: e.Nombre}
+			}
+		}
+	}
+	for _, e := range contenido {
+		if !vale(e) {
+			continue
+		}
+		for _, a := range e.Alias {
+			if k := Normalizar(a); k != "" {
+				if _, ya := m[k]; !ya {
+					m[k] = EnlaceFicha{ID: e.ID, Nombre: e.Nombre}
+				}
+			}
+		}
+	}
+	return m
 }
 
 var pagina = sync.OnceValue(construirPagina)
@@ -276,6 +316,11 @@ func construirPagina() PaginaVista {
 		porID[e.ID] = e
 	}
 	p := PaginaVista{VersionReglas: VersionReglas, VersionMTR: VersionMTR}
+	// json.Marshal escapa <, > y &, así que es seguro dentro de un <script>
+	claves, _ := json.Marshal(PalabrasClave())
+	p.ClavesJSON = template.JS(claves)
+	sims, _ := json.Marshal(simbolos)
+	p.SimbolosJSON = template.JS(sims)
 	for _, t := range Tipos {
 		g := Grupo{Tipo: t.Tipo, Titulo: t.Titulo, Descripcion: t.Descripcion}
 		for _, e := range contenido {

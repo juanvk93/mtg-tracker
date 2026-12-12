@@ -20,16 +20,29 @@
 
 <div id="rg-ancla"></div>
 <div class="rg-buscador">
+  <div class="rg-fila">
+  <div class="rg-modos" role="group" aria-label="Qué buscar">
+    <button type="button" class="rg-modo activo" data-modo="reglas" aria-pressed="true">Reglas</button>
+    <button type="button" class="rg-modo" data-modo="cartas" aria-pressed="false">Cartas</button>
+  </div>
   <label class="rg-caja">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
     <input type="search" id="rg-q" class="rg-input" placeholder="Busca: arrolla, trample, scry…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar en el reglamento">
   </label>
+  </div>
   <div class="rg-filtros" role="group" aria-label="Filtrar por tipo">
     <button type="button" class="rg-chip activo" data-tipo="todo" aria-pressed="true">Todo <span class="rg-chip-n">{{.Total}}</span></button>
     {{- range .Grupos}}
     <button type="button" class="rg-chip" data-tipo="{{.Tipo}}" aria-pressed="false">{{.Titulo}} <span class="rg-chip-n">{{len .Fichas}}</span></button>
     {{- end}}
   </div>
+</div>
+
+<!-- Modo «Cartas»: consulta a Scryfall desde el navegador (static/js/cartas.js) -->
+<div id="rg-cartas" class="rg-cartas" hidden>
+  <p id="rg-cartas-estado" class="rg-cartas-estado" aria-live="polite"></p>
+  <ul id="rg-cartas-lista" class="rg-cartas-lista"></ul>
+  <article id="rg-carta" class="rg-carta" hidden></article>
 </div>
 
 <p id="rg-info" class="rg-info" aria-live="polite"></p>
@@ -95,8 +108,13 @@
 
 </main>
 <script src="/static/js/main.js?v={{appVersion}}"></script>
+<script src="/static/js/cartas.js?v={{appVersion}}"></script>
 <script>
 (function () {
+  // De palabra clave (en inglés, normalizada) a ficha, y de símbolo a icono: los genera Go
+  // (reglamento.PalabrasClave y reglamento.simbolos)
+  var CLAVES = {{.ClavesJSON}};
+  var SIMBOLOS = {{.SimbolosJSON}};
   var input = document.getElementById('rg-q');
   var info = document.getElementById('rg-info');
   var vacio = document.getElementById('rg-vacio');
@@ -110,6 +128,262 @@
   });
   var tipo = 'todo';
   var destino = null;
+  var modo = 'reglas';
+
+  // ===== Modo «Cartas»: consulta a Scryfall desde el navegador =====
+  var C = window.MTGCartas;
+  var botonesModo = [].slice.call(document.querySelectorAll('.rg-modo'));
+  var filtros = document.querySelector('.rg-filtros');
+  var pie = document.querySelector('.rg-pie');
+  var panelCartas = document.getElementById('rg-cartas');
+  var estadoCartas = document.getElementById('rg-cartas-estado');
+  var listaCartas = document.getElementById('rg-cartas-lista');
+  var fichaCarta = document.getElementById('rg-carta');
+  var API = 'https://api.scryfall.com/cards/search?';
+  var tBusca = null, control = null, avisoLista = '';
+
+  function ponerModo(m) {
+    modo = m;
+    var cartas = m === 'cartas';
+    botonesModo.forEach(function (b) {
+      var on = b.dataset.modo === m;
+      b.classList.toggle('activo', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    filtros.hidden = cartas;
+    panelCartas.hidden = !cartas;
+    pie.hidden = cartas;
+    input.placeholder = cartas ? 'Busca una carta: rogar, lightning bolt…' : 'Busca: arrolla, trample, scry…';
+    input.setAttribute('aria-label', cartas ? 'Buscar una carta' : 'Buscar en el reglamento');
+    if (cartas) {
+      grupos.forEach(function (g) { g.el.hidden = true; });
+      info.textContent = '';
+      vacio.hidden = true;
+      buscarCartas();
+    } else {
+      if (control) control.abort();
+      clearTimeout(tBusca);
+      aplicar();
+    }
+  }
+  botonesModo.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.modo === modo) return;
+      ponerModo(b.dataset.modo);
+      history.replaceState(null, '', url(''));
+      input.focus();
+    });
+  });
+
+  function avisarCartas(texto) { estadoCartas.textContent = texto; }
+
+  // Una búsqueda de Scryfall; sin resultados responde 404, que aquí es una lista vacía
+  function pedir(q, extra, senal) {
+    var p = new URLSearchParams(Object.assign({ q: q }, extra));
+    return fetch(API + p.toString(), { signal: senal, headers: { Accept: 'application/json' } }).then(function (r) {
+      if (r.status === 404) return { data: [] };
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function error(e) {
+    if (e && e.name === 'AbortError') return;
+    avisarCartas(navigator.onLine === false
+      ? 'Sin conexión: la consulta de cartas necesita internet.'
+      : 'Scryfall no responde ahora mismo. Prueba otra vez en un momento.');
+  }
+  function nuevoControl() {
+    if (control) control.abort();
+    control = new AbortController();
+    return control.signal;
+  }
+
+  // Mientras se escribe: se espera una pausa breve y se busca en español y en inglés a la vez
+  function buscarCartas() {
+    clearTimeout(tBusca);
+    if (control) control.abort();
+    // Sin el módulo (sin conexión la primera vez) no se puede consultar: se avisa y ya
+    if (!C) { avisarCartas('Sin conexión: la consulta de cartas necesita internet.'); return; }
+    fichaCarta.hidden = true;
+    listaCartas.hidden = false;
+    var cs = C.consultas(input.value);
+    if (!cs) {
+      listaCartas.textContent = '';
+      avisarCartas(input.value.trim() ? 'Escribe al menos ' + C.MIN_LETRAS + ' letras.' : 'Escribe el nombre de una carta, en español o en inglés.');
+      return;
+    }
+    avisarCartas('Buscando…');
+    tBusca = setTimeout(function () {
+      var senal = nuevoControl();
+      var extra = { unique: 'cards', order: 'name' };
+      Promise.all([pedir(cs.es, extra, senal), pedir(cs.en, extra, senal)]).then(function (rs) {
+        var r = C.fusionar(rs[0].data, rs[1].data);
+        pintarLista(r.lista);
+        var q = input.value.trim();
+        avisoLista = r.total === 0 ? 'Ninguna carta con «' + q + '».'
+          : r.total > r.lista.length ? 'Hay ' + r.total + ' cartas: salen las ' + r.lista.length + ' primeras, afina la búsqueda.'
+          : r.total + (r.total === 1 ? ' carta' : ' cartas');
+        avisarCartas(avisoLista);
+      }).catch(error);
+    }, 400);
+  }
+
+  function pintarLista(lista) {
+    listaCartas.textContent = '';
+    lista.forEach(function (item) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rg-cartas-res';
+      var n = document.createElement('span');
+      n.className = 'rg-cartas-nombre';
+      n.textContent = item.nombre;
+      b.appendChild(n);
+      if (item.ingles !== item.nombre) {
+        var en = document.createElement('span');
+        en.className = 'rg-en';
+        en.lang = 'en';
+        en.textContent = item.ingles;
+        b.appendChild(en);
+      }
+      b.addEventListener('click', function () { abrirCarta(item); });
+      li.appendChild(b);
+      listaCartas.appendChild(li);
+    });
+  }
+
+  // Pinta un texto de carta: los símbolos con su icono y los saltos de línea
+  function pintarTexto(el, texto) {
+    C.trocear(texto, SIMBOLOS).forEach(function (t) {
+      if (t.tipo === 'salto') { el.appendChild(document.createElement('br')); return; }
+      if (t.tipo === 'texto') { el.appendChild(document.createTextNode(t.valor)); return; }
+      var s = document.createElement('span');
+      s.className = 'rg-sim';
+      var i = document.createElement('i');
+      i.className = 'ms ' + t.clase + ' ms-cost';
+      i.setAttribute('role', 'img');
+      i.setAttribute('aria-label', t.etiqueta);
+      s.appendChild(i);
+      el.appendChild(s);
+    });
+    return el;
+  }
+  function elemento(etiqueta, clase, texto) {
+    var e = document.createElement(etiqueta);
+    if (clase) e.className = clase;
+    if (texto) e.textContent = texto;
+    return e;
+  }
+  function seccion(titulo, texto, ingles) {
+    var d = elemento('div', 'rg-sec');
+    d.appendChild(elemento('span', 'rg-sec-tit', titulo));
+    var p = pintarTexto(elemento('p'), texto);
+    if (ingles) p.lang = 'en';
+    d.appendChild(p);
+    return d;
+  }
+
+  // Al elegir una carta: su impresión en español más reciente con texto (si no hay, la que
+  // ya tenemos) y sus rulings de Wizards
+  function abrirCarta(item) {
+    var senal = nuevoControl();
+    avisarCartas('Cargando «' + item.nombre + '»…');
+    pedir('oracleid:' + item.clave + ' lang:es', { unique: 'prints', order: 'released', dir: 'desc' }, senal).then(function (r) {
+      var carta = C.elegirImpresion(r.data) || item.carta;
+      var conEs = !!C.elegirImpresion(r.data);
+      var rulings = carta.rulings_uri
+        ? fetch(carta.rulings_uri, { signal: senal, headers: { Accept: 'application/json' } }).then(function (x) { return x.ok ? x.json() : { data: [] }; })
+        : Promise.resolve({ data: [] });
+      return rulings.then(function (rr) { pintarCarta(carta, conEs, C.rulingsOficiales(rr.data)); });
+    }).catch(error);
+  }
+
+  function pintarCarta(carta, conEs, rulings) {
+    fichaCarta.textContent = '';
+    var volver = elemento('button', 'rg-carta-volver', '← Resultados');
+    volver.type = 'button';
+    volver.addEventListener('click', function () {
+      fichaCarta.hidden = true;
+      listaCartas.hidden = false;
+      avisarCartas(avisoLista);
+      subirAResultados();
+    });
+    fichaCarta.appendChild(volver);
+
+    var cuerpo = elemento('div', 'rg-carta-cuerpo');
+    var imgs = C.imagenes(carta);
+    if (imgs.length) {
+      var caja = elemento('div', 'rg-carta-imgs');
+      imgs.forEach(function (src, i) {
+        var img = document.createElement('img');
+        img.src = src;
+        img.loading = 'lazy';
+        img.alt = 'Imagen de ' + (C.caras(carta)[i] || C.caras(carta)[0]).nombre;
+        caja.appendChild(img);
+      });
+      cuerpo.appendChild(caja);
+    }
+    var datos = elemento('div', 'rg-carta-info');
+    C.caras(carta).forEach(function (f) {
+      var cab = elemento('div', 'rg-carta-cab');
+      cab.appendChild(elemento('h2', 'rg-carta-nombre', f.nombre));
+      if (f.coste) cab.appendChild(pintarTexto(elemento('span', 'rg-carta-coste'), f.coste));
+      datos.appendChild(cab);
+      if (f.ingles !== f.nombre) {
+        var en = elemento('div', 'rg-en', f.ingles);
+        en.lang = 'en';
+        datos.appendChild(en);
+      }
+      if (f.tipo) datos.appendChild(elemento('div', 'rg-carta-tipo', f.tipo));
+      if (f.texto) datos.appendChild(seccion('En español', f.texto, false));
+      if (f.oracle) datos.appendChild(seccion('Texto oficial actualizado (Oracle, en inglés)', f.oracle, true));
+    });
+    if (!conEs) datos.appendChild(elemento('p', 'rg-carta-nota', 'Scryfall no tiene el texto en español de esta carta: sale solo en inglés.'));
+
+    var fichas = C.mecanicas(carta.keywords, CLAVES);
+    if (fichas.length) {
+      var rel = elemento('div', 'rg-rel');
+      rel.appendChild(elemento('span', 'rg-sec-tit', 'En el reglamento'));
+      fichas.forEach(function (f) {
+        var a = elemento('a', 'rg-rel-a', f.nombre);
+        a.href = '#' + f.id;
+        rel.appendChild(a);
+      });
+      datos.appendChild(rel);
+    }
+
+    if (rulings.length) {
+      var det = elemento('details', 'rg-carta-rulings');
+      det.open = rulings.length <= 4;
+      det.appendChild(elemento('summary', '', 'Rulings oficiales de Wizards (en inglés) · ' + rulings.length));
+      var ul = elemento('ul');
+      rulings.forEach(function (r) {
+        var li = elemento('li');
+        li.lang = 'en';
+        li.appendChild(elemento('time', 'rg-carta-fecha', r.published_at));
+        pintarTexto(li, ' ' + r.comment);
+        ul.appendChild(li);
+      });
+      det.appendChild(ul);
+      datos.appendChild(det);
+    }
+
+    var fuente = elemento('p', 'rg-carta-fuente', 'Datos e imagen de ');
+    var sf = elemento('a', '', 'Scryfall');
+    sf.href = carta.scryfall_uri || 'https://scryfall.com';
+    sf.target = '_blank';
+    sf.rel = 'noopener';
+    fuente.appendChild(sf);
+    fuente.appendChild(document.createTextNode('. Los rulings son de Wizards of the Coast.'));
+    datos.appendChild(fuente);
+
+    cuerpo.appendChild(datos);
+    fichaCarta.appendChild(cuerpo);
+    listaCartas.hidden = true;
+    fichaCarta.hidden = false;
+    avisarCartas('');
+    subirAResultados();
+  }
 
   // Igual que reglamento.Normalizar (Go): minúsculas, sin acentos ni ñ, y todo lo que no
   // sea letra o cifra pasa a ser un espacio. data-clave y data-texto ya vienen así.
@@ -168,8 +442,10 @@
     });
   }
   function url(hash) {
-    var q = input.value.trim();
-    return location.pathname + (q ? '?q=' + encodeURIComponent(q) : '') + (hash ? '#' + hash : '');
+    var q = input.value.trim(), params = [];
+    if (modo === 'cartas') params.push('modo=cartas');
+    if (q) params.push('q=' + encodeURIComponent(q));
+    return location.pathname + (params.length ? '?' + params.join('&') : '') + (hash ? '#' + hash : '');
   }
   // Si has bajado por la página, vuelve al principio de los resultados (el buscador se queda fijo)
   function subirAResultados() {
@@ -178,12 +454,17 @@
   }
 
   input.addEventListener('input', function () {
-    aplicar();
+    if (modo === 'cartas') buscarCartas();
+    else aplicar();
     history.replaceState(null, '', url(''));
     subirAResultados();
   });
   input.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && input.value) { input.value = ''; aplicar(); history.replaceState(null, '', url('')); }
+    if (e.key === 'Escape' && input.value) {
+      input.value = '';
+      if (modo === 'cartas') buscarCartas(); else aplicar();
+      history.replaceState(null, '', url(''));
+    }
     if (e.key === 'Enter') input.blur(); // en el móvil, cierra el teclado para ver los resultados
   });
   chips.forEach(function (c) {
@@ -194,6 +475,7 @@
   function irA(id, apilar) {
     var f = document.getElementById(id);
     if (!f || !f.classList.contains('rg-ficha')) return;
+    if (modo === 'cartas') { input.value = ''; ponerModo('reglas'); }
     if (f.hidden) { input.value = ''; tipo = 'todo'; marcarChips(); aplicar(); }
     if (apilar) history.pushState(null, '', url(id));
     f.open = true;
@@ -212,9 +494,11 @@
     if (location.hash) irA(decodeURIComponent(location.hash.slice(1)), false);
   });
 
-  var q0 = new URLSearchParams(location.search).get('q');
+  var params0 = new URLSearchParams(location.search);
+  var q0 = params0.get('q');
   if (q0) input.value = q0;
-  aplicar();
+  if (params0.get('modo') === 'cartas') ponerModo('cartas');
+  else aplicar();
   if (location.hash) {
     irA(decodeURIComponent(location.hash.slice(1)), false);
     // Las fuentes web cambian la altura de la página al cargar: se recoloca al terminar

@@ -4,9 +4,9 @@
 // las páginas que funcionan sin servidor (/vidas, /commander, /dado, /reglamento); nunca el admin.
 // main.css y main.js se piden con ?v=<versión>: al guardar la copia de una versión se
 // borran las de versiones anteriores, y sin conexión vale la de cualquier versión.
-const CACHE = 'mtg-tracker-v6';
+const CACHE = 'mtg-tracker-v7';
 const PAGINAS = ['/vidas', '/commander', '/dado', '/reglamento']; // páginas que funcionan sin servidor
-const PRECACHE = [...PAGINAS, '/static/css/main.css', '/static/js/main.js', '/static/js/commander.js', '/static/icon.svg'];
+const PRECACHE = [...PAGINAS, '/static/css/main.css', '/static/js/main.js', '/static/js/commander.js', '/static/js/cartas.js', '/static/icon.svg'];
 const ESPERA_RED_MS = 4000;
 
 function cacheable(ruta) {

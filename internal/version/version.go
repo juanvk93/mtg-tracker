@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.38.0"
+const Version = "1.39.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,15 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.39.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Reglamento: nuevo modo «Cartas» junto al buscador para consultar cualquier carta por su nombre en español o en inglés, aunque se escriba sin tildes",
+				"De cada carta: su imagen, el texto de su impresión en español más reciente, el texto oficial actualizado en inglés (Oracle) y enlaces a las fichas del reglamento de sus mecánicas",
+				"También sus rulings oficiales de Wizards, en inglés y sin traducir. Los datos vienen de Scryfall, así que este modo necesita conexión",
+			},
+		},
 		{
 			Version: "1.38.0",
 			Fecha:   "2026-12-12",

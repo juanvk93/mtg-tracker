@@ -833,3 +833,42 @@ func TestMecanicasTanda12(t *testing.T) {
 		}
 	}
 }
+
+// TestPalabrasClave: las palabras clave en inglés de las cartas (como las da Scryfall)
+// llevan a su ficha, y cada clave está normalizada y apunta a una ficha que existe.
+func TestPalabrasClave(t *testing.T) {
+	m := PalabrasClave()
+	ids := porID()
+	casos := map[string]string{
+		"Flying": "vuela", "Miracle": "milagro", "Level Up": "subir-de-nivel", "Scry": "adivinar",
+		"Cumulative upkeep": "mantenimiento-acumulativo", "Landfall": "aterrizaje", "Split second": "fraccion-de-segundo",
+		"Shadow": "se-desvanece", "Typecycling": "ciclo", "Umbra armor": "armadura-umbra", "Start your engines!": "enciende-el-motor",
+	}
+	for kw, id := range casos {
+		if got := m[Normalizar(kw)].ID; got != id {
+			t.Errorf("%q lleva a %q, quiero %q", kw, got, id)
+		}
+	}
+	for k, e := range m {
+		if k != Normalizar(k) {
+			t.Errorf("clave sin normalizar: %q", k)
+		}
+		f, ok := ids[e.ID]
+		if !ok || f.Nombre != e.Nombre || f.Tipo == Escenario || f.Tipo == Draft {
+			t.Errorf("%q apunta a %q, que no es una ficha válida", k, e.ID)
+		}
+	}
+	// El nombre en inglés de una ficha gana a los alias de otra
+	for _, e := range contenido {
+		if e.Tipo != Escenario && e.Tipo != Draft && e.Ingles != "" {
+			if got := m[Normalizar(e.Ingles)]; got.ID == "" {
+				t.Errorf("falta la clave de %q (%s)", e.Ingles, e.ID)
+			}
+		}
+	}
+	p := Pagina()
+	if !strings.Contains(string(p.ClavesJSON), `"miracle":{"id":"milagro","nombre":"Milagro"}`) ||
+		!strings.Contains(string(p.SimbolosJSON), `"T":["ms-tap","girar"]`) {
+		t.Error("la página no lleva los mapas de palabras clave y símbolos en JSON")
+	}
+}

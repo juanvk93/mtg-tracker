@@ -60,8 +60,8 @@ jobs:
       - name: Tests
         run: go test ./...
 
-      - name: Tests de JavaScript (contador de Commander y cuenta atrás del próximo draft)
-        run: node --test tests/js/commander.test.js tests/js/proximo.test.js
+      - name: Tests de JavaScript (Commander, cuenta atrás del próximo draft y consulta de cartas)
+        run: node --test tests/js/commander.test.js tests/js/proximo.test.js tests/js/cartas.test.js
 
       - name: Build (igual que el Dockerfile)
         run: CGO_ENABLED=0 go build -o /dev/null ./cmd/server

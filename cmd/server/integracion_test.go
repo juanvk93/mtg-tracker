@@ -177,6 +177,7 @@ func TestIntegracionPaginasPublicas(t *testing.T) {
 		{"/reglamento?q=miracle", 200, []string{`id="milagro"`}, nil},
 		{"/reglamento?q=splice", 200, []string{`id="empalmar"`}, nil},
 		{"/reglamento?q=split+second", 200, []string{`id="fraccion-de-segundo"`}, nil},
+		{"/reglamento?modo=cartas&q=rogar", 200, []string{`data-modo="cartas"`, `id="rg-cartas"`, `/static/js/cartas.js?v=`}, nil},
 		{"/vidas", 200, []string{`href="/commander"`}, nil},
 		{"/commander", 200, []string{`id="cmd-tpl"`, `/static/js/commander.js?v=`, `href="/vidas"`}, nil},
 		{"/healthz", 200, []string{"ok"}, nil},

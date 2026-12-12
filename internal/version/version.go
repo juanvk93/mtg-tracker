@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.26.0"
+const Version = "1.27.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,18 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.27.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Reglamento: nuevo grupo Commander con el comandante, el mazo de 100 cartas, la identidad de color, el impuesto y el daño de comandante, las partidas multijugador y el Commander Draft",
+				"Mecánicas de las colecciones de 2019 y 2020: Camarada, Compañero, Insurgencia, Espectáculo, Ultratumba, Replicar, Tesón, Constelación y Adenda",
+				"Conceptos nuevos: Planeswalker, devoción, grupo, cartas modales de dos caras, contadores de habilidad y monarca",
+				"30 escenarios nuevos: copias de hechizos, efectos de reemplazo, intercambio de fuerza y resistencia, planeswalkers y dudas típicas de Commander",
+				"Los símbolos de maná híbrido, como {R/G}, se pintan como en las cartas",
+				"Revisión completa del reglamento contra las reglas oficiales: se corrigen 20 imprecisiones, como girar una criatura atacante para convocar, a quién ataca una criatura incitada o cuándo se calcula X en descenso abismal",
+			},
+		},
 		{
 			Version: "1.26.0",
 			Fecha:   "2026-12-12",

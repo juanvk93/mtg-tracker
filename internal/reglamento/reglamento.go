@@ -42,6 +42,7 @@ const (
 	PalabraHabilidad Tipo = "palabra"   // palabra de habilidad (207.2c): sin reglas propias
 	Concepto         Tipo = "concepto"  // término general de las reglas
 	Draft            Tipo = "draft"     // regla propia del draft (sobre todo de las MTR)
+	Commander        Tipo = "commander" // formato Commander y partidas multijugador (903, 800-806)
 	Escenario        Tipo = "escenario" // situación dudosa con su solución
 )
 
@@ -57,6 +58,7 @@ var Tipos = []struct {
 	{PalabraHabilidad, "Palabras de habilidad", "Nombres en cursiva que agrupan cartas parecidas: aterrizaje, umbral… No tienen reglas propias."},
 	{Concepto, "Conceptos", "Términos de las reglas que conviene tener claros."},
 	{Draft, "Draft", "Cómo se hace un draft, el mazo, el banquillo y las partidas. Casi todo son reglas de torneo: en casa podéis acordar otra cosa."},
+	{Commander, "Commander", "El formato de 100 cartas con comandante y las partidas multijugador: zona de mando, impuesto y daño de comandante, identidad de color y Commander Draft."},
 	{Escenario, "Escenarios", "Situaciones dudosas en la mesa y en el draft, con su solución."},
 }
 
@@ -175,6 +177,11 @@ var simbolos = map[string][2]string{
 	"0": {"ms-0", "0"}, "1": {"ms-1", "1"}, "2": {"ms-2", "2"}, "3": {"ms-3", "3"},
 	"4": {"ms-4", "4"}, "5": {"ms-5", "5"}, "6": {"ms-6", "6"}, "7": {"ms-7", "7"},
 	"8": {"ms-8", "8"}, "9": {"ms-9", "9"},
+	// Híbridos (107.4): la clase de Mana Font junta las dos letras en el mismo orden
+	"W/U": {"ms-wu", "blanco o azul"}, "W/B": {"ms-wb", "blanco o negro"}, "U/B": {"ms-ub", "azul o negro"},
+	"U/R": {"ms-ur", "azul o rojo"}, "B/R": {"ms-br", "negro o rojo"}, "B/G": {"ms-bg", "negro o verde"},
+	"R/G": {"ms-rg", "rojo o verde"}, "R/W": {"ms-rw", "rojo o blanco"}, "G/W": {"ms-gw", "verde o blanco"},
+	"G/U": {"ms-gu", "verde o azul"},
 }
 
 // Formatear convierte un texto del contenido en HTML seguro: escapa todo y luego marca

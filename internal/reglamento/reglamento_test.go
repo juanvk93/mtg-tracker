@@ -9,13 +9,14 @@ import (
 )
 
 var (
-	reID          = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
-	reIDEscenario = regexp.MustCompile(`^e[1-9][0-9]*$`)
-	reMTR         = `MTR \d+\.\d+|MTR Apéndice B`                                                             // Magic Tournament Rules
-	reReglaCampo  = regexp.MustCompile(`^(\d{3}\.\d+[a-z]?|Glosario|` + reMTR + `)$`)                         // campo Reglas
-	reReglaSola   = regexp.MustCompile(`^(\d{3}\.\d+[a-z]?(–[a-z])?|Glosario|ruling oficial|` + reMTR + `)$`) // referencias en el texto
-	reCarta       = regexp.MustCompile(`^.+ \([A-Z0-9]{3,5}\)$`)
-	reParentesis  = regexp.MustCompile(`\(([^()]*)\)`)
+	reID             = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+	reIDEscenario    = regexp.MustCompile(`^e[1-9][0-9]*$`)
+	reMTR            = `MTR \d+\.\d+|MTR Apéndice B`                                                             // Magic Tournament Rules
+	reReglaCampo     = regexp.MustCompile(`^(\d{3}\.\d+[a-z]?|Glosario|` + reMTR + `)$`)                         // campo Reglas
+	reReglaSola      = regexp.MustCompile(`^(\d{3}\.\d+[a-z]?(–[a-z])?|Glosario|ruling oficial|` + reMTR + `)$`) // referencias en el texto
+	reCarta          = regexp.MustCompile(`^.+ \([A-Z0-9]{3,5}\)$`)
+	reParentesis     = regexp.MustCompile(`\(([^()]*)\)`)
+	reReglaCommander = regexp.MustCompile(`^(903|80\d)\.`)
 )
 
 // textos devuelve todos los textos de una entrada que se muestran en la página.
@@ -38,13 +39,14 @@ func porID() map[string]Entrada {
 
 func TestEntradasBienFormadas(t *testing.T) {
 	vistos := map[string]bool{}
-	primera := map[Tipo]string{Habilidad: "Qué hace", Accion: "Qué hace", PalabraHabilidad: "Qué hace", Concepto: "Qué es", Draft: "Qué es", Escenario: "Solución"}
+	primera := map[Tipo]string{Habilidad: "Qué hace", Accion: "Qué hace", PalabraHabilidad: "Qué hace", Concepto: "Qué es", Draft: "Qué es", Commander: "Qué es", Escenario: "Solución"}
 	titulos := map[Tipo][]string{
 		Habilidad:        {"Qué hace", "Detalles", "Ojo"},
 		Accion:           {"Qué hace", "Detalles", "Ojo"},
 		PalabraHabilidad: {"Qué hace", "Detalles", "Ojo"},
 		Concepto:         {"Qué es", "Cómo funciona", "Detalles", "Ojo"},
 		Draft:            {"Qué es", "Cómo funciona", "Detalles", "Ojo"},
+		Commander:        {"Qué es", "Cómo funciona", "Detalles", "Ojo"},
 		Escenario:        {"Solución", "Por qué"},
 	}
 	for _, e := range contenido {
@@ -110,6 +112,10 @@ func TestEntradasBienFormadas(t *testing.T) {
 		familia := map[Tipo]string{Habilidad: "702.", Accion: "701.", PalabraHabilidad: "207.2c"}[e.Tipo]
 		if familia != "" && !strings.HasPrefix(e.Reglas, familia) {
 			t.Errorf("%q: una %s está en la regla %s…, no en %q", e.ID, e.Tipo, familia, e.Reglas)
+		}
+		// Las fichas de Commander salen de la regla 903 (Commander) o de las 800 (multijugador)
+		if e.Tipo == Commander && !reReglaCommander.MatchString(e.Reglas) {
+			t.Errorf("%q: una ficha de Commander cita primero la regla 903 o una 80x, no %q", e.ID, e.Reglas)
 		}
 		// Método anti-invención: o el nombre sale impreso en una carta (y se guarda cuál), o
 		// sale de un artículo oficial de Wizards en español (colección sin cartas en español
@@ -375,6 +381,16 @@ func TestBuscadorBilingue(t *testing.T) {
 		"nieve": "nevado", "initiative": "iniciativa", "undercity": "iniciativa", "d20": "tirar-un-dado",
 		"dado": "tirar-un-dado", "blood": "sangre", "shield": "contador-de-escudo", "escudo": "contador-de-escudo",
 		"modified": "modificada", "powerstone": "piedra-de-poder",
+		// Tanda 6: Commander y colecciones de 2019-2020
+		"commander tax": "impuesto-de-comandante", "impuesto": "impuesto-de-comandante",
+		"commander damage": "dano-de-comandante", "command zone": "comandante", "zona de mando": "comandante",
+		"color identity": "identidad-de-color", "singleton": "mazo-de-commander", "100 cartas": "mazo-de-commander",
+		"commander draft": "commander-draft", "free for all": "partida-multijugador", "multijugador": "partida-multijugador",
+		"partner": "camarada", "companion": "companero", "riot": "insurgencia", "spectacle": "espectaculo",
+		"afterlife": "ultratumba", "encore": "replicar", "adamant": "teson", "constellation": "constelacion",
+		"addendum": "adenda", "loyalty": "planeswalker", "lealtad": "planeswalker", "devotion": "devocion",
+		"party": "grupo", "mdfc": "carta-modal-de-dos-caras", "keyword counter": "contador-de-habilidad",
+		"contador de volar": "contador-de-habilidad", "monarch": "monarca",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {
@@ -394,7 +410,7 @@ func TestBuscadorBilingue(t *testing.T) {
 }
 
 func TestFormatear(t *testing.T) {
-	got := string(Formatear(`Basta con **1** (702.19b). Paga {2} y {T} o {Q}. (normalmente un color) (702.16b–f) (Glosario, 704.5g). Ver escenario E2. <b> (MTR 7.7) (100.2b, MTR 7.1) (MTR Apéndice B) Obtienes {E}. Paga {S}.`))
+	got := string(Formatear(`Basta con **1** (702.19b). Paga {2} y {T} o {Q}. (normalmente un color) (702.16b–f) (Glosario, 704.5g). Ver escenario E2. <b> (MTR 7.7) (100.2b, MTR 7.1) (MTR Apéndice B) Obtienes {E}. Paga {S}. Híbrido {R/G}.`))
 	for _, quiero := range []string{
 		"<strong>1</strong>",
 		`<span class="rg-ref">(702.19b)</span>`,
@@ -409,6 +425,7 @@ func TestFormatear(t *testing.T) {
 		`<span class="rg-ref">(MTR Apéndice B)</span>`,
 		`<span class="rg-sim"><i class="ms ms-e ms-cost" role="img" aria-label="energía"></i>.</span>`,
 		`<span class="rg-sim"><i class="ms ms-s ms-cost" role="img" aria-label="nevado"></i>.</span>`,
+		`<span class="rg-sim"><i class="ms ms-rg ms-cost" role="img" aria-label="rojo o verde"></i>.</span>`,
 		"(normalmente un color)",
 		"&lt;b&gt;",
 	} {
@@ -590,5 +607,33 @@ func TestMecanicasTanda5(t *testing.T) {
 	// Enlist es «Reclutar» y Recruit es «Alistar»: dos fichas distintas que no deben confundirse
 	if m["reclutar"].Ingles != "Enlist" || m["alistar"].Ingles != "Recruit" {
 		t.Error("reclutar debe ser Enlist y alistar, Recruit")
+	}
+}
+
+// Las fichas de la tanda 6 (Commander y colecciones de 2019-2020) deben estar siempre.
+func TestMecanicasTanda6(t *testing.T) {
+	m := porID()
+	quiero := map[Tipo][]string{
+		Habilidad:        {"camarada", "companero", "insurgencia", "espectaculo", "ultratumba", "replicar"},
+		PalabraHabilidad: {"teson", "constelacion", "adenda"},
+		Concepto:         {"planeswalker", "devocion", "grupo", "carta-modal-de-dos-caras", "contador-de-habilidad", "monarca"},
+		Commander: {"comandante", "mazo-de-commander", "identidad-de-color", "impuesto-de-comandante",
+			"volver-a-la-zona-de-mando", "dano-de-comandante", "commander-draft", "partida-multijugador", "abandonar-la-partida"},
+	}
+	for tipo, ids := range quiero {
+		for _, id := range ids {
+			if e, ok := m[id]; !ok || e.Tipo != tipo {
+				t.Errorf("falta %q (%s)", id, tipo)
+			}
+		}
+	}
+	for i := 139; i <= 168; i++ {
+		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
+			t.Errorf("falta el escenario E%d", i)
+		}
+	}
+	// Partner es «Camarada» y Companion es «Compañero»: dos habilidades distintas
+	if m["camarada"].Ingles != "Partner" || m["companero"].Ingles != "Companion" {
+		t.Error("camarada debe ser Partner y compañero, Companion")
 	}
 }

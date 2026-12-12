@@ -151,6 +151,11 @@ func (a *AppHandlers) AdminPanel(w http.ResponseWriter, r *http.Request) {
 
 	hasta, keepAliveActivo := a.KeepAlive.Hasta()
 
+	proximo, hayProximo, err := db.ObtenerProximoDraft(a.DB)
+	if err != nil {
+		log.Println("Error al leer el próximo draft:", err)
+	}
+
 	a.renderizar(w, "panel.html", map[string]interface{}{
 		"Temporadas":      temporadas,
 		"TemporadaActiva": temporada,
@@ -162,6 +167,8 @@ func (a *AppHandlers) AdminPanel(w http.ResponseWriter, r *http.Request) {
 		"KeepAliveRestante": formatearRestante(time.Until(hasta)),
 		"HorasKeepAlive":    HorasKeepAlive,
 		"HorasDefecto":      horasKeepAliveDefecto,
+		"Proximo":           proximo,
+		"HayProximo":        hayProximo,
 	})
 }
 

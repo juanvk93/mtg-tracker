@@ -250,8 +250,39 @@ func ResetearTodo(db *sql.DB) error {
 	// TRUNCATE con CASCADE borra todas las tablas dependientes y reinicia los SERIAL.
 	// PostgreSQL admite múltiples tablas en un solo TRUNCATE.
 	_, err := db.Exec(`TRUNCATE TABLE 
-		colores_jugados, victorias, resultados, sesiones, temporadas, jugadores 
+		colores_jugados, victorias, resultados, sesiones, temporadas, jugadores, proximo_draft 
 		RESTART IDENTITY CASCADE`)
+	return err
+}
+
+// ========== PRÓXIMO DRAFT ==========
+
+// ObtenerProximoDraft devuelve la fecha y hora del próximo draft, si hay una apuntada. Es la
+// hora de la quedada tal cual (sin zona horaria): el time.Time llega en UTC con esos mismos
+// números, y así hay que mostrarlo (nunca convertirlo a otra zona).
+func ObtenerProximoDraft(db *sql.DB) (time.Time, bool, error) {
+	var cuando time.Time
+	err := db.QueryRow(`SELECT cuando FROM proximo_draft WHERE id = 1`).Scan(&cuando)
+	if err == sql.ErrNoRows {
+		return time.Time{}, false, nil
+	}
+	if err != nil {
+		return time.Time{}, false, err
+	}
+	return cuando, true, nil
+}
+
+// GuardarProximoDraft apunta (o cambia) la fecha y hora del próximo draft. Se guarda como
+// texto para que la base de datos no la convierta de zona horaria.
+func GuardarProximoDraft(db *sql.DB, cuando time.Time) error {
+	_, err := db.Exec(`INSERT INTO proximo_draft (id, cuando) VALUES (1, $1)
+		ON CONFLICT (id) DO UPDATE SET cuando = EXCLUDED.cuando`, cuando.Format("2006-01-02 15:04:00"))
+	return err
+}
+
+// BorrarProximoDraft quita la fecha del próximo draft.
+func BorrarProximoDraft(db *sql.DB) error {
+	_, err := db.Exec(`DELETE FROM proximo_draft WHERE id = 1`)
 	return err
 }
 

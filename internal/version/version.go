@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.36.0"
+const Version = "1.37.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,15 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.37.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Próximo draft: el admin apunta el día y la hora, y la portada lo muestra encima del ranking con una cuenta atrás («Faltan 5 días», «Mañana hay draft» y, ese día, «¡Hoy hay draft!» con lo que falta para empezar). Al día siguiente desaparece sola",
+				"Botón «Añadir al calendario» en la tarjeta del próximo draft, que descarga el evento (.ics)",
+				"La barra de arriba muestra solo el candado para entrar al admin, y la cabecera del ranking ya no tiene el botón «Modo TV» (sigue en el menú del engranaje)",
+			},
+		},
 		{
 			Version: "1.36.0",
 			Fecha:   "2026-12-12",

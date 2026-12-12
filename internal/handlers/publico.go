@@ -40,10 +40,21 @@ func (a *AppHandlers) Inicio(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Próximo draft (se ve aunque aún no haya temporadas), salvo si se mira a propósito una
+	// temporada cerrada
+	proximo, hayProximo, err := db.ObtenerProximoDraft(a.DB)
+	if err != nil {
+		log.Println("Error al leer el próximo draft:", err)
+	}
+
 	temporada, temporadas, ok := a.resolverTemporada(r)
 	if !ok {
 		// No hay ninguna temporada, mostrar página vacía
-		a.renderizar(w, "inicio.html", map[string]interface{}{"SinDatos": true})
+		datos := map[string]interface{}{"SinDatos": true}
+		if proximoVisible(proximo, hayProximo, time.Now(), false) {
+			datos["Proximo"] = proximo
+		}
+		a.renderizar(w, "inicio.html", datos)
 		return
 	}
 
@@ -85,6 +96,10 @@ func (a *AppHandlers) Inicio(w http.ResponseWriter, r *http.Request) {
 	if len(filas) > 0 {
 		datos["Lider"] = filas[0]
 		datos["Ventaja"] = ventajaLider(filas)
+	}
+	cerradaElegida := r.URL.Query().Get("temporada") != "" && temporada.Estado == "cerrada"
+	if proximoVisible(proximo, hayProximo, time.Now(), cerradaElegida) {
+		datos["Proximo"] = proximo
 	}
 	a.renderizar(w, "inicio.html", datos)
 }

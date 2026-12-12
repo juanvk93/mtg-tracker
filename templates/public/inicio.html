@@ -19,10 +19,26 @@
     {{end}}
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-    {{if .Temporada}}<a href="/tv?temporada={{.Temporada.ID}}" class="btn btn-secondary btn-sm">Modo TV</a>{{end}}
     {{template "selectorTemporada" .}}
   </div>
 </div>
+
+{{with .Proximo}}
+<!-- Próximo draft: la cuenta atrás la calcula main.js con static/js/proximo.js -->
+<section class="proximo" id="proximo-draft" data-cuando="{{formatoProximo .}}">
+  <span class="proximo-ico" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+  </span>
+  <div class="proximo-info">
+    <div class="proximo-tag">Próximo draft</div>
+    <div class="proximo-titulo" id="proximo-titulo"></div>
+    <div class="proximo-fecha">{{formatFechaHora .}}</div>
+    <div class="proximo-detalle" id="proximo-detalle" hidden></div>
+  </div>
+  <a href="/proximo-draft.ics" class="btn btn-secondary btn-sm proximo-cal">Añadir al calendario</a>
+</section>
+<script src="/static/js/proximo.js?v={{appVersion}}"></script>
+{{end}}
 
 {{if .SinDatos}}
 <div class="empty-state">

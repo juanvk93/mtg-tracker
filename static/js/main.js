@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initEnfrentamientoUnico();
   initVaciarSesion();
   initNavMenu();
+  initProximoDraft();
 
   // Checkboxes personalizados (colores maná y rivales)
   document.querySelectorAll('.mana-checkbox, .checkbox-label').forEach(label => {
@@ -460,4 +461,30 @@ function mostrarAvisoVersion(nueva) {
   cerrar.addEventListener('click', function() { aviso.remove(); });
   aviso.append(texto, recargar, cerrar);
   document.body.appendChild(aviso);
+}
+
+// Cuenta atrás del próximo draft en la portada (lógica en static/js/proximo.js). Se recalcula
+// cada 30 s y al volver a la pestaña, solo en el navegador: no pide nada al servidor, así que
+// no mantiene despierto el plan gratuito de Render.
+function initProximoDraft() {
+  const tarjeta = document.getElementById('proximo-draft');
+  if (!tarjeta || !window.MTGProximo) return;
+  const cuando = MTGProximo.leer(tarjeta.dataset.cuando);
+  if (!cuando) return;
+  const titulo = document.getElementById('proximo-titulo');
+  const detalle = document.getElementById('proximo-detalle');
+  function pintar() {
+    const e = MTGProximo.estado(cuando, new Date());
+    tarjeta.hidden = !!e.oculto;
+    if (e.oculto) return;
+    titulo.textContent = e.titulo;
+    detalle.textContent = e.detalle || '';
+    detalle.hidden = !e.detalle;
+    tarjeta.classList.toggle('hoy', !!e.detalle); // solo el mismo día lleva detalle
+  }
+  pintar();
+  setInterval(pintar, 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') pintar();
+  });
 }

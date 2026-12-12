@@ -24,6 +24,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"mtg-tracker/internal/db"
 	"mtg-tracker/internal/handlers"
@@ -146,7 +147,7 @@ func TestIntegracionPaginasPublicas(t *testing.T) {
 		contiene  []string
 		noContien []string
 	}{
-		{"/", 200, []string{`rk-lider-nombre">Ana<`, "2 victorias por delante de Beto", "Rey de la mesa"}, []string{"Dani"}},
+		{"/", 200, []string{`rk-lider-nombre">Ana<`, "2 victorias por delante de Beto", "Rey de la mesa"}, []string{"Dani", `href="/tv?temporada=`}},
 		{fmt.Sprintf("/?temporada=%d", idTemp2025), 200, []string{"Temporada cerrada", "Campeón de la temporada"}, nil},
 		{"/historial", 200, []string{"Draft 3"}, nil},
 		{fmt.Sprintf("/sesion/%d", idDraft1), 200, []string{"Draft 1", "Dani"}, nil},
@@ -163,7 +164,7 @@ func TestIntegracionPaginasPublicas(t *testing.T) {
 		{fmt.Sprintf("/temporada/%d/resumen", idTemp2026), 200, []string{"Clasificación final", "Carrera por los títulos"}, nil},
 		{fmt.Sprintf("/temporada/%d/resumen", idTemp2025), 200, []string{"Palmarés"}, nil},
 		{"/temporada/9999/resumen", 404, nil, nil},
-		{"/dado", 200, []string{`aria-label="Extras`, `href="/tv" class="nav-menu-tile"`, `href="/vidas" class="nav-menu-tile"`, `href="/reglamento" class="nav-menu-tile"`}, nil},
+		{"/dado", 200, []string{`class="nav-admin" aria-label="Admin"`, `aria-label="Extras`, `href="/tv" class="nav-menu-tile"`, `href="/vidas" class="nav-menu-tile"`, `href="/reglamento" class="nav-menu-tile"`}, nil},
 		{"/reglamento", 200, []string{`id="toque-mortal"`, "Deathtouch", `id="e14"`, `id="rg-q"`, `id="pertrechar"`, `data-tipo="palabra"`, `id="e37"`, `data-tipo="draft"`, `id="teletransportar"`, `id="e71"`, `id="tramar"`, `id="e101"`, `id="profetizar"`, `id="nevado"`, `id="e138"`, `data-tipo="commander"`, `id="planeswalker"`, `id="e168"`, `id="velo"`, `id="e209"`, `id="prestigio"`, `id="e235"`, `id="heroismo"`, `id="e248"`, `id="milagro"`, `id="e260"`, `id="amparar"`, `id="e276"`, `id="bushido"`, `id="e294"`}, nil},
 		{"/reglamento?q=scry", 200, []string{`id="adivinar"`}, nil},
 		{"/reglamento?q=sideboard", 200, []string{`id="banquillo"`}, nil},
@@ -537,6 +538,85 @@ func TestIntegracionColeccion(t *testing.T) {
 	cuerpo = get(h, "/estadisticas").Body.String()
 	if !strings.Contains(cuerpo, "Por colección") || !strings.Contains(cuerpo, "Cubo de Ana") {
 		t.Error("Estadísticas no resume los drafts por colección")
+	}
+}
+
+// TestIntegracionProximoDraft: el admin apunta el próximo draft, la portada lo muestra con su
+// tarjeta (también sin temporadas) y el .ics lo da como hora local; al quitarlo desaparece.
+func TestIntegracionProximoDraft(t *testing.T) {
+	d := bdPruebas(t)
+	h := router(t, d)
+	ck := login(t, h)
+
+	// Sin fecha: ni tarjeta ni .ics
+	if strings.Contains(get(h, "/").Body.String(), `id="proximo-draft"`) {
+		t.Error("sin próximo draft no debe salir la tarjeta")
+	}
+	if rec := get(h, "/proximo-draft.ics"); rec.Code != http.StatusNotFound {
+		t.Errorf("/proximo-draft.ics sin fecha: %d, quiero 404", rec.Code)
+	}
+	if rec := post(h, "/admin/proximo", url.Values{"cuando": {"mañana"}}, ck); rec.Code != http.StatusBadRequest {
+		t.Errorf("fecha no válida: %d, quiero 400", rec.Code)
+	}
+
+	// Apuntarlo (en el futuro lejano, para que el test no caduque)
+	if rec := post(h, "/admin/proximo", url.Values{"cuando": {"2099-01-09T18:00"}}, ck); rec.Code != http.StatusFound {
+		t.Fatalf("guardar el próximo draft: %d %s", rec.Code, recortar(rec.Body.String()))
+	}
+	cuerpo := get(h, "/").Body.String()
+	if !strings.Contains(cuerpo, `id="proximo-draft" data-cuando="2099-01-09T18:00"`) ||
+		!strings.Contains(cuerpo, "viernes 9 de enero de 2099 · 18:00") || !strings.Contains(cuerpo, `href="/proximo-draft.ics"`) ||
+		!strings.Contains(cuerpo, "/static/js/proximo.js?v=") {
+		t.Error("la portada no muestra la tarjeta del próximo draft")
+	}
+	if strings.Contains(get(h, fmt.Sprintf("/?temporada=%d", idTemp2025)).Body.String(), `id="proximo-draft"`) {
+		t.Error("mirando una temporada cerrada no debe salir el próximo draft")
+	}
+	if cuerpo := get(h, "/admin", ck).Body.String(); !strings.Contains(cuerpo, `name="cuando" class="form-input" value="2099-01-09T18:00"`) {
+		t.Error("el panel de admin no rellena la fecha del próximo draft")
+	}
+	rec := get(h, "/proximo-draft.ics")
+	if rec.Code != 200 || !strings.HasPrefix(rec.Header().Get("Content-Type"), "text/calendar") ||
+		!strings.Contains(rec.Header().Get("Content-Disposition"), `filename="draft-2099-01-09.ics"`) ||
+		!strings.Contains(rec.Body.String(), "\r\nDTSTART:20990109T180000\r\n") {
+		t.Errorf("/proximo-draft.ics: %d %q\n%s", rec.Code, rec.Header().Get("Content-Type"), rec.Body.String())
+	}
+
+	// Cambiarlo sustituye la fecha (una sola fila)
+	post(h, "/admin/proximo", url.Values{"cuando": {"2099-02-06T17:30"}}, ck)
+	if n := contar(t, d, `SELECT COUNT(*) FROM proximo_draft`); n != 1 {
+		t.Errorf("hay %d filas de próximo draft, quiero 1", n)
+	}
+	if !strings.Contains(get(h, "/").Body.String(), `data-cuando="2099-02-06T17:30"`) {
+		t.Error("al cambiar la fecha la portada no muestra la nueva")
+	}
+
+	// Quitarlo
+	if rec := post(h, "/admin/proximo/borrar", url.Values{}, ck); rec.Code != http.StatusFound {
+		t.Fatalf("quitar el próximo draft: %d", rec.Code)
+	}
+	if strings.Contains(get(h, "/").Body.String(), `id="proximo-draft"`) {
+		t.Error("tras quitarlo sigue saliendo la tarjeta")
+	}
+
+	// Sin sesión de admin no se puede apuntar
+	if rec := post(h, "/admin/proximo", url.Values{"cuando": {"2099-01-09T18:00"}}); rec.Code == http.StatusFound && contar(t, d, `SELECT COUNT(*) FROM proximo_draft`) != 0 {
+		t.Error("sin sesión de admin se ha podido apuntar el próximo draft")
+	}
+
+	// Farewell (ResetearTodo) también lo borra, y sin temporadas la tarjeta se sigue viendo
+	post(h, "/admin/proximo", url.Values{"cuando": {"2099-03-06T18:00"}}, ck)
+	if err := db.ResetearTodo(d); err != nil {
+		t.Fatal(err)
+	}
+	if n := contar(t, d, `SELECT COUNT(*) FROM proximo_draft`); n != 0 {
+		t.Errorf("ResetearTodo deja %d filas de próximo draft", n)
+	}
+	if err := db.GuardarProximoDraft(d, time.Date(2099, 3, 6, 18, 0, 0, 0, time.UTC)); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(get(h, "/").Body.String(), `data-cuando="2099-03-06T18:00"`) {
+		t.Error("sin temporadas la portada también debe mostrar el próximo draft")
 	}
 }
 

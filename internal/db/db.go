@@ -84,6 +84,13 @@ func aplicarEsquema(db *sql.DB) error {
 			resultado_id INTEGER NOT NULL REFERENCES resultados(id) ON DELETE CASCADE,
 			color        TEXT NOT NULL CHECK(color IN ('W', 'U', 'B', 'R', 'G'))
 		)`,
+		// Próximo draft: una sola fila (id = 1) con la fecha y hora que apunta el admin. Es la hora
+		// de la quedada tal cual, sin zona horaria (TIMESTAMP, no TIMESTAMPTZ): la cuenta atrás la
+		// calcula el navegador de cada uno con su hora local
+		`CREATE TABLE IF NOT EXISTS proximo_draft (
+			id     INTEGER PRIMARY KEY CHECK (id = 1),
+			cuando TIMESTAMP NOT NULL
+		)`,
 		// Migraciones idempotentes de columnas añadidas después (pgx admite ADD COLUMN IF NOT EXISTS)
 		`ALTER TABLE jugadores ADD COLUMN IF NOT EXISTS activo BOOLEAN NOT NULL DEFAULT true`,
 		`ALTER TABLE resultados ADD COLUMN IF NOT EXISTS notas TEXT NOT NULL DEFAULT ''`,

@@ -161,11 +161,12 @@ body {
 .nav-links a:hover { color: var(--text); background: var(--bg-surface); }
 .nav-links a.active { color: var(--text); background: var(--bg-surface); }
 
+/* Acceso al admin: solo el candado, cuadrado como el botón del engranaje */
 .nav-admin {
   font-size: 12px;
   color: var(--text-faint);
   text-decoration: none;
-  padding: 5px 12px;
+  padding: 6px;
   border: 0.5px solid var(--border);
   border-radius: var(--radius-sm);
   margin-left: auto;
@@ -527,6 +528,34 @@ body {
 
 .sesion-desc { font-weight: 500; font-size: 13px; }
 .sesion-meta { font-size: 11px; color: var(--text-faint); }
+/* Próximo draft (portada) */
+.proximo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 1.25rem;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 0.5px solid var(--border);
+  background: linear-gradient(135deg, var(--brand-bg), var(--bg-card) 70%);
+  box-shadow: var(--shadow);
+}
+.proximo[hidden] { display: none; }
+.proximo.hoy { border-color: var(--brand); box-shadow: 0 0 18px var(--brand-glow); }
+.proximo-ico { flex-shrink: 0; display: inline-flex; color: var(--brand); }
+.proximo-ico svg { width: 30px; height: 30px; }
+.proximo-info { flex: 1; min-width: 0; }
+.proximo-tag { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); }
+.proximo-titulo { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--text); }
+.proximo-titulo:empty { display: none; }
+.proximo-fecha { font-size: 13px; color: var(--text-muted); }
+.proximo-detalle { font-size: 13px; font-weight: 600; color: var(--brand); }
+.proximo-detalle[hidden] { display: none; }
+.proximo-cal { flex-shrink: 0; }
+@media (max-width: 480px) {
+  .proximo { flex-wrap: wrap; }
+  .proximo-cal { width: 100%; justify-content: center; }
+}
 /* Colección de un draft (internal/colecciones) */
 .col-chip {
   display: inline-block;
@@ -1381,7 +1410,8 @@ hr.divider {
 .nav-menu-ico svg { width: 24px; height: 24px; }
 /* 4 baldosas en fila: en pantallas de 360 px "Reglamento" va justo, se reduce un poco */
 @media (max-width: 380px) { .nav-menu-tile { font-size: 11px; } }
-.nav-admin { display: inline-flex; align-items: center; gap: 5px; }
+.nav-admin { display: inline-flex; align-items: center; justify-content: center; }
+.nav-admin svg { display: block; }
 
 /* === DADO ===
    Todo cabe en la pantalla visible: alto con dvh (100vh en móvil cuenta también la barra

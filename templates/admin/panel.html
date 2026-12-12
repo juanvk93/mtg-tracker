@@ -48,6 +48,28 @@
       {{end}}
     </div>
 
+    <!-- Próximo draft: sale en la portada con cuenta atrás y se puede añadir al calendario -->
+    <div class="card">
+      <div class="section-title">Próximo draft</div>
+      {{if .HayProximo}}
+      <p style="font-size:13px;margin-bottom:1rem">Apuntado: <strong>{{formatFechaHora .Proximo}}</strong></p>
+      {{else}}
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:1rem;line-height:1.5">Apunta cuándo es el siguiente draft y saldrá en la portada con una cuenta atrás.</p>
+      {{end}}
+      <form method="POST" action="/admin/proximo">
+        <div class="form-group">
+          <label class="form-label">Fecha y hora</label>
+          <input type="datetime-local" name="cuando" class="form-input" value="{{if .HayProximo}}{{formatoProximo .Proximo}}{{end}}" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center">{{if .HayProximo}}Cambiar la fecha{{else}}Guardar{{end}}</button>
+      </form>
+      {{if .HayProximo}}
+      <form method="POST" action="/admin/proximo/borrar" style="margin-top:8px">
+        <button type="submit" class="btn btn-secondary w-full" style="justify-content:center">Quitar</button>
+      </form>
+      {{end}}
+    </div>
+
     {{if .TemporadaActiva.ID}}
     <div class="card">
       <div class="section-title">Nueva sesión</div>

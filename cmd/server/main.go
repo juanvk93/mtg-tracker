@@ -98,6 +98,7 @@ func nuevoRouter(h *handlers.AppHandlers) http.Handler {
 	mux.HandleFunc("GET /dado", h.Dado)
 	mux.HandleFunc("GET /vidas", h.Vidas)
 	mux.HandleFunc("GET /commander", h.Commander)
+	mux.HandleFunc("GET /proximo-draft.ics", h.ProximoDraftICS)
 	mux.HandleFunc("GET /reglamento", h.Reglamento)
 	mux.HandleFunc("GET /healthz", h.Healthz)
 	mux.HandleFunc("GET /version", h.Version)
@@ -138,6 +139,8 @@ func nuevoRouter(h *handlers.AppHandlers) http.Handler {
 
 	// Keep-alive bajo demanda
 	mux.HandleFunc("POST /admin/keepalive", handlers.MiddlewareAdmin(h.AdminKeepAlive))
+	mux.HandleFunc("POST /admin/proximo", handlers.MiddlewareAdmin(h.AdminGuardarProximo))
+	mux.HandleFunc("POST /admin/proximo/borrar", handlers.MiddlewareAdmin(h.AdminBorrarProximo))
 
 	return comprimir(mux)
 }
@@ -188,6 +191,9 @@ func cargarTemplates() *template.Template {
 		// del reglamento; y el catálogo entero para las sugerencias de los formularios
 		"coleccion":   colecciones.VistaDe,
 		"colecciones": colecciones.Todas,
+		// Próximo draft: «sábado 9 de enero de 2027 · 18:00» y el formato del datetime-local
+		"formatFechaHora": handlers.FormatFechaHora,
+		"formatoProximo":  func(t time.Time) string { return t.Format(handlers.FormatoProximo) },
 		// Formatear fecha en español
 		"formatFecha": func(t time.Time) string {
 			meses := []string{"", "enero", "febrero", "marzo", "abril", "mayo", "junio",

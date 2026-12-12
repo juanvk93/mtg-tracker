@@ -427,6 +427,12 @@ func TestBuscadorBilingue(t *testing.T) {
 		"prowl": "rondar", "reinforce": "reforzar", "splice": "empalmar", "empalmar con lo arcano": "empalmar",
 		"clash": "enfrentarse", "kinship": "hermandad", "chroma": "croma", "hybrid mana": "mana-hibrido",
 		"kindred": "estirpe", "tribal": "estirpe",
+		// Tanda 12: colecciones de 2002-2007
+		"bushido": "bushido", "soulshift": "migracion-de-almas", "entwine": "entrelazar",
+		"cumulative upkeep": "mantenimiento-acumulativo", "transmute": "transmutar", "split second": "fraccion-de-segundo",
+		"graft": "injertar", "flanking": "flanquea", "vanishing": "desmaterializarse", "shadow": "se-desvanece",
+		"haunt": "acechar", "amplify": "amplificar", "replicate": "reproducir", "provoke": "provocar",
+		"recover": "recobrar", "forecast": "presagiar", "hellbent": "temerario", "radiance": "irradiar",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {
@@ -800,6 +806,28 @@ func TestMecanicasTanda11(t *testing.T) {
 		}
 	}
 	for i := 261; i <= 276; i++ {
+		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
+			t.Errorf("falta el escenario E%d", i)
+		}
+	}
+}
+
+func TestMecanicasTanda12(t *testing.T) {
+	m := porID()
+	quiero := map[Tipo][]string{
+		Habilidad: {"bushido", "migracion-de-almas", "entrelazar", "mantenimiento-acumulativo", "transmutar",
+			"fraccion-de-segundo", "injertar", "flanquea", "desmaterializarse", "se-desvanece", "acechar",
+			"amplificar", "reproducir", "provocar", "recobrar", "presagiar"},
+		PalabraHabilidad: {"temerario", "irradiar"},
+	}
+	for tipo, ids := range quiero {
+		for _, id := range ids {
+			if e, ok := m[id]; !ok || e.Tipo != tipo {
+				t.Errorf("falta %q (%s)", id, tipo)
+			}
+		}
+	}
+	for i := 277; i <= 294; i++ {
 		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
 			t.Errorf("falta el escenario E%d", i)
 		}

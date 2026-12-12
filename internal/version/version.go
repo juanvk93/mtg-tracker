@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.32.0"
+const Version = "1.33.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,15 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.33.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Reglamento: mecánicas de las colecciones de 2002 a 2007 (Onslaught, Mirrodin, Kamigawa, Ravnica, Coldsnap y Time Spiral), como Bushido, Migración de almas, Entrelazar, Mantenimiento acumulativo, Transmutar, Fracción de segundo, Injertar, Flanquea, Desmaterializarse y Se desvanece",
+				"También Acechar, Amplificar, Reproducir, Provocar, Recobrar y Presagiar, y las palabras de habilidad Temerario e Irradiar",
+				"18 escenarios nuevos, como el bushido contra varias bloqueadoras, qué se puede hacer contra una fracción de segundo o las copias de reproducir si contrarrestan el original",
+			},
+		},
 		{
 			Version: "1.32.0",
 			Fecha:   "2026-12-12",

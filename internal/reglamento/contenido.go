@@ -47,6 +47,8 @@ package reglamento
 // 6 habilidades, 2 acciones, 3 palabras de habilidad, el maná pirexiano y los escenarios E249–E260.
 // Tanda 11 (v1.32.0): colecciones de 2007-2010 (de Lorwyn a Magic 2011) y Empalmar (Kamigawa):
 // 8 habilidades, 1 acción, 2 palabras de habilidad, el maná híbrido, estirpe y los escenarios E261–E276.
+// Tanda 12 (v1.33.0): colecciones de 2002-2007 (de Onslaught a Future Sight):
+// 16 habilidades, 2 palabras de habilidad y los escenarios E277–E294.
 
 func queHace(t string, lista ...string) Seccion {
 	return Seccion{Titulo: "Qué hace", Texto: t, Lista: lista}
@@ -1718,6 +1720,179 @@ var contenido = []Entrada{
 		Relacionadas: []string{"contrarrestar", "objetivo"},
 	},
 
+	// --- Tanda 12 (v1.33.0): colecciones de 2002-2007 ---
+	{
+		ID: "bushido", Tipo: Habilidad, Nombre: "Bushido", Ingles: "Bushido", Reglas: "702.45",
+		Impreso: "Bushido 2. (Siempre que esta criatura bloquee o sea bloqueada, obtiene +2/+2 hasta el final del turno.)", Carta: "Vengador de jade (MH2)",
+		Secciones: []Seccion{
+			queHace("Siempre que la criatura bloquea o es bloqueada, obtiene +N/+N hasta el final del turno (702.45a)."),
+			detalles("Al ser bloqueada se dispara una vez por combate, aunque la bloqueen varias criaturas (509.3c). Es una habilidad disparada: va a la pila y el rival puede responder antes de que dé el bonus (702.45a, 603.3). Si la criatura tiene varias veces bushido, cada una se dispara por separado (702.45b)."),
+			ojo("Ver escenario E277."),
+		},
+		Alias: []string{"bushido"},
+	},
+	{
+		ID: "migracion-de-almas", Tipo: Habilidad, Nombre: "Migración de almas", Ingles: "Soulshift", Reglas: "702.46",
+		Impreso: "Migración de almas 3 (Cuando esto vaya a un cementerio desde el juego, puedes regresar la carta de Espíritu objetivo con coste de maná convertido de 3 o menos de tu cementerio a tu mano.)", Carta: "Kami del jardín cuidado (SOK)",
+		Secciones: []Seccion{
+			queHace("Cuando este permanente va al cementerio desde el campo de batalla, puedes devolver a tu mano una carta de Espíritu de tu cementerio con valor de maná N o menos (702.46a)."),
+			detalles("Hace objetivo, y el objetivo se elige cuando la habilidad va a la pila, así que puede devolver otro Espíritu que muriera a la vez (702.46a, 603.3d). Si tiene varias veces migración de almas, cada una se dispara por separado (702.46b)."),
+			ojo("En las cartas de Kamigawa dice «coste de maná convertido», que es el nombre antiguo del valor de maná (Glosario). Ver escenario E278."),
+		},
+		Alias:        []string{"migracion de almas", "soulshift"},
+		Relacionadas: []string{"morir"},
+	},
+	{
+		ID: "entrelazar", Tipo: Habilidad, Nombre: "Entrelazar", Ingles: "Entwine", Reglas: "702.42",
+		Impreso: "Entrelazar {2}. (Si pagas el coste de entrelazar, elige ambas opciones.)", Carta: "Cavar tumbas (MH3)",
+		Secciones: []Seccion{
+			queHace("En un hechizo modal, puedes pagar además el coste de entrelazar para elegir todos los modos en vez de los que diga (702.42a)."),
+			detalles("Al resolverse se hacen todos los modos, en el orden en que están escritos (702.42b). Nadie recibe prioridad entre uno y otro, así que no se puede hacer nada en medio (ruling oficial)."),
+			ojo("Ver escenario E279."),
+		},
+		Alias:        []string{"entrelazar", "entwine"},
+		Relacionadas: []string{"dilema"},
+	},
+	{
+		ID: "mantenimiento-acumulativo", Tipo: Habilidad, Nombre: "Mantenimiento acumulativo", Ingles: "Cumulative upkeep", Reglas: "702.24",
+		Impreso: "Mantenimiento acumulativo {1}. (Al comienzo de tu mantenimiento, pon un contador de edad sobre este permanente, luego sacrifícalo a menos que pagues su coste de mantenimiento por cada contador de edad sobre él.)", Carta: "Rémora mística (DMR)",
+		Secciones: []Seccion{
+			queHace("Al comienzo de tu mantenimiento, el permanente recibe un **contador de edad**. Luego pagas el coste una vez por cada contador de edad que tenga, o lo sacrificas (702.24a)."),
+			detalles("Pagar es opcional, pero se paga todo o nada: no vale pagar una parte (702.24a, ruling oficial). Se cuentan todos los contadores de edad que tenga en ese momento (702.24a, 702.24b)."),
+			ojo("Proliferar le añade contadores de edad y lo encarece (701.34a). Ver escenario E280."),
+		},
+		Alias:        []string{"mantenimiento acumulativo", "cumulative upkeep", "contador de edad", "age counter"},
+		Relacionadas: []string{"proliferar", "sacrificar"},
+	},
+	{
+		ID: "transmutar", Tipo: Habilidad, Nombre: "Transmutar", Ingles: "Transmute", Reglas: "702.53",
+		Impreso: "Transmutar {1}{U}{U}. ({1}{U}{U}, descartar esta carta: Busca en tu biblioteca una carta con el mismo valor de maná que esta carta, muéstrala, ponla en tu mano y luego baraja. Activa la habilidad de transmutar solo como un conjuro.)", Carta: "Enturbiar la mezcla (RVR)",
+		Secciones: []Seccion{
+			queHace("Desde tu mano, solo como un conjuro, pagas el coste y descartas la carta para buscar en tu biblioteca una carta con su mismo valor de maná y ponerla en tu mano (702.53a)."),
+			detalles("En la biblioteca, una {X} del coste cuenta como 0 (202.3e), y una tierra, que no tiene coste de maná, tiene valor de maná 0 (202.1b, 202.3a). Descartar la carta es parte del coste (702.53a)."),
+			ojo("Ver escenario E281."),
+		},
+		Alias: []string{"transmutar", "transmute"},
+	},
+	{
+		ID: "fraccion-de-segundo", Tipo: Habilidad, Nombre: "Fracción de segundo", Ingles: "Split second", Reglas: "702.61",
+		Impreso: "Fracción de segundo. (Mientras este hechizo esté en la pila, los jugadores no pueden lanzar hechizos o activar habilidades que no sean habilidades de maná.)", Carta: "Desbaratar el asedio (MH3)",
+		Secciones: []Seccion{
+			queHace("Mientras el hechizo está en la pila, nadie puede lanzar hechizos ni activar habilidades que no sean de maná (702.61a)."),
+			detalles("Se pueden activar habilidades de maná y hacer algunas acciones especiales, como poner boca arriba una criatura boca abajo (702.61b, 116.2b). Las habilidades disparadas se disparan y van a la pila como siempre (702.61b). No afecta a lo que ya estaba en la pila, y cuando deja la pila se puede volver a responder antes de que se resuelva lo siguiente (ruling oficial)."),
+			ojo("Ver escenario E282."),
+		},
+		Alias:        []string{"fraccion de segundo", "split second"},
+		Relacionadas: []string{"pila", "boca-abajo"},
+	},
+	{
+		ID: "injertar", Tipo: Habilidad, Nombre: "Injertar", Ingles: "Graft", Reglas: "702.58",
+		Impreso: "Injertar 3. (Esta criatura entra al campo de batalla con tres contadores +1/+1 sobre ella. Siempre que otra criatura entre al campo de batalla, puedes mover un contador +1/+1 de esta criatura a esa.)", Carta: "Lanzachorros de helio (RVR)",
+		Secciones: []Seccion{
+			queHace("Entra con N contadores +1/+1. Siempre que entra **otra** criatura, si a esta le queda algún contador +1/+1, puedes mover uno a la que entra (702.58a)."),
+			detalles("Vale cualquier otra criatura que entre, también una del rival, y mover el contador es opcional (702.58a). Si tiene varias veces injertar, cada una funciona por separado (702.58b)."),
+			ojo("Ver escenario E283."),
+		},
+		Alias:        []string{"injertar", "graft"},
+		Relacionadas: []string{"contadores-mas-menos"},
+	},
+	{
+		ID: "flanquea", Tipo: Habilidad, Nombre: "Flanquea", Ingles: "Flanking", Reglas: "702.25",
+		Impreso: "Flanquea. (Siempre que una criatura sin la habilidad de flanquear bloquee a esta criatura, la criatura bloqueadora obtiene -1/-1 hasta el final del turno.)", Carta: "Lancero de Suq'Ata (DMR)",
+		Secciones: []Seccion{
+			queHace("Siempre que la bloquea una criatura **sin** flanquea, la bloqueadora obtiene -1/-1 hasta el final del turno (702.25a)."),
+			detalles("Se dispara en el paso de declarar bloqueadoras, antes del daño, así que, salvo que el rival responda subiéndole la resistencia, una bloqueadora con resistencia 1 muere antes de hacer daño (702.25a, 603.3, 704.5f). A diferencia de bushido, si la bloquean varias criaturas sin flanquea, se dispara una vez por cada una y cada una recibe -1/-1 (509.3d). Si tiene varias veces flanquea, cada una se dispara por separado (702.25b)."),
+			ojo("Si la bloqueadora muere, la atacante sigue bloqueada y no hace daño, salvo que tenga arrolla (509.1h, 510.1c, 702.19d). Ver escenario E284."),
+		},
+		Alias:        []string{"flanquea", "flanquear", "flanking"},
+		Relacionadas: []string{"arrolla"},
+	},
+	{
+		ID: "desmaterializarse", Tipo: Habilidad, Nombre: "Desmaterializarse", Ingles: "Vanishing", Reglas: "702.63",
+		Impreso: "Desmaterializarse 3. (Esta criatura entra con tres contadores de tiempo sobre ella. Al comienzo de tu mantenimiento, remueve un contador de tiempo de ella. Cuando sea removido el último, sacrifícala.)", Carta: "Ermitaña del bosque profundo (BLC)",
+		Secciones: []Seccion{
+			queHace("Entra con N **contadores de tiempo**. Al comienzo de tu mantenimiento le quitas uno, y cuando le quitas el último, la sacrificas (702.63a)."),
+			detalles("Sin número, no entra con contadores de tiempo: hay que ponérselos de otra forma (702.63b). Si se contrarresta la habilidad de sacrificarla, se queda en el campo de batalla sin contadores y no vuelve a irse mientras no reciba contadores de tiempo (ruling oficial)."),
+			ojo("Proliferar le añade contadores de tiempo y la hace durar más (701.34a). Ver escenario E285."),
+		},
+		Alias:        []string{"desmaterializarse", "vanishing", "contador de tiempo"},
+		Relacionadas: []string{"proliferar", "suspender"},
+	},
+	{
+		ID: "se-desvanece", Tipo: Habilidad, Nombre: "Se desvanece", Ingles: "Shadow", Reglas: "702.28",
+		Impreso: "Se desvanece. (Esta criatura solo puede bloquear o ser bloqueada por criaturas con la habilidad de desvanecerse.)", Carta: "Caminavacíos dauti (TDC)",
+		Secciones: []Seccion{
+			queHace("Solo pueden bloquearla criaturas que también se desvanecen, y ella solo puede bloquear a criaturas que se desvanecen (702.28b), salvo que alguna carta diga lo contrario: hay criaturas que pueden bloquearlas como si tuvieran la habilidad."),
+			detalles("Funciona en los dos sentidos: es muy difícil de bloquear, pero no sirve para defenderte de criaturas normales (702.28b). Si la atacante tiene varias habilidades de evasión, la bloqueadora tiene que cumplirlas todas (ruling oficial). Tenerla varias veces no añade nada (702.28c)."),
+			ojo("Si gana o pierde la habilidad después de declarar los bloqueos, el bloqueo sigue (ruling oficial). Ver escenario E286."),
+		},
+		Alias: []string{"se desvanece", "desvanecerse", "shadow"},
+	},
+	{
+		ID: "acechar", Tipo: Habilidad, Nombre: "Acechar", Ingles: "Haunt", Reglas: "702.55",
+		Impreso: "Acechar. (Cuando esta criatura muera, exíliala acechando a la criatura objetivo.)", Carta: "Eutanista orzhov (RVR)",
+		Secciones: []Seccion{
+			queHace("Cuando la criatura muere, la exilias **acechando** a una criatura objetivo. En un instantáneo o un conjuro, se exilia así cuando va al cementerio al resolverse (702.55a)."),
+			detalles("Muchas cartas con acechar tienen además un efecto «cuando la criatura a la que acecha muera», que funciona desde el exilio (702.55c). Hace objetivo: si no hay ninguna criatura que elegir, la habilidad se quita de la pila y la carta se queda en el cementerio (603.3d)."),
+			ojo("Ver escenario E287."),
+		},
+		Alias:        []string{"acechar", "acechando", "haunt"},
+		Relacionadas: []string{"morir", "exiliar"},
+	},
+	{
+		ID: "amplificar", Tipo: Habilidad, Nombre: "Amplificar", Ingles: "Amplify", Reglas: "702.38",
+		Impreso: "Amplificar 1. (En cuanto esta carta entre en juego, pon un contador +1/+1 sobre ella por cada carta de Bestia que muestres de tu mano.)", Carta: "Rogon de mirada fulminante (LGN)",
+		Secciones: []Seccion{
+			queHace("En cuanto entra, puedes mostrar cartas de tu mano que compartan un tipo de criatura con ella, y entra con N contadores +1/+1 por cada carta mostrada (702.38a)."),
+			detalles("Las cartas solo se muestran, no salen de tu mano. No puedes mostrar la propia carta ni otras que entren a la vez (702.38a). Una carta con cambiaformas comparte tipo con cualquier criatura (702.73a)."),
+			ojo("Ver escenario E288."),
+		},
+		Alias:        []string{"amplificar", "amplify"},
+		Relacionadas: []string{"cambiaformas"},
+	},
+	{
+		ID: "reproducir", Tipo: Habilidad, Nombre: "Reproducir", Ingles: "Replicate", Reglas: "702.56",
+		Impreso: "Reproducir {2}. (Cuando lances este hechizo, cópialo por cada vez que pagaste su coste de reproducir. Puedes elegir nuevos objetivos para las copias. Las copias se convierten en fichas.)", Carta: "Lealtad cambiante (SOC)",
+		Secciones: []Seccion{
+			queHace("Al lanzar el hechizo puedes pagar su coste de reproducir las veces que quieras, y al lanzarlo se copia una vez por cada pago. Las copias pueden tener objetivos nuevos (702.56a)."),
+			detalles("Las copias no se lanzan, así que no disparan lo de «siempre que lances» (707.10, ruling oficial). Se crean aunque el original ya no esté en la pila, por ejemplo porque lo contrarrestaron, y cada copia se contrarresta por separado (ruling oficial). La copia de un hechizo de permanente entra como ficha (608.3f)."),
+			ojo("Ver escenario E289."),
+		},
+		Alias:        []string{"reproducir", "replicate"},
+		Relacionadas: []string{"contrarrestar", "ficha"},
+	},
+	{
+		ID: "provocar", Tipo: Habilidad, Nombre: "Provocar", Ingles: "Provoke", Reglas: "702.39",
+		Impreso: "Provocar. (Cuando esta criatura ataque, puedes elegir enderezar la criatura objetivo que controle el jugador defensor y hacer que la bloquee si puede.)", Carta: "Vorine de Krosa (LGN)",
+		Secciones: []Seccion{
+			queHace("Siempre que ataca, puedes elegir una criatura objetivo del jugador defensor: se endereza y tiene que bloquearla si puede (702.39a)."),
+			detalles("Si no puede bloquearla, por ejemplo porque la atacante vuela y ella no tiene volar ni alcance, no la bloquea (702.39a). Si tiene varias veces provocar, cada una se dispara por separado (702.39b)."),
+			ojo("Sirve para enderezar una criatura girada del rival y obligarla a bloquear (702.39a). Pero antes de declarar bloqueadoras el rival puede volver a girarla, por ejemplo con una habilidad suya con {T}, y girada ya no puede bloquear (509.1a, 509.1c). Ver escenario E290."),
+		},
+		Alias: []string{"provocar", "provoke"},
+	},
+	{
+		ID: "recobrar", Tipo: Habilidad, Nombre: "Recobrar", Ingles: "Recover", Reglas: "702.59",
+		Impreso: "Recobrar {1}{G} (Cuando una criatura vaya a tu cementerio desde el juego, puedes pagar {1}{G}. Si lo haces, regresa esta carta de tu cementerio a tu mano. De lo contrario, remueve del juego esta carta.)", Carta: "Redimensionar (CSP)",
+		Secciones: []Seccion{
+			queHace("Mientras la carta está en tu cementerio, cuando una criatura va a tu cementerio desde el campo de batalla puedes pagar el coste para devolverla a tu mano. Si no lo pagas, la exilias (702.59a)."),
+			detalles("La criatura tiene que ir a **tu** cementerio, así que cuentan las criaturas de las que eres propietario, aunque las controlara otro (702.59a, 400.3)."),
+			ojo("En Coldsnap dice «remueve del juego», que es el nombre antiguo de exiliar (Glosario). Ver escenario E291."),
+		},
+		Alias:        []string{"recobrar", "recover"},
+		Relacionadas: []string{"exiliar"},
+	},
+	{
+		ID: "presagiar", Tipo: Habilidad, Nombre: "Presagiar", Ingles: "Forecast", Reglas: "702.57",
+		Impreso: "Presagiar — Girar dos criaturas enderezadas blancas y/o azules que controlas, mostrar el Húsar celeste de tu mano: Roba una carta. (Activa esto solo durante tu mantenimiento y solo una vez por turno.)", Carta: "Húsar celeste (RVR)",
+		Secciones: []Seccion{
+			queHace("Una habilidad activada que se usa desde tu mano, mostrando la carta, solo durante el mantenimiento de su propietario y solo una vez por turno (702.57a, 702.57b)."),
+			detalles("La carta se queda en tu mano, mostrada hasta que termina el paso de mantenimiento (702.57b). Si el coste es girar criaturas, valen las que llegaron este turno (ruling oficial)."),
+			ojo("Ver escenario E292."),
+		},
+		Alias: []string{"presagiar", "forecast"},
+	},
+
 	// ===================== ACCIONES (701) =====================
 	{
 		ID: "adivinar", Tipo: Accion, Nombre: "Adivinar", Ingles: "Scry", Reglas: "701.22",
@@ -2849,6 +3024,28 @@ var contenido = []Entrada{
 		},
 		Alias:        []string{"croma", "chroma"},
 		Relacionadas: []string{"mana-hibrido", "devocion"},
+	},
+
+	// --- Tanda 12 (v1.33.0) ---
+	{
+		ID: "temerario", Tipo: PalabraHabilidad, Nombre: "Temerario", Ingles: "Hellbent", Reglas: "207.2c",
+		Impreso: "Temerario — Si no tienes cartas en la mano, en vez de eso, busca en tu biblioteca una carta, ponla en tu mano y luego baraja.", Carta: "Tutor infernal (RVR)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que funcionan si no tienes cartas en la mano."),
+			detalles("Un hechizo que lanzas ya no está en tu mano, sino en la pila (601.2a), así que no cuenta como carta en la mano. Ver escenario E293."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"temerario", "hellbent", "sin cartas en la mano"},
+	},
+	{
+		ID: "irradiar", Tipo: PalabraHabilidad, Nombre: "Irradiar", Ingles: "Radiance", Reglas: "207.2c",
+		Impreso: "Irradiar — El Haz purificador hace 2 puntos de daño a la criatura objetivo y a cada una de las otras criaturas que compartan un color con ella.", Carta: "Haz purificador (CMD)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que afectan a un objetivo y a todo lo que comparta algún color con él."),
+			detalles("Afecta también a tus criaturas (ruling oficial). Una criatura incolora no comparte color con nada, ni siquiera con otras incoloras (ruling oficial). Lo que comparte color se mira al resolverse, y si el objetivo deja de ser legal no afecta a nadie (ruling oficial). Ver escenario E294."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"irradiar", "radiance"},
 	},
 
 	// ===================== CONCEPTOS =====================
@@ -5939,5 +6136,151 @@ var contenido = []Entrada{
 			porQue("Los objetivos del texto empalmado se eligen como los demás (702.47d), y un hechizo deja de resolverse solo si todos sus objetivos son ilegales; si no, no afecta a los ilegales (608.2b, ruling oficial)."),
 		},
 		Relacionadas: []string{"empalmar", "objetivo"},
+	},
+
+	// --- Tanda 12 (v1.33.0): colecciones de 2002-2007 ---
+	{
+		ID: "e277", Tipo: Escenario, Nombre: "Mi criatura con bushido 1 es bloqueada por tres criaturas. ¿Obtiene +3/+3?",
+		Secciones: []Seccion{
+			solucion("**No**: obtiene +1/+1 una sola vez."),
+			porQue("Bushido se dispara cuando la criatura bloquea o es bloqueada (702.45a), y lo de «ser bloqueada» se dispara una vez por combate aunque la bloqueen varias (509.3c)."),
+		},
+		Relacionadas: []string{"bushido"},
+	},
+	{
+		ID: "e278", Tipo: Escenario, Nombre: "Un barrido destruye a la vez dos de mis Espíritus con migración de almas. ¿Puede cada uno devolver al otro?",
+		Secciones: []Seccion{
+			solucion("**Sí**, si el valor de maná del otro no pasa de su número: cuando las habilidades van a la pila, los dos ya están en el cementerio."),
+			porQue("Migración de almas hace objetivo a una carta de Espíritu de tu cementerio (702.46a), y el objetivo se elige cuando la habilidad va a la pila (603.3d), con los dos ya muertos."),
+		},
+		Relacionadas: []string{"migracion-de-almas", "morir"},
+	},
+	{
+		ID: "e279", Tipo: Escenario, Nombre: "Pago entrelazar en un hechizo cuyo primer modo me da el control de una criatura del rival y el segundo me hace sacrificar una. ¿Puedo atacar con ella antes de sacrificarla?",
+		Secciones: []Seccion{
+			solucion("**No**: los dos modos se hacen seguidos al resolverse, sin que nadie reciba prioridad en medio. Eso sí, puedes sacrificar la que acabas de ganar."),
+			porQue("Con entrelazar se siguen todos los modos en el orden escrito al resolverse (702.42b), sin prioridad entre uno y otro (ruling oficial)."),
+		},
+		Relacionadas: []string{"entrelazar"},
+	},
+	{
+		ID: "e280", Tipo: Escenario, Nombre: "Mi permanente con mantenimiento acumulativo {1} tiene 3 contadores de edad. En mi mantenimiento, ¿cuánto pago? ¿Puedo pagar una parte?",
+		Secciones: []Seccion{
+			solucion("Primero recibe el cuarto contador, así que pagas {4} o lo sacrificas. No puedes pagar solo una parte."),
+			porQue("Al comienzo de tu mantenimiento recibe un contador de edad y luego pagas el coste por cada contador o lo sacrificas, todo o nada (702.24a)."),
+		},
+		Relacionadas: []string{"mantenimiento-acumulativo"},
+	},
+	{
+		ID: "e281", Tipo: Escenario, Nombre: "Transmuto una carta de valor de maná 2. ¿Puedo buscar una carta que cuesta {X}{R}{R}?",
+		Secciones: []Seccion{
+			solucion("**Sí**: en la biblioteca la X vale 0, así que su valor de maná es 2."),
+			porQue("Transmutar busca una carta con el mismo valor de maná que la descartada (702.53a), y fuera de la pila la X cuenta como 0 (202.3e)."),
+		},
+		Relacionadas: []string{"transmutar"},
+	},
+	{
+		ID: "e282", Tipo: Escenario, Nombre: "El rival lanza un hechizo con fracción de segundo contra mi criatura. ¿Puedo hacer algo?",
+		Secciones: []Seccion{
+			solucion("No puedes lanzar hechizos ni activar habilidades que no sean de maná. Sí puedes activar habilidades de maná y poner boca arriba una criatura boca abajo, y las habilidades disparadas se disparan igual."),
+			porQue("Fracción de segundo prohíbe lanzar hechizos y activar habilidades que no sean de maná (702.61a), pero permite las de maná y algunas acciones especiales, como poner boca arriba una criatura (702.61b, 116.2b)."),
+		},
+		Relacionadas: []string{"fraccion-de-segundo", "boca-abajo"},
+	},
+	{
+		ID: "e283", Tipo: Escenario, Nombre: "Entra una criatura del rival. ¿Se dispara mi injertar?",
+		Secciones: []Seccion{
+			solucion("**Sí**, si a tu criatura le queda algún contador +1/+1: puedes mover uno a la criatura del rival, aunque no estás obligado."),
+			porQue("Injertar se dispara cuando entra cualquier otra criatura, siempre que a la tuya le quede algún contador +1/+1, y mover el contador es opcional (702.58a)."),
+		},
+		Relacionadas: []string{"injertar"},
+	},
+	{
+		ID: "e284", Tipo: Escenario, Nombre: "Mi criatura 2/2 con flanquea es bloqueada por una 1/1 sin flanquea. ¿Qué pasa?",
+		Secciones: []Seccion{
+			solucion("La 1/1 recibe -1/-1 y, salvo que el rival responda, muere antes del daño. Tu criatura sigue bloqueada, así que no hace daño al jugador, salvo que tenga arrolla."),
+			porQue("Flanquea da -1/-1 a la bloqueadora sin flanquea (702.25a), y con resistencia 0 va al cementerio (704.5f). La atacante sigue bloqueada aunque desaparezca su bloqueadora (509.1h) y no asigna daño (510.1c), salvo con arrolla (702.19d)."),
+		},
+		Relacionadas: []string{"flanquea", "arrolla"},
+	},
+	{
+		ID: "e285", Tipo: Escenario, Nombre: "¿Puedo proliferar para que mi criatura con desmaterializarse dure más turnos?",
+		Secciones: []Seccion{
+			solucion("**Sí**: proliferar le añade un contador de tiempo, así que tarda un mantenimiento más en quedarse sin ellos."),
+			porQue("Proliferar da un contador más de cada tipo que ya tenga a los permanentes que elijas (701.34a), y desmaterializarse la sacrifica cuando le quitas el último contador de tiempo (702.63a)."),
+		},
+		Relacionadas: []string{"desmaterializarse", "proliferar"},
+	},
+	{
+		ID: "e286", Tipo: Escenario, Nombre: "Mi criatura con «se desvanece» ¿puede bloquear a una criatura normal?",
+		Secciones: []Seccion{
+			solucion("**No**: solo puede bloquear a criaturas que también se desvanecen."),
+			porQue("Una criatura que se desvanece no puede bloquear a criaturas sin esa habilidad, ni ser bloqueada por ellas (702.28b)."),
+		},
+		Relacionadas: []string{"se-desvanece"},
+	},
+	{
+		ID: "e287", Tipo: Escenario, Nombre: "Mi criatura con acechar muere y la exilio acechando a una criatura del rival. Si después muere esa criatura, ¿se dispara la habilidad de mi carta, que está en el exilio?",
+		Secciones: []Seccion{
+			solucion("**Sí**: las habilidades de la carta que hablan de la criatura a la que acecha funcionan desde el exilio."),
+			porQue("Las habilidades disparadas de una carta con acechar que se refieren a la criatura acechada pueden dispararse en el exilio (702.55c)."),
+		},
+		Relacionadas: []string{"acechar"},
+	},
+	{
+		ID: "e288", Tipo: Escenario, Nombre: "Al entrar mi criatura con amplificar muestro dos cartas de mi mano. ¿Las pierdo?",
+		Secciones: []Seccion{
+			solucion("**No**: solo las muestras, y se quedan en tu mano."),
+			porQue("Amplificar pide mostrar cartas de tu mano que compartan un tipo de criatura con ella, y da contadores por cada una (702.38a): no las descarta ni las mueve."),
+		},
+		Relacionadas: []string{"amplificar"},
+	},
+	{
+		ID: "e289", Tipo: Escenario, Nombre: "Pago reproducir dos veces y el rival contrarresta el hechizo original. ¿Tengo las copias?",
+		Secciones: []Seccion{
+			solucion("**Sí**: las copias las crea una habilidad que se dispara al lanzarlo. Para evitarlas, el rival tendría que contrarrestar esa habilidad o cada copia."),
+			porQue("Reproducir copia el hechizo por cada pago con una habilidad que se dispara al lanzarlo (702.56a), y las copias se crean aunque el original ya no esté en la pila (ruling oficial)."),
+		},
+		Relacionadas: []string{"reproducir", "contrarrestar"},
+	},
+	{
+		ID: "e290", Tipo: Escenario, Nombre: "Ataco con mi criatura con provocar y elijo una criatura girada del rival. ¿Puede negarse a bloquear?",
+		Secciones: []Seccion{
+			solucion("**No**, si puede bloquearla: se endereza y tiene que bloquearla. Si no puede, por ejemplo porque tu criatura vuela y la suya no tiene volar ni alcance, no la bloquea. Ojo: antes de los bloqueos el rival puede volver a girarla, por ejemplo con una habilidad suya con {T}, y entonces no bloquea."),
+			porQue("Provocar endereza la criatura objetivo y la obliga a bloquear si puede (702.39a), y el defensor tiene que cumplir todas las obligaciones de bloqueo que pueda (509.1c). Una criatura girada no puede bloquear (509.1a)."),
+		},
+		Relacionadas: []string{"provocar"},
+	},
+	{
+		ID: "e291", Tipo: Escenario, Nombre: "Tengo una carta con recobrar en el cementerio y muere una criatura mía. Si no pago, ¿puedo esperar a la siguiente?",
+		Secciones: []Seccion{
+			solucion("**No**: si no pagas, la carta se exilia."),
+			porQue("Recobrar te deja pagar el coste para devolver la carta a tu mano, y si no lo haces la exilias (702.59a)."),
+		},
+		Relacionadas: []string{"recobrar"},
+	},
+	{
+		ID: "e292", Tipo: Escenario, Nombre: "¿Puedo usar presagiar en el mantenimiento del rival? ¿Y dos veces en el mío?",
+		Secciones: []Seccion{
+			solucion("**No** a las dos: solo en el mantenimiento del propietario de la carta y una vez por turno cada carta. Si tienes dos cartas con presagiar, puedes usar cada una una vez."),
+			porQue("Presagiar solo se activa durante el paso de mantenimiento del propietario de la carta y una vez por turno (702.57b)."),
+		},
+		Relacionadas: []string{"presagiar"},
+	},
+	{
+		ID: "e293", Tipo: Escenario, Nombre: "Lanzo el Tutor infernal, que es la última carta de mi mano. ¿Se cumple temerario?",
+		Secciones: []Seccion{
+			solucion("**Sí**: al lanzarlo pasa a la pila, así que al resolverse no te quedan cartas en la mano y buscas la carta que quieras."),
+			porQue("Al lanzar un hechizo, la carta se mueve a la pila (601.2a), y sus instrucciones se siguen al resolverse (608.2c). Temerario no tiene reglas propias (207.2c): pide no tener cartas en la mano."),
+		},
+		Relacionadas: []string{"temerario"},
+	},
+	{
+		ID: "e294", Tipo: Escenario, Nombre: "Mi hechizo con irradiar hace objetivo a una criatura incolora. ¿Afecta a otras criaturas incoloras?",
+		Secciones: []Seccion{
+			solucion("**No**: una criatura incolora no comparte color con nada, ni con otras incoloras. Solo afecta al objetivo."),
+			porQue("Irradiar no tiene reglas propias (207.2c); según los rulings, lo incoloro no comparte color con nada (ruling oficial)."),
+		},
+		Relacionadas: []string{"irradiar"},
 	},
 }

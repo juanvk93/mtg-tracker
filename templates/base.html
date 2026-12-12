@@ -9,7 +9,7 @@
       <li><a href="/estadisticas">Estadísticas</a></li>
       <li><a href="/logros">Logros</a></li>
     </ul>
-    <a href="/changelog" class="nav-version" style="font-size:11px;color:var(--text-faint);text-decoration:none;font-family:'SF Mono','Courier New',monospace;padding:0 8px" title="Ver changelog">v1.35.2</a>
+    <a href="/changelog" class="nav-version" style="font-size:11px;color:var(--text-faint);text-decoration:none;font-family:'SF Mono','Courier New',monospace;padding:0 8px" title="Ver changelog">v1.36.0</a>
     <button type="button" class="tema-toggle" onclick="toggleTema()" aria-label="Cambiar tema" title="Tema claro/oscuro">
       <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -61,6 +61,9 @@
 {{end}}
 
 {{/* Selector de temporada reutilizable. Espera .Temporadas (lista) y .Temporada (seleccionada). */}}
+{{/* Sugerencias del campo «Colección» de los formularios del admin (internal/colecciones) */}}
+{{define "datalistColecciones"}}<datalist id="lista-colecciones">{{range colecciones}}<option value="{{.Opcion}}"></option>{{end}}</datalist>{{end}}
+
 {{define "selectorTemporada"}}{{if .Temporadas}}{{if gt (len .Temporadas) 1}}
 <form method="get" class="temporada-selector">
   {{$sel := .Temporada}}

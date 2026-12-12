@@ -40,6 +40,11 @@
         <input type="text" name="descripcion" class="form-input" value="{{.Sesion.Descripcion}}" placeholder="Draft Mayo, Commander, Sealed…">
       </div>
     </div>
+    <div class="form-group">
+      <label class="form-label">Colección</label>
+      <input type="text" name="coleccion" class="form-input" list="lista-colecciones" autocomplete="off" value="{{(coleccion .Sesion.Coleccion).TextoFormulario}}" placeholder="Escribe el código o el nombre: DSK, Duskmourn… o «Cubo»">
+      {{template "datalistColecciones"}}
+    </div>
     <div class="form-group" style="margin-bottom:0">
         <label class="check-modo">
           <input type="checkbox" name="enfrentamiento_unico" class="modo-unico" data-form="form-resultados"{{if .Sesion.EnfrentamientoUnico}} checked{{end}}>
@@ -114,6 +119,7 @@
 <form method="POST" action="/admin/sesion/{{.Sesion.ID}}/resultados" id="form-matriz" class="form-guardar-resultados"{{if not .SinResultados}} data-tenia-resultados="1"{{end}} style="display:none">
   <input type="hidden" name="jugadores_sesion" id="matriz-jugadores" value="">
   <input type="hidden" name="descripcion" value="{{.Sesion.Descripcion}}">
+  <input type="hidden" name="coleccion" value="{{(coleccion .Sesion.Coleccion).TextoFormulario}}">
   <input type="hidden" name="fecha" value="{{formatFechaInput .Sesion.Fecha}}">
   <div class="card mb-3">
         <label class="check-modo">

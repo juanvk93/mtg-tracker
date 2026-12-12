@@ -409,6 +409,9 @@ func TestIntegracionBackupIdaYVuelta(t *testing.T) {
 	ck := login(t, h)
 
 	antes, _ := db.ObtenerRanking(d, idTemp2026)
+	if _, err := d.Exec(`UPDATE sesiones SET coleccion = 'DSK' WHERE id = $1`, idDraft1); err != nil {
+		t.Fatal(err)
+	}
 
 	rec := get(h, "/admin/exportar", ck)
 	if rec.Code != 200 || !strings.Contains(rec.Header().Get("Content-Disposition"), "attachment") {
@@ -451,6 +454,10 @@ func TestIntegracionBackupIdaYVuelta(t *testing.T) {
 			t.Errorf("fila %d: antes %+v, después %+v", i+1, a, b)
 		}
 	}
+	// La colección de la sesión también vuelve
+	if n := contar(t, d, `SELECT COUNT(*) FROM sesiones WHERE coleccion = 'DSK'`); n != 1 {
+		t.Errorf("tras importar hay %d sesiones con la colección DSK, quiero 1", n)
+	}
 	// Y la web sigue funcionando con los datos importados
 	if rec := get(h, "/logros"); rec.Code != 200 || !strings.Contains(rec.Body.String(), "Rey de la mesa") {
 		t.Errorf("/logros tras importar: %d", rec.Code)
@@ -471,6 +478,65 @@ func TestIntegracionDadoHistorialVisible(t *testing.T) {
 	cuerpo := get(h, "/dado").Body.String()
 	if !antesQue(cuerpo, `id="dado-zona"`, `id="dado-historial"`) || !antesQue(cuerpo, `id="dado-historial"`, `id="dado-tirar"`) {
 		t.Error("en /dado el historial debe ir entre el dado y el botón TIRAR")
+	}
+}
+
+// TestIntegracionColeccion: la colección de un draft se apunta desde el admin (se reconoce
+// por código, por la sugerencia o por el nombre), se ve en el historial y en la sesión con
+// sus mecánicas del reglamento, y Estadísticas la resume.
+func TestIntegracionColeccion(t *testing.T) {
+	d := bdPruebas(t)
+	h := router(t, d)
+	ck := login(t, h)
+	coleccionDe := func(id int) string {
+		var c string
+		if err := d.QueryRow(`SELECT coleccion FROM sesiones WHERE id = $1`, id).Scan(&c); err != nil {
+			t.Fatal(err)
+		}
+		return c
+	}
+
+	// Crear una sesión escribiendo el código en minúsculas: se guarda el código
+	rec := post(h, "/admin/sesion/crear", url.Values{"temporada_id": {fmt.Sprint(idTemp2026)}, "fecha": {"2026-06-01"},
+		"descripcion": {"Draft 4"}, "coleccion": {"dsk"}}, ck)
+	var nueva int
+	fmt.Sscanf(rec.Header().Get("Location"), "/admin/sesion/%d/resultados", &nueva)
+	if nueva == 0 || coleccionDe(nueva) != "DSK" {
+		t.Fatalf("crear sesión con colección: %d, guardada %q", rec.Code, coleccionDe(nueva))
+	}
+	// El formulario de resultados la muestra como la sugerencia completa, en los dos formularios
+	cuerpo := get(h, fmt.Sprintf("/admin/sesion/%d/resultados", nueva), ck).Body.String()
+	if !strings.Contains(cuerpo, `name="coleccion" class="form-input" list="lista-colecciones" autocomplete="off" value="DSK — Duskmourn: House of Horror (2024)"`) ||
+		!strings.Contains(cuerpo, `<input type="hidden" name="coleccion" value="DSK — Duskmourn: House of Horror (2024)">`) ||
+		!strings.Contains(cuerpo, `<datalist id="lista-colecciones"><option value="TRK — Star Trek (2026)">`) {
+		t.Error("el formulario de resultados no rellena la colección o le faltan las sugerencias")
+	}
+
+	// Guardar los resultados de un draft con el nombre de la colección, y otro con texto libre
+	if rec := post(h, fmt.Sprintf("/admin/sesion/%d/resultados", idDraft1), url.Values{
+		"fecha": {"2026-03-01"}, "descripcion": {"Draft 1"}, "coleccion": {"Duskmourn: House of Horror"},
+		"enfrentamiento_unico": {"on"}, "jugadores_sesion": {"1,2"}, "victoria_1": {"2"},
+	}, ck); rec.Code != http.StatusFound {
+		t.Fatalf("guardar resultados: %d %s", rec.Code, recortar(rec.Body.String()))
+	}
+	if c := coleccionDe(idDraft1); c != "DSK" {
+		t.Errorf("por el nombre se guarda el código: %q", c)
+	}
+	if _, err := d.Exec(`UPDATE sesiones SET coleccion = 'Cubo de Ana' WHERE id = 3`); err != nil {
+		t.Fatal(err)
+	}
+
+	if cuerpo := get(h, "/historial").Body.String(); !strings.Contains(cuerpo, `class="col-chip" title="Duskmourn: House of Horror">DSK</span>`) ||
+		!strings.Contains(cuerpo, `class="col-chip" title="Cubo de Ana">Cubo de Ana</span>`) {
+		t.Error("el historial no muestra la colección de los drafts")
+	}
+	cuerpo = get(h, fmt.Sprintf("/sesion/%d", idDraft1)).Body.String()
+	if !strings.Contains(cuerpo, "Mecánicas de Duskmourn: House of Horror en el reglamento") || !strings.Contains(cuerpo, `class="col-mecanica"`) {
+		t.Error("la sesión no enlaza a las mecánicas de su colección")
+	}
+	cuerpo = get(h, "/estadisticas").Body.String()
+	if !strings.Contains(cuerpo, "Por colección") || !strings.Contains(cuerpo, "Cubo de Ana") {
+		t.Error("Estadísticas no resume los drafts por colección")
 	}
 }
 

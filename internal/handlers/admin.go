@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"mtg-tracker/internal/colecciones"
 	"mtg-tracker/internal/db"
 	"mtg-tracker/internal/models"
 )
@@ -330,9 +331,10 @@ func (a *AppHandlers) AdminCrearSesion(w http.ResponseWriter, r *http.Request) {
 	}
 
 	descripcion := r.FormValue("descripcion")
+	coleccion := colecciones.Normalizar(r.FormValue("coleccion"))
 	enfrentamientoUnico := r.FormValue("enfrentamiento_unico") == "on"
 
-	sesionID, err := db.CrearSesion(a.DB, temporadaID, fecha, descripcion, enfrentamientoUnico)
+	sesionID, err := db.CrearSesion(a.DB, temporadaID, fecha, descripcion, coleccion, enfrentamientoUnico)
 	if err != nil {
 		log.Println("Error al crear sesión:", err)
 		http.Error(w, "Error al crear sesión", http.StatusInternalServerError)
@@ -456,13 +458,14 @@ func (a *AppHandlers) AdminGuardarResultados(w http.ResponseWriter, r *http.Requ
 	}
 
 	descripcion := r.FormValue("descripcion")
+	coleccion := colecciones.Normalizar(r.FormValue("coleccion"))
 	enfrentamientoUnico := r.FormValue("enfrentamiento_unico") == "on"
 
 	// Obtener los jugadores seleccionados para esta sesión
 	jugadoresStr := r.FormValue("jugadores_sesion")
 	if jugadoresStr == "" && r.FormValue("vaciar") == "1" {
 		// Sin jugadores y confirmado en el formulario: se borran todos los resultados
-		if err := db.GuardarResultadosSesion(a.DB, sesionID, fecha, descripcion, enfrentamientoUnico, nil); err != nil {
+		if err := db.GuardarResultadosSesion(a.DB, sesionID, fecha, descripcion, coleccion, enfrentamientoUnico, nil); err != nil {
 			log.Printf("Error al vaciar la sesión %d: %v", sesionID, err)
 			http.Error(w, "No se pudo vaciar la sesión (no se ha modificado nada).", http.StatusInternalServerError)
 			return
@@ -472,7 +475,7 @@ func (a *AppHandlers) AdminGuardarResultados(w http.ResponseWriter, r *http.Requ
 	}
 	if jugadoresStr == "" {
 		// Sin jugadores y sin confirmar el vaciado: solo se guarda la descripción
-		if err := db.ActualizarDescripcionSesion(a.DB, sesionID, fecha, descripcion, enfrentamientoUnico); err != nil {
+		if err := db.ActualizarDescripcionSesion(a.DB, sesionID, fecha, descripcion, coleccion, enfrentamientoUnico); err != nil {
 			log.Println("Error al actualizar la sesión:", err)
 			http.Error(w, "Error al guardar la sesión", http.StatusInternalServerError)
 			return
@@ -512,7 +515,7 @@ func (a *AppHandlers) AdminGuardarResultados(w http.ResponseWriter, r *http.Requ
 	}
 
 	// Toda la sesión en una transacción: si algo falla no se guarda nada
-	if err := db.GuardarResultadosSesion(a.DB, sesionID, fecha, descripcion, enfrentamientoUnico, resultados); err != nil {
+	if err := db.GuardarResultadosSesion(a.DB, sesionID, fecha, descripcion, coleccion, enfrentamientoUnico, resultados); err != nil {
 		log.Printf("Error al guardar los resultados de la sesión %d: %v", sesionID, err)
 		http.Error(w, "No se pudieron guardar los resultados (no se ha modificado nada). Vuelve atrás e inténtalo de nuevo.", http.StatusInternalServerError)
 		return

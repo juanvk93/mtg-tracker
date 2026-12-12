@@ -1048,3 +1048,46 @@ func sinError(parte string, jugador jugadorStatsID, err error) bool {
 	}
 	return true
 }
+
+// FilaColeccion es lo que hizo un jugador en un draft que tiene colección apuntada.
+type FilaColeccion struct {
+	Coleccion string
+	SesionID  int
+	Fecha     time.Time
+	Jugador   models.Jugador
+	Victorias int
+	Derrotas  int
+}
+
+// ObtenerResultadosPorColeccion devuelve, en una consulta, las victorias y derrotas de cada
+// jugador en cada draft de la temporada con colección apuntada (las derrotas se derivan de
+// las victorias de los demás en esa sesión, como en el resto de la web). La agrupación por
+// colección la hace handlers.construirColecciones.
+func ObtenerResultadosPorColeccion(db *sql.DB, temporadaID int) ([]FilaColeccion, error) {
+	rows, err := db.Query(`
+		SELECT s.coleccion, s.id, s.fecha, j.id, j.nombre, j.color, j.avatar, j.activo,
+			(SELECT COUNT(*) FROM victorias v WHERE v.resultado_id = r.id) AS vict,
+			(SELECT COUNT(*) FROM victorias v2
+				JOIN resultados r3 ON r3.id = v2.resultado_id
+				WHERE r3.sesion_id = r.sesion_id AND v2.rival_id = r.jugador_id) AS derr
+		FROM sesiones s
+		JOIN resultados r ON r.sesion_id = s.id
+		JOIN jugadores j ON j.id = r.jugador_id
+		WHERE s.temporada_id = $1 AND s.coleccion <> ''
+		ORDER BY s.fecha, s.id, j.id`, temporadaID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var filas []FilaColeccion
+	for rows.Next() {
+		var f FilaColeccion
+		j := &f.Jugador
+		if err := rows.Scan(&f.Coleccion, &f.SesionID, &f.Fecha, &j.ID, &j.Nombre, &j.Color, &j.Avatar, &j.Activo,
+			&f.Victorias, &f.Derrotas); err != nil {
+			return nil, err
+		}
+		filas = append(filas, f)
+	}
+	return filas, rows.Err()
+}

@@ -34,7 +34,7 @@
   <a href="/sesion/{{.ID}}" class="sesion-item">
     <div class="sesion-fecha">{{formatFechaCorta .Fecha}}</div>
     <div style="flex:1;min-width:0">
-      <div class="sesion-desc">{{if .Descripcion}}{{.Descripcion}}{{else}}Sesión del {{formatFecha .Fecha}}{{end}}</div>
+      <div class="sesion-desc">{{if .Descripcion}}{{.Descripcion}}{{else}}Sesión del {{formatFecha .Fecha}}{{end}}{{if .Coleccion}}{{with coleccion .Coleccion}} <span class="col-chip" title="{{.Etiqueta}}">{{if .Codigo}}{{.Codigo}}{{else}}{{.Etiqueta}}{{end}}</span>{{end}}{{end}}</div>
       {{if $ganador}}
       <div style="font-size:11px;color:var(--text-faint);margin-top:3px;display:flex;align-items:center;gap:4px;flex-wrap:wrap">
         {{if $ganador.Empate}}

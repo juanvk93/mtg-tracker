@@ -260,9 +260,9 @@ func ResetearTodo(db *sql.DB) error {
 // ObtenerSesiones devuelve todas las sesiones de una temporada ordenadas por fecha desc
 func ObtenerSesiones(db *sql.DB, temporadaID int) ([]models.Sesion, error) {
 	rows, err := db.Query(`
-		SELECT id, temporada_id, fecha, descripcion 
-		FROM sesiones 
-		WHERE temporada_id = $1 
+		SELECT id, temporada_id, fecha, descripcion, coleccion
+		FROM sesiones
+		WHERE temporada_id = $1
 		ORDER BY fecha DESC, id DESC`, temporadaID)
 	if err != nil {
 		return nil, err
@@ -273,7 +273,7 @@ func ObtenerSesiones(db *sql.DB, temporadaID int) ([]models.Sesion, error) {
 	for rows.Next() {
 		var s models.Sesion
 		// PostgreSQL DATE se escanea directamente como time.Time
-		if err := rows.Scan(&s.ID, &s.TemporadaID, &s.Fecha, &s.Descripcion); err != nil {
+		if err := rows.Scan(&s.ID, &s.TemporadaID, &s.Fecha, &s.Descripcion, &s.Coleccion); err != nil {
 			return nil, err
 		}
 		sesiones = append(sesiones, s)
@@ -287,8 +287,8 @@ func ObtenerSesiones(db *sql.DB, temporadaID int) ([]models.Sesion, error) {
 // ObtenerTodasLasSesiones devuelve todas las sesiones ordenadas por fecha desc
 func ObtenerTodasLasSesiones(db *sql.DB) ([]models.Sesion, error) {
 	rows, err := db.Query(`
-		SELECT id, temporada_id, fecha, descripcion 
-		FROM sesiones 
+		SELECT id, temporada_id, fecha, descripcion, coleccion
+		FROM sesiones
 		ORDER BY fecha DESC, id DESC`)
 	if err != nil {
 		return nil, err
@@ -298,7 +298,7 @@ func ObtenerTodasLasSesiones(db *sql.DB) ([]models.Sesion, error) {
 	var sesiones []models.Sesion
 	for rows.Next() {
 		var s models.Sesion
-		if err := rows.Scan(&s.ID, &s.TemporadaID, &s.Fecha, &s.Descripcion); err != nil {
+		if err := rows.Scan(&s.ID, &s.TemporadaID, &s.Fecha, &s.Descripcion, &s.Coleccion); err != nil {
 			return nil, err
 		}
 		sesiones = append(sesiones, s)
@@ -312,15 +312,15 @@ func ObtenerTodasLasSesiones(db *sql.DB) ([]models.Sesion, error) {
 // ObtenerSesion devuelve una sesión por ID
 func ObtenerSesion(db *sql.DB, id int) (models.Sesion, error) {
 	var s models.Sesion
-	err := db.QueryRow(`SELECT id, temporada_id, fecha, descripcion, enfrentamiento_unico FROM sesiones WHERE id=$1`, id).
-		Scan(&s.ID, &s.TemporadaID, &s.Fecha, &s.Descripcion, &s.EnfrentamientoUnico)
+	err := db.QueryRow(`SELECT id, temporada_id, fecha, descripcion, coleccion, enfrentamiento_unico FROM sesiones WHERE id=$1`, id).
+		Scan(&s.ID, &s.TemporadaID, &s.Fecha, &s.Descripcion, &s.Coleccion, &s.EnfrentamientoUnico)
 	return s, err
 }
 
-// ActualizarDescripcionSesion cambia la fecha, la descripción y el modo de enfrentamiento de una sesión existente
-func ActualizarDescripcionSesion(db *sql.DB, id int, fecha time.Time, descripcion string, enfrentamientoUnico bool) error {
-	return unaFila(db.Exec(`UPDATE sesiones SET fecha=$1, descripcion=$2, enfrentamiento_unico=$3 WHERE id=$4`,
-		fecha.Format("2006-01-02"), descripcion, enfrentamientoUnico, id))
+// ActualizarDescripcionSesion cambia la fecha, la descripción, la colección y el modo de enfrentamiento de una sesión existente
+func ActualizarDescripcionSesion(db *sql.DB, id int, fecha time.Time, descripcion, coleccion string, enfrentamientoUnico bool) error {
+	return unaFila(db.Exec(`UPDATE sesiones SET fecha=$1, descripcion=$2, coleccion=$3, enfrentamiento_unico=$4 WHERE id=$5`,
+		fecha.Format("2006-01-02"), descripcion, coleccion, enfrentamientoUnico, id))
 }
 
 // BorrarSesion elimina una sesión y todos sus resultados (victorias y colores caen en
@@ -393,11 +393,11 @@ func ObtenerGanadorSesion(database *sql.DB, sesionID int) *GanadorSesion {
 }
 
 // CrearSesion inserta una nueva sesión de draft, devuelve el ID generado
-func CrearSesion(db *sql.DB, temporadaID int, fecha time.Time, descripcion string, enfrentamientoUnico bool) (int64, error) {
+func CrearSesion(db *sql.DB, temporadaID int, fecha time.Time, descripcion, coleccion string, enfrentamientoUnico bool) (int64, error) {
 	var id int64
 	err := db.QueryRow(
-		`INSERT INTO sesiones (temporada_id, fecha, descripcion, enfrentamiento_unico) VALUES ($1, $2, $3, $4) RETURNING id`,
-		temporadaID, fecha.Format("2006-01-02"), descripcion, enfrentamientoUnico,
+		`INSERT INTO sesiones (temporada_id, fecha, descripcion, coleccion, enfrentamiento_unico) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+		temporadaID, fecha.Format("2006-01-02"), descripcion, coleccion, enfrentamientoUnico,
 	).Scan(&id)
 	if err != nil {
 		return 0, err
@@ -422,19 +422,19 @@ type ResultadoJugador struct {
 	Notas     string
 }
 
-// GuardarResultadosSesion guarda TODA la sesión en una única transacción: fecha, descripción
-// y el modo, el borrado de los jugadores que ya no participan y el resultado de cada
+// GuardarResultadosSesion guarda TODA la sesión en una única transacción: fecha, descripción,
+// colección y el modo, el borrado de los jugadores que ya no participan y el resultado de cada
 // participante. Si algo falla no se guarda nada, así nunca quedan sesiones a medias.
 // Las victorias y colores deben venir ya validados (ver handlers.AdminGuardarResultados).
-func GuardarResultadosSesion(db *sql.DB, sesionID int, fecha time.Time, descripcion string, enfrentamientoUnico bool, resultados []ResultadoJugador) error {
+func GuardarResultadosSesion(db *sql.DB, sesionID int, fecha time.Time, descripcion, coleccion string, enfrentamientoUnico bool, resultados []ResultadoJugador) error {
 	tx, err := db.Begin()
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
 
-	res, err := tx.Exec(`UPDATE sesiones SET fecha=$1, descripcion=$2, enfrentamiento_unico=$3 WHERE id=$4`,
-		fecha.Format("2006-01-02"), descripcion, enfrentamientoUnico, sesionID)
+	res, err := tx.Exec(`UPDATE sesiones SET fecha=$1, descripcion=$2, coleccion=$3, enfrentamiento_unico=$4 WHERE id=$5`,
+		fecha.Format("2006-01-02"), descripcion, coleccion, enfrentamientoUnico, sesionID)
 	if err != nil {
 		return err
 	}
@@ -481,12 +481,12 @@ func ObtenerDetalleSesion(db *sql.DB, sesionID int) (models.SesionDetalle, error
 
 	// 1) Sesión + temporada en una sola consulta
 	err := db.QueryRow(`
-		SELECT s.id, s.temporada_id, s.fecha, s.descripcion,
+		SELECT s.id, s.temporada_id, s.fecha, s.descripcion, s.coleccion,
 		       t.id, t.anio, t.estado
 		FROM sesiones s
 		JOIN temporadas t ON t.id = s.temporada_id
 		WHERE s.id = $1`, sesionID).Scan(
-		&detalle.Sesion.ID, &detalle.Sesion.TemporadaID, &detalle.Sesion.Fecha, &detalle.Sesion.Descripcion,
+		&detalle.Sesion.ID, &detalle.Sesion.TemporadaID, &detalle.Sesion.Fecha, &detalle.Sesion.Descripcion, &detalle.Sesion.Coleccion,
 		&detalle.Temporada.ID, &detalle.Temporada.Anio, &detalle.Temporada.Estado)
 	if err != nil {
 		return detalle, err

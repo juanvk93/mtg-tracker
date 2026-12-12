@@ -197,6 +197,13 @@ func (a *AppHandlers) Estadisticas(w http.ResponseWriter, r *http.Request) {
 	// Meta de colores del grupo (veces jugado + win rate por color)
 	coloresMeta, _ := db.ObtenerColoresTemporada(a.DB, temporada.ID)
 
+	// Por colección: qué se ha drafteado y quién gana más en cada una
+	filasColeccion, err := db.ObtenerResultadosPorColeccion(a.DB, temporada.ID)
+	if err != nil {
+		log.Println("Error al obtener los resultados por colección:", err)
+	}
+	porColeccion := construirColecciones(filasColeccion)
+
 	// Títulos e insignias de la temporada (provisionales mientras siga abierta)
 	palmares := a.logrosTemporada(temporada.ID)
 
@@ -240,6 +247,7 @@ func (a *AppHandlers) Estadisticas(w http.ResponseWriter, r *http.Request) {
 		"JugadoresStats":   jugadoresStats,
 		"DistColores":      distColores,
 		"ColoresMeta":      coloresMeta,
+		"PorColeccion":     porColeccion,
 		"Logros":           palmares,
 		"GraficaEvolucion": graficaEvolucion,
 		"GraficaWinRate":   graficaWinRate,

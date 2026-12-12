@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.35.2"
+const Version = "1.36.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,15 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.36.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Colección de cada draft: al crear o editar la sesión se apunta qué se drafteó, con sugerencias de las 135 colecciones de draft desde 2002 (o un texto libre, como «Cubo»)",
+				"El historial muestra la colección de cada draft, y la página de la sesión enlaza a las fichas del reglamento con las mecánicas de esa colección",
+				"Estadísticas: nueva tabla «Por colección» con los drafts de cada una y quién lleva más victorias en ella",
+			},
+		},
 		{
 			Version: "1.35.2",
 			Fecha:   "2026-12-12",

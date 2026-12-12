@@ -49,6 +49,7 @@ type BackupSesion struct {
 	TemporadaID         int    `json:"temporada_id"`
 	Fecha               string `json:"fecha"` // "2006-01-02"
 	Descripcion         string `json:"descripcion"`
+	Coleccion           string `json:"coleccion,omitempty"`
 	EnfrentamientoUnico bool   `json:"enfrentamiento_unico,omitempty"`
 }
 
@@ -112,7 +113,7 @@ func ExportarBackup(db *sql.DB) ([]byte, error) {
 
 	// Sesiones
 	if err := func() error {
-		rows, err := db.Query(`SELECT id, temporada_id, fecha, descripcion, enfrentamiento_unico FROM sesiones ORDER BY id`)
+		rows, err := db.Query(`SELECT id, temporada_id, fecha, descripcion, coleccion, enfrentamiento_unico FROM sesiones ORDER BY id`)
 		if err != nil {
 			return fmt.Errorf("exportar sesiones: %w", err)
 		}
@@ -120,7 +121,7 @@ func ExportarBackup(db *sql.DB) ([]byte, error) {
 		for rows.Next() {
 			var s BackupSesion
 			var fecha time.Time
-			if err := rows.Scan(&s.ID, &s.TemporadaID, &fecha, &s.Descripcion, &s.EnfrentamientoUnico); err != nil {
+			if err := rows.Scan(&s.ID, &s.TemporadaID, &fecha, &s.Descripcion, &s.Coleccion, &s.EnfrentamientoUnico); err != nil {
 				return err
 			}
 			s.Fecha = fecha.Format("2006-01-02")
@@ -353,8 +354,8 @@ func ImportarBackup(db *sql.DB, data []byte) (*ResultadoImport, error) {
 		idExistente, err := buscarSesionExistente(tx, nuevaTemporadaID, s.Fecha, s.Descripcion, maxSesionPrevia, sesionAsignada)
 		if err == sql.ErrNoRows {
 			err = tx.QueryRow(
-				`INSERT INTO sesiones (temporada_id, fecha, descripcion, enfrentamiento_unico) VALUES ($1, $2, $3, $4) RETURNING id`,
-				nuevaTemporadaID, s.Fecha, s.Descripcion, s.EnfrentamientoUnico,
+				`INSERT INTO sesiones (temporada_id, fecha, descripcion, coleccion, enfrentamiento_unico) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+				nuevaTemporadaID, s.Fecha, s.Descripcion, s.Coleccion, s.EnfrentamientoUnico,
 			).Scan(&idExistente)
 			if err != nil {
 				return nil, fmt.Errorf("insertar sesión %s: %w", s.Fecha, err)
@@ -365,6 +366,12 @@ func ImportarBackup(db *sql.DB, data []byte) (*ResultadoImport, error) {
 		} else {
 			resultado.Advertencias = append(resultado.Advertencias,
 				fmt.Sprintf("Sesión %s ya existe: se reutiliza y solo se añaden los resultados que le falten", s.Fecha))
+			// Lo que le falte también incluye la colección, si no tenía ninguna apuntada
+			if s.Coleccion != "" {
+				if _, err := tx.Exec(`UPDATE sesiones SET coleccion=$1 WHERE id=$2 AND coleccion=''`, s.Coleccion, idExistente); err != nil {
+					return nil, fmt.Errorf("completar la colección de la sesión %s: %w", s.Fecha, err)
+				}
+			}
 		}
 		sesionAsignada[idExistente] = true
 		mapaSesiones[s.ID] = idExistente

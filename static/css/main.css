@@ -527,6 +527,32 @@ body {
 
 .sesion-desc { font-weight: 500; font-size: 13px; }
 .sesion-meta { font-size: 11px; color: var(--text-faint); }
+/* Colección de un draft (internal/colecciones) */
+.col-chip {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 0.5px solid var(--brand);
+  background: var(--brand-bg);
+  color: var(--brand);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  vertical-align: 1px;
+}
+.col-mecanicas-lista { display: flex; flex-wrap: wrap; gap: 6px; }
+.col-mecanica {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 0.5px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s;
+}
+.col-mecanica:hover { border-color: var(--brand); color: var(--brand); }
 .sesion-arrow { margin-left: auto; color: var(--text-faint); font-size: 13px; }
 
 /* === DETALLE SESIÓN === */

@@ -122,6 +122,38 @@
 </section>
 {{end}}
 
+<!-- Por colección: qué se ha drafteado y quién gana más en cada una -->
+{{if .PorColeccion}}
+<section class="mb-4">
+  <div class="section-title">Por colección</div>
+  <div class="card" style="padding:0;overflow-x:auto">
+    <table class="ranking-table">
+      <thead><tr><th>Colección</th><th style="text-align:center">Drafts</th><th>Más victorias</th></tr></thead>
+      <tbody>
+        {{range .PorColeccion}}
+        <tr>
+          <td>
+            <div style="font-weight:500">{{.Etiqueta}}</div>
+            {{if .Codigo}}<div class="text-xs text-muted">{{.Codigo}} · {{.Anio}}</div>{{end}}
+          </td>
+          <td style="text-align:center;font-variant-numeric:tabular-nums">{{.Drafts}}</td>
+          <td>
+            {{range .Lideres}}
+            <div style="display:flex;align-items:center;gap:6px;white-space:nowrap">
+              <span style="font-size:13px">{{renderAvatar .Jugador.Avatar}}</span>
+              <a href="/jugador/{{.Jugador.ID}}" style="color:var(--text);text-decoration:none">{{.Jugador.Nombre}}</a>
+              <span class="text-xs text-muted">{{.Victorias}}V–{{.Derrotas}}D</span>
+            </div>
+            {{else}}<span class="text-muted">—</span>{{end}}
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}
+
 <!-- Distribución de colores del grupo -->
 {{if .DistColores}}
 <section class="mb-4">

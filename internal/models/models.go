@@ -23,6 +23,9 @@ type Sesion struct {
 	TemporadaID int
 	Fecha       time.Time
 	Descripcion string
+	// Coleccion es lo que se drafteó: el código de una colección del catálogo
+	// (internal/colecciones, p. ej. "DSK") o un texto libre como "Cubo". Vacío si no se apuntó.
+	Coleccion string
 	// EnfrentamientoUnico: cada pareja de jugadores se enfrenta una sola vez en la sesión,
 	// así que si A venció a B, B no puede figurar como vencedor de A.
 	EnfrentamientoUnico bool

@@ -347,7 +347,7 @@ function copiarDetalladaAMatriz(detallada, matriz) {
   });
   copiarCampos(detallada, matriz);
   // Descripción y fecha solo se editan en la vista detallada; la matriz las lleva ocultas
-  ['descripcion', 'fecha'].forEach(function(nombre) {
+  ['descripcion', 'coleccion', 'fecha'].forEach(function(nombre) {
     const origen = detallada.querySelector('[name="' + nombre + '"]');
     const destino = matriz.querySelector('[name="' + nombre + '"]');
     if (origen && destino) destino.value = origen.value;

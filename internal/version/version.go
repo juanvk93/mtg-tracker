@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.29.0"
+const Version = "1.30.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,15 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.30.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Reglamento: mecánicas de las colecciones de 2013 y 2014, como Fusionar, Extorsionar, Cifrar, Tributo, Supervivencia, Destronar y Multiestímulo",
+				"Palabras de habilidad Heroísmo, Inspiración, Esfuerzo, Batallón y Empujón, y la variante Conspiracy Draft",
+				"13 escenarios nuevos, como lanzar una carta con fusionar desde el cementerio, qué pasa con un hechizo cifrado si muere la criatura o cuándo se resuelve inspiración",
+			},
+		},
 		{
 			Version: "1.29.0",
 			Fecha:   "2026-12-12",

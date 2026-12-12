@@ -412,6 +412,11 @@ func TestBuscadorBilingue(t *testing.T) {
 		"monstrosity": "monstruosidad", "meld": "combinar", "spell mastery": "dominio-de-hechizos", "rally": "alianza",
 		"formidable": "formidable", "cohort": "secuaz", "colorless mana": "mana-incoloro", "layers": "capas",
 		"timestamp": "capas", "replacement": "efectos-de-reemplazo", "en vez de eso": "efectos-de-reemplazo",
+		// Tanda 9: colecciones de 2013-2014
+		"fuse": "fusionar", "extort": "extorsionar", "cipher": "cifrar", "tribute": "tributo", "outlast": "supervivencia",
+		"dethrone": "destronar", "multikicker": "multiestimulo", "heroic": "heroismo", "inspired": "inspiracion",
+		"strive": "esfuerzo", "battalion": "batallon", "bloodrush": "empujon", "conspiracy": "conspiracy-draft",
+		"hidden agenda": "conspiracy-draft",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {
@@ -715,5 +720,31 @@ func TestMecanicasTanda8(t *testing.T) {
 	// Rally es «Alianza» y Alliance es «Asociación»: dos palabras de habilidad distintas
 	if m["alianza"].Ingles != "Rally" || m["asociacion"].Ingles != "Alliance" {
 		t.Error("alianza debe ser Rally y asociación, Alliance")
+	}
+}
+
+// Las fichas de la tanda 9 (2013-2014) deben estar siempre.
+func TestMecanicasTanda9(t *testing.T) {
+	m := porID()
+	quiero := map[Tipo][]string{
+		Habilidad:        {"fusionar", "extorsionar", "cifrar", "tributo", "supervivencia", "destronar", "multiestimulo"},
+		PalabraHabilidad: {"heroismo", "inspiracion", "esfuerzo", "batallon", "empujon"},
+		Commander:        {"conspiracy-draft"},
+	}
+	for tipo, ids := range quiero {
+		for _, id := range ids {
+			if e, ok := m[id]; !ok || e.Tipo != tipo {
+				t.Errorf("falta %q (%s)", id, tipo)
+			}
+		}
+	}
+	for i := 236; i <= 248; i++ {
+		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
+			t.Errorf("falta el escenario E%d", i)
+		}
+	}
+	// Outlast es «Supervivencia» y Survival es «Sobrevivir»: dos mecánicas distintas
+	if m["supervivencia"].Ingles != "Outlast" || m["sobrevivir"].Ingles != "Survival" {
+		t.Error("supervivencia debe ser Outlast y sobrevivir, Survival")
 	}
 }

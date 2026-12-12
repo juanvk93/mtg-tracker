@@ -41,6 +41,8 @@ package reglamento
 // Tanda 8 (v1.29.0): colecciones de 2015-2016 (de Dragons of Tarkir a Kaladesh) y escenarios de
 // mesa avanzados: 8 habilidades, 4 acciones, 4 palabras de habilidad, 3 conceptos (maná incoloro,
 // capas, efectos de reemplazo) y los escenarios E210–E235.
+// Tanda 9 (v1.30.0): colecciones de 2013-2014 (de Gatecrash a Khans of Tarkir, con Conspiracy):
+// 7 habilidades, 5 palabras de habilidad, la variante Conspiracy Draft y los escenarios E236–E248.
 
 func queHace(t string, lista ...string) Seccion {
 	return Seccion{Titulo: "Qué hace", Texto: t, Lista: lista}
@@ -1485,6 +1487,81 @@ var contenido = []Entrada{
 		},
 		Alias: []string{"expandir", "escalate"},
 	},
+	// --- Tanda 9 (v1.30.0): colecciones de 2013-2014 ---
+	{
+		ID: "fusionar", Tipo: Habilidad, Nombre: "Fusionar", Ingles: "Fuse", Reglas: "702.102",
+		Impreso: "Fusionar. (Puedes lanzar una o las dos mitades de esta carta desde tu mano.)", Carta: "Estropear (DMC)",
+		Secciones: []Seccion{
+			queHace("En una carta partida, si la lanzas desde tu mano puedes lanzar las dos mitades a la vez como un solo hechizo, pagando los dos costes (702.102a, 702.102c)."),
+			detalles("Al resolverse, primero se hace lo de la mitad izquierda y después lo de la derecha (702.102d). El hechizo fusionado tiene las características de las dos mitades juntas, valor de maná incluido (702.102b, 709.4d)."),
+			ojo("Solo desde la mano: lanzada desde otra zona, solo puedes elegir una mitad (702.102a, ruling oficial). Ver escenario E236."),
+		},
+		Alias:        []string{"fusionar", "fuse", "fusionado"},
+		Relacionadas: []string{"carta-partida"},
+	},
+	{
+		ID: "extorsionar", Tipo: Habilidad, Nombre: "Extorsionar", Ingles: "Extort", Reglas: "702.101",
+		Impreso: "Extorsionar. (Siempre que lances un hechizo, puedes pagar {W/B}. Si lo haces, cada oponente pierde 1 vida y tú ganas esa cantidad de vidas.)", Carta: "Confesor de Vizkopa (GTC)",
+		Secciones: []Seccion{
+			queHace("Cada vez que lanzas un hechizo, puedes pagar {W/B}: cada oponente pierde 1 vida y tú ganas tantas vidas como perdieron en total (702.101a)."),
+			detalles("Cada extorsionar se dispara por separado, esté en el mismo permanente o en otro, y en cada uno solo puedes pagar una vez; decides al resolverse (702.101a, 702.101b, ruling oficial). Se resuelve antes que el hechizo, aunque luego lo contrarresten (ruling oficial). No hace objetivo (ruling oficial)."),
+			ojo("Ver escenario E237."),
+		},
+		Alias: []string{"extorsionar", "extort"},
+	},
+	{
+		ID: "cifrar", Tipo: Habilidad, Nombre: "Cifrar", Ingles: "Cipher", Reglas: "702.99",
+		Impreso: "Cifrar. (Luego puedes exiliar esta carta de hechizo, cifrándola en una criatura que controles. Siempre que esa criatura haga daño de combate a un jugador, su controlador puede lanzar una copia de la carta cifrada sin pagar su coste de maná.)", Carta: "Locura susurrante (GTC)",
+		Secciones: []Seccion{
+			queHace("Al resolverse el instantáneo o el conjuro, puedes exiliarlo «cifrado» en una criatura tuya. Cada vez que esa criatura haga daño de combate a un jugador, puedes lanzar gratis una copia de la carta (702.99a)."),
+			detalles("Sigue cifrada mientras la carta siga exiliada y la criatura en el campo de batalla, aunque cambie de controlador (702.99c); quien la controle es quien lanza la copia (ruling oficial). La copia se lanza al resolverse el disparo, sin respetar el momento de su tipo (ruling oficial)."),
+			ojo("Si el hechizo no se resuelve, no se cifra y va al cementerio (ruling oficial). Ver escenario E238."),
+		},
+		Alias: []string{"cifrar", "cifrada", "cipher", "encoded"},
+	},
+	{
+		ID: "tributo", Tipo: Habilidad, Nombre: "Tributo", Ingles: "Tribute", Reglas: "702.104",
+		Impreso: "Tributo 1. (En cuanto esta criatura entre al campo de batalla, el oponente de tu elección puede colocar un contador +1/+1 sobre ella.)", Carta: "Fanático de Xenagos (BNG)",
+		Secciones: []Seccion{
+			queHace("Al entrar la criatura, eliges un oponente, y él decide si entra con N contadores +1/+1 más (702.104a). Si no paga el tributo, la carta suele darte otro premio (702.104b)."),
+			detalles("Se decide mientras entra: ya no se puede responder al hechizo, y si no se paga, el premio se dispara antes de que nadie pueda actuar (ruling oficial)."),
+			ojo("Ver escenario E239."),
+		},
+		Alias: []string{"tributo", "tribute"},
+	},
+	{
+		ID: "supervivencia", Tipo: Habilidad, Nombre: "Supervivencia", Ingles: "Outlast", Reglas: "702.107",
+		Impreso: "Supervivencia {G}. ({G}, {T}: Pon un contador +1/+1 sobre esta criatura. Activa la habilidad de supervivencia solo como un conjuro.)", Carta: "Capitana del cargadermo (KTK)",
+		Secciones: []Seccion{
+			queHace("Pagando el coste y girándola, solo como un conjuro, le pones un contador +1/+1 (702.107a)."),
+			detalles("Como su coste lleva {T}, no se puede usar el turno en que llega, salvo que tenga prisa (302.6, ruling oficial)."),
+			ojo("No confundir con la palabra de habilidad Sobrevivir (Survival), que es otra cosa. Ver escenario E240."),
+		},
+		Alias:        []string{"supervivencia", "outlast"},
+		Relacionadas: []string{"sobrevivir", "mareo-de-invocacion"},
+	},
+	{
+		ID: "destronar", Tipo: Habilidad, Nombre: "Destronar", Ingles: "Dethrone", Reglas: "702.105",
+		Impreso: "Destronar. (Siempre que esta criatura ataque al jugador con mayor cantidad de vidas o empatado con la mayor cantidad de vidas, pon un contador +1/+1 sobre ella.)", Carta: "Flagelo del trono (TDC)",
+		Secciones: []Seccion{
+			queHace("Cuando ataca al jugador que tiene más vidas, o que está empatado con el que más, recibe un contador +1/+1 (702.105a)."),
+			detalles("Una vez disparada, da igual si las vidas cambian antes de resolverse (ruling oficial). El contador llega antes de declarar bloqueos (ruling oficial)."),
+			ojo("Ver escenario E241."),
+		},
+		Alias:        []string{"destronar", "dethrone"},
+		Relacionadas: []string{"partida-multijugador"},
+	},
+	{
+		ID: "multiestimulo", Tipo: Habilidad, Nombre: "Multiestímulo", Ingles: "Multikicker", Reglas: "702.33c",
+		Impreso: "Multiestímulo {2}. (Puedes pagar {2} adicionales tantas veces como quieras al lanzar este hechizo.)", Carta: "Cáliz flujo eterno (TRC)",
+		Secciones: []Seccion{
+			queHace("Es un estímulo que puedes pagar tantas veces como quieras al lanzar el hechizo (702.33c). La carta dice qué gana por cada vez."),
+			detalles("Un coste de multiestímulo es un coste de estímulo (702.33c). Una copia del hechizo está estimulada las mismas veces, también la ficha en que se convierte si es de permanente; en cambio, un permanente que copia a otro que ya estaba en el campo de batalla no lo está (707.10f, ruling oficial)."),
+			ojo("Ver escenario E242."),
+		},
+		Alias:        []string{"multiestimulo", "multikicker", "estimulado"},
+		Relacionadas: []string{"estimulo"},
+	},
 
 	// ===================== ACCIONES (701) =====================
 	{
@@ -2474,6 +2551,59 @@ var contenido = []Entrada{
 		Alias:        []string{"secuaz", "cohort"},
 		Relacionadas: []string{"alianza", "mareo-de-invocacion"},
 	},
+	// --- Tanda 9 (v1.30.0) ---
+	{
+		ID: "heroismo", Tipo: PalabraHabilidad, Nombre: "Heroísmo", Ingles: "Heroic", Reglas: "207.2c",
+		Impreso: "Heroísmo — Siempre que lances un hechizo que haga objetivo al Hoplita batallasagaz, pon un contador +1/+1 sobre el Hoplita batallasagaz, luego adivina 1. …", Carta: "Hoplita batallasagaz (THS)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que se disparan cuando lanzas un hechizo que hace objetivo a la criatura."),
+			detalles("Se dispara una sola vez por hechizo, aunque la haga objetivo varias veces, y se resuelve antes que el hechizo (ruling oficial). No se dispara con copias ni si cambias los objetivos de un hechizo para incluirla (ruling oficial). Ver escenario E243."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"heroismo", "heroic"},
+	},
+	{
+		ID: "inspiracion", Tipo: PalabraHabilidad, Nombre: "Inspiración", Ingles: "Inspired", Reglas: "207.2c",
+		Impreso: "Inspiración — Siempre que la Sirena de la canción taciturna se enderece, cada oponente descarta una carta, luego pone la primera carta de su biblioteca en su cementerio.", Carta: "Sirena de la canción taciturna (BNG)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que se disparan cuando la criatura se endereza."),
+			detalles("Da igual cómo se endereza; si es en tu paso de enderezar, la habilidad va a la pila al comienzo del mantenimiento, porque en el paso de enderezar nadie recibe prioridad (117.3a, ruling oficial). No se dispara al entrar (ruling oficial). Ver escenario E244."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"inspiracion", "inspired"},
+	},
+	{
+		ID: "esfuerzo", Tipo: PalabraHabilidad, Nombre: "Esfuerzo", Ingles: "Strive", Reglas: "207.2c",
+		Impreso: "Esfuerzo — Lanzar la Resistencia desesperada cuesta {R}{W} más por cada objetivo después del primero.", Carta: "Resistencia desesperada (JOU)",
+		Secciones: []Seccion{
+			queHace("Encabeza hechizos que pueden tener cualquier cantidad de objetivos y cuestan más por cada objetivo después del primero."),
+			detalles("Los objetivos se eligen al lanzarlo, sin repetir; el coste de maná y el valor de maná no cambian (ruling oficial). Si lo lanzas sin pagar su coste de maná, el extra por objetivos sí lo pagas (ruling oficial). Ver escenario E245."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"esfuerzo", "strive"},
+		Relacionadas: []string{"objetivo"},
+	},
+	{
+		ID: "batallon", Tipo: PalabraHabilidad, Nombre: "Batallón", Ingles: "Battalion", Reglas: "207.2c",
+		Impreso: "Batallón — Siempre que los Alabarderos Wojek y al menos otras dos criaturas ataquen, los Alabarderos Wojek ganan la habilidad de dañar primero hasta el final del turno.", Carta: "Alabarderos Wojek (GTC)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que se disparan cuando la criatura ataca junto con al menos otras dos."),
+			detalles("Una vez disparada, da igual cuántas sigan atacando al resolverse (ruling oficial). Ver escenario E246."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"batallon", "battalion"},
+	},
+	{
+		ID: "empujon", Tipo: PalabraHabilidad, Nombre: "Empujón", Ingles: "Bloodrush", Reglas: "207.2c",
+		Impreso: "Empujón — {1}{R}{G}, descartar el Puerco Zhur-Taa: La criatura atacante objetivo obtiene +5/+4 hasta el final del turno.", Carta: "Puerco Zhur-Taa (GTC)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que se activan desde la mano, descartando la propia carta, para mejorar a una criatura atacante."),
+			detalles("Es una habilidad activada, no un hechizo: se puede usar siempre que tengas prioridad (117.1b). Descartar la carta es parte del coste, así que si el objetivo desaparece, la carta ya está descartada (602.2b). Ver escenario E247."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"empujon", "bloodrush"},
+		Relacionadas: []string{"canalizar"},
+	},
 
 	// ===================== CONCEPTOS =====================
 	{
@@ -3287,6 +3417,19 @@ var contenido = []Entrada{
 			ojo("Ver escenario E209."),
 		},
 		Alias: []string{"archenemy", "archienemigo", "plan", "scheme"},
+	},
+	// --- Tanda 9 (v1.30.0) ---
+	{
+		ID: "conspiracy-draft", Tipo: Commander, Nombre: "Conspiracy Draft", Ingles: "Conspiracy Draft", Reglas: "905.1, 905.4",
+		Habitual: true, Nota: "Wizards no traduce el nombre de esta variante.",
+		Secciones: []Seccion{
+			queEs("Un draft con sobres de Conspiracy seguido de una partida multijugador «todos contra todos» (905.1, 905.3)."),
+			comoFunciona("Algunas cartas funcionan durante el propio draft: se muestran al cogerlas o se cogen boca arriba (905.2b, 905.2c). Las conspiraciones no pueden ir en el mazo (315.3): antes de empezar, cada jugador puede poner las de su banquillo en la zona de mando, y las de hidden agenda van boca abajo (905.4, 905.4a)."),
+			detalles("El mazo se hace con tu pool más tierras básicas, y cada jugador empieza con 20 vidas y siete cartas (905.1d, 905.6). Una conspiración con hidden agenda se puede poner boca arriba siempre que tengas prioridad (905.4a)."),
+			ojo("Ver escenario E248."),
+		},
+		Alias:        []string{"conspiracy", "conspiracy draft", "conspiracion", "hidden agenda"},
+		Relacionadas: []string{"booster-draft", "partida-multijugador"},
 	},
 
 	// ===================== ESCENARIOS =====================
@@ -5179,5 +5322,110 @@ var contenido = []Entrada{
 			porQue("Ingerir le hace exiliar la primera carta de su biblioteca (702.115a); sin cartas no pasa nada (ruling oficial), y se pierde al robar de una biblioteca vacía (704.5b)."),
 		},
 		Relacionadas: []string{"ingerir"},
+	},
+	// --- Tanda 9 (v1.30.0): colecciones de 2013-2014 ---
+	{
+		ID: "e236", Tipo: Escenario, Nombre: "Una carta partida con fusionar vuelve de mi cementerio por un efecto que me deja lanzarla. ¿Puedo lanzar las dos mitades?",
+		Secciones: []Seccion{
+			solucion("**No**: fusionar solo funciona desde la mano. Desde otra zona eliges una mitad."),
+			porQue("Fusionar solo se aplica al lanzar la carta desde tu mano (702.102a, ruling oficial)."),
+		},
+		Relacionadas: []string{"fusionar", "carta-partida"},
+	},
+	{
+		ID: "e237", Tipo: Escenario, Nombre: "Tengo dos permanentes con extorsionar y lanzo un hechizo. ¿Puedo pagar dos veces?",
+		Secciones: []Seccion{
+			solucion("**Sí**: una vez por cada extorsionar, pagando {W/B} en cada uno."),
+			porQue("Cada permanente tiene su propia habilidad disparada (702.101a), y en cada disparo solo puedes pagar una vez (ruling oficial)."),
+		},
+		Relacionadas: []string{"extorsionar"},
+	},
+	{
+		ID: "e238", Tipo: Escenario, Nombre: "Muere la criatura en la que cifré un hechizo. ¿Qué pasa con la carta?",
+		Secciones: []Seccion{
+			solucion("Se queda en el exilio, pero ya no está cifrada en nada: no la recuperas."),
+			porQue("Solo sigue cifrada mientras la criatura esté en el campo de batalla (702.99c, ruling oficial)."),
+		},
+		Relacionadas: []string{"cifrar"},
+	},
+	{
+		ID: "e239", Tipo: Escenario, Nombre: "El rival no paga el tributo de mi criatura. ¿Puede quitarla antes de que se resuelva el premio?",
+		Secciones: []Seccion{
+			solucion("Puede responder al premio, pero no impedir que se dispare: se decide mientras la criatura entra, y el premio se resuelve aunque la criatura ya no esté."),
+			porQue("El tributo se decide al entrar (702.104a), sin que nadie pueda responder entre medias, y el premio se resuelve aunque la criatura haya dejado el campo de batalla (ruling oficial)."),
+		},
+		Relacionadas: []string{"tributo"},
+	},
+	{
+		ID: "e240", Tipo: Escenario, Nombre: "¿Puedo usar supervivencia el turno en que juego la criatura?",
+		Secciones: []Seccion{
+			solucion("**No**, salvo que tenga prisa: el coste incluye girarla."),
+			porQue("Supervivencia se activa con {T} (702.107a), y el mareo de invocación lo impide (302.6, ruling oficial)."),
+		},
+		Relacionadas: []string{"supervivencia", "mareo-de-invocacion"},
+	},
+	{
+		ID: "e241", Tipo: Escenario, Nombre: "En una partida a dos, el rival y yo tenemos las mismas vidas. ¿Se dispara destronar al atacarle?",
+		Secciones: []Seccion{
+			solucion("**Sí**: basta con que esté empatado con el que más vidas tiene."),
+			porQue("Destronar se dispara al atacar al jugador con más vidas o empatado con el que más (702.105a)."),
+		},
+		Relacionadas: []string{"destronar"},
+	},
+	{
+		ID: "e242", Tipo: Escenario, Nombre: "Copio un hechizo de criatura con multiestímulo que pagué tres veces. ¿La copia también cuenta como estimulada tres veces?",
+		Secciones: []Seccion{
+			solucion("**Sí**, y la ficha en que se convierte al resolverse también está estimulada tres veces. Solo un permanente que copie a la criatura ya en el campo de batalla (como un Clon) no lo estaría."),
+			porQue("Una copia de un hechizo copia también los costes adicionales pagados (707.10), y al resolverse pasa a ser una ficha que sigue estimulada (707.10f, ruling oficial); un permanente que copia a otro no (ruling oficial)."),
+		},
+		Relacionadas: []string{"multiestimulo", "estimulo"},
+	},
+	{
+		ID: "e243", Tipo: Escenario, Nombre: "Lanzo un hechizo que hace objetivo dos veces a mi criatura con heroísmo. ¿Se dispara dos veces?",
+		Secciones: []Seccion{
+			solucion("**No**, una sola vez por hechizo."),
+			porQue("Heroísmo no tiene reglas propias (207.2c): se dispara al lanzar un hechizo que la haga objetivo, una vez aunque la haga objetivo varias veces (ruling oficial)."),
+		},
+		Relacionadas: []string{"heroismo"},
+	},
+	{
+		ID: "e244", Tipo: Escenario, Nombre: "Mi criatura con inspiración se endereza en mi paso de enderezar. ¿Cuándo se resuelve la habilidad?",
+		Secciones: []Seccion{
+			solucion("Va a la pila al comienzo del mantenimiento, y entonces se puede responder."),
+			porQue("En el paso de enderezar nadie recibe prioridad (117.3a), así que la habilidad se pone en la pila en el siguiente paso (603.3, ruling oficial)."),
+		},
+		Relacionadas: []string{"inspiracion"},
+	},
+	{
+		ID: "e245", Tipo: Escenario, Nombre: "Lanzo un hechizo con esfuerzo, que cuesta {R}{W} más por cada objetivo después del primero, sobre tres criaturas. ¿Cuánto pago?",
+		Secciones: []Seccion{
+			solucion("Su coste más **{R}{W}{R}{W}**: dos objetivos de más."),
+			porQue("Esfuerzo no tiene reglas propias (207.2c): la carta cobra el extra por cada objetivo después del primero, y su valor de maná no cambia (ruling oficial)."),
+		},
+		Relacionadas: []string{"esfuerzo"},
+	},
+	{
+		ID: "e246", Tipo: Escenario, Nombre: "Se dispara batallón, pero el rival elimina a una de mis atacantes antes de que se resuelva. ¿Sigue funcionando?",
+		Secciones: []Seccion{
+			solucion("**Sí**: una vez disparado, da igual cuántas sigan atacando."),
+			porQue("Batallón no tiene reglas propias (207.2c): se dispara al atacar con al menos otras dos criaturas, y no vuelve a comprobarlo al resolverse (ruling oficial)."),
+		},
+		Relacionadas: []string{"batallon"},
+	},
+	{
+		ID: "e247", Tipo: Escenario, Nombre: "¿Puedo usar empujón en el turno del rival? ¿Y sobre una de sus criaturas atacantes?",
+		Secciones: []Seccion{
+			solucion("**Sí** a las dos, si la carta dice «criatura atacante objetivo», como la mayoría. Es una habilidad activada desde la mano."),
+			porQue("Una habilidad activada se puede usar siempre que tengas prioridad (117.1b), y «criatura atacante objetivo» no exige que sea tuya."),
+		},
+		Relacionadas: []string{"empujon"},
+	},
+	{
+		ID: "e248", Tipo: Escenario, Nombre: "En Conspiracy Draft, ¿dónde van las conspiraciones que cogí? ¿Cuentan en el mazo?",
+		Secciones: []Seccion{
+			solucion("No pueden ir en el mazo. Antes de empezar, puedes poner las de tu banquillo en la zona de mando; las de hidden agenda, boca abajo."),
+			porQue("Las conspiraciones no se pueden incluir en un mazo (315.3), y cada jugador puede ponerlas desde su banquillo en la zona de mando al empezar la partida (905.4, 905.4a)."),
+		},
+		Relacionadas: []string{"conspiracy-draft"},
 	},
 }

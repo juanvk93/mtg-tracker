@@ -34,9 +34,9 @@ jobs:
     env:
       MTG_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mtg_test?sslmode=disable
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
@@ -68,6 +68,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: go
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: docker build
         run: docker build -t mtg-tracker:ci .

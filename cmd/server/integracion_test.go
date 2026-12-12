@@ -473,6 +473,26 @@ func TestIntegracionDadoHistorialVisible(t *testing.T) {
 	}
 }
 
+// TestIntegracionComprimido: con el router real, las páginas llegan en gzip si el navegador
+// lo acepta (el reglamento pesa más de 1 MB sin comprimir) y se descomprimen completas.
+func TestIntegracionComprimido(t *testing.T) {
+	d := bdPruebas(t)
+	h := router(t, d)
+	for _, ruta := range []string{"/reglamento", "/", "/static/css/main.css"} {
+		req := httptest.NewRequest("GET", ruta, nil)
+		req.Header.Set("Accept-Encoding", "gzip, deflate, br")
+		rec := pedir(h, req)
+		if rec.Code != http.StatusOK || rec.Header().Get("Content-Encoding") != "gzip" {
+			t.Errorf("%s: quiero 200 comprimido, llega %d con Content-Encoding %q", ruta, rec.Code, rec.Header().Get("Content-Encoding"))
+			continue
+		}
+		cuerpo := descomprimir(t, rec)
+		if ruta == "/reglamento" && (!strings.Contains(cuerpo, `id="e294"`) || !strings.HasSuffix(strings.TrimSpace(cuerpo), "</html>")) {
+			t.Error("/reglamento descomprimido llega incompleto")
+		}
+	}
+}
+
 func contar(t *testing.T, d *sql.DB, q string, args ...any) int {
 	t.Helper()
 	var n int

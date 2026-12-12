@@ -46,7 +46,7 @@ func main() {
 	h := handlers.NuevoAppHandlers(database, tmpl)
 
 	// Configurar rutas
-	mux := nuevoRouter(h)
+	router := nuevoRouter(h)
 
 	// Keep-alive: solo genera actividad mientras el admin lo tenga encendido
 	go keepAlive(database, h.KeepAlive)
@@ -57,7 +57,7 @@ func main() {
 	// servidor. ReadTimeout deja margen para subir un backup de hasta 10 MB.
 	servidor := &http.Server{
 		Addr:              addr,
-		Handler:           mux,
+		Handler:           router,
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       60 * time.Second,
 		WriteTimeout:      60 * time.Second,
@@ -71,7 +71,7 @@ func main() {
 
 // nuevoRouter registra todas las rutas de la web. Está fuera de main para que los tests
 // de integración monten exactamente el mismo router.
-func nuevoRouter(h *handlers.AppHandlers) *http.ServeMux {
+func nuevoRouter(h *handlers.AppHandlers) http.Handler {
 	mux := http.NewServeMux()
 
 	// Archivos estáticos
@@ -137,7 +137,7 @@ func nuevoRouter(h *handlers.AppHandlers) *http.ServeMux {
 	// Keep-alive bajo demanda
 	mux.HandleFunc("POST /admin/keepalive", handlers.MiddlewareAdmin(h.AdminKeepAlive))
 
-	return mux
+	return comprimir(mux)
 }
 
 // intervaloKeepAlive: muy por debajo de los 15 min de inactividad tras los que Render

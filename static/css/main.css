@@ -808,6 +808,16 @@ body {
 .form-input:focus, .form-select:focus { border-color: var(--border-hover); }
 .form-input[type="color"] { padding: 3px 8px; cursor: pointer; }
 .admin-grid > * { min-width: 0; }
+/* Tarjeta «Versión» del panel: la versión desplegada y las últimas novedades */
+.admin-version-cab { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.admin-version-num { font-family: var(--font-display); font-size: 1.25rem; color: var(--brand); }
+.admin-version-fecha { font-size: 12px; color: var(--text-faint); margin-left: auto; }
+.admin-version-novedades { margin-top: 10px; font-size: 13px; }
+.admin-version-novedades summary { cursor: pointer; color: var(--text-muted); }
+.admin-version-entrada { margin-top: 10px; }
+.admin-version-titulo { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.admin-version-entrada ul { margin: 4px 0 0; padding-left: 18px; color: var(--text-muted); line-height: 1.45; }
+.admin-version-enlace { display: inline-block; margin-top: 10px; font-size: 13px; color: var(--brand); text-decoration: none; }
 .admin-grid .form-input, .admin-grid .form-select { min-width: 0; max-width: 100%; }
 .admin-grid .card:has(.admin-table) { overflow-x: auto; }
 textarea.form-input { height: auto; min-height: 80px; resize: vertical; line-height: 1.5; }

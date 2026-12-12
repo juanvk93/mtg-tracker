@@ -17,6 +17,7 @@ import (
 	"mtg-tracker/internal/colecciones"
 	"mtg-tracker/internal/db"
 	"mtg-tracker/internal/models"
+	"mtg-tracker/internal/version"
 )
 
 // errorBD responde a un error de base de datos con un mensaje claro: 404 si el registro
@@ -185,6 +186,7 @@ func (a *AppHandlers) AdminPanel(w http.ResponseWriter, r *http.Request) {
 		"DudasPendientes":   pendientes,
 		"DudasResueltas":    resueltas,
 		"MaxDudas":          db.MaxDudasPendientes,
+		"Novedades":         ultimasVersiones(3),
 	})
 }
 
@@ -716,4 +718,14 @@ func (a *AppHandlers) AdminActualizarJugador(w http.ResponseWriter, r *http.Requ
 	}
 
 	http.Redirect(w, r, "/admin", http.StatusFound)
+}
+
+// ultimasVersiones devuelve las n entradas más recientes del changelog (la primera es la
+// versión desplegada) para la tarjeta «Versión» del panel.
+func ultimasVersiones(n int) []version.EntradaChangelog {
+	c := version.Changelog()
+	if len(c) > n {
+		c = c[:n]
+	}
+	return c
 }

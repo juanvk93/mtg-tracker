@@ -329,6 +329,10 @@ func TestIntegracionAdmin(t *testing.T) {
 	if panel := get(h, "/admin", ck).Body.String(); !antesQue(panel, ">Nueva sesión<", ">Nueva temporada<") {
 		t.Error("en el panel de admin, \"Nueva sesión\" debe ir antes que \"Nueva temporada\"")
 	}
+	// La tarjeta «Versión» enseña la versión desplegada y enlaza al changelog
+	if panel := get(h, "/admin", ck).Body.String(); !strings.Contains(panel, `<span class="admin-version-num">v`+version.Version+`</span>`) || !strings.Contains(panel, `href="/changelog" class="admin-version-enlace"`) {
+		t.Error("el panel de admin debe enseñar la versión y el enlace al changelog")
+	}
 
 	// Protección CSRF: un POST desde otra web se rechaza
 	req := httptest.NewRequest("POST", "/admin/jugador/crear", strings.NewReader("nombre=Intruso"))

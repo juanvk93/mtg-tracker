@@ -182,6 +182,9 @@ var simbolos = map[string][2]string{
 	"U/R": {"ms-ur", "azul o rojo"}, "B/R": {"ms-br", "negro o rojo"}, "B/G": {"ms-bg", "negro o verde"},
 	"R/G": {"ms-rg", "rojo o verde"}, "R/W": {"ms-rw", "rojo o blanco"}, "G/W": {"ms-gw", "verde o blanco"},
 	"G/U": {"ms-gu", "verde o azul"},
+	// Pirexianos (107.4f): un maná de su color o 2 vidas
+	"W/P": {"ms-wp", "blanco o 2 vidas"}, "U/P": {"ms-up", "azul o 2 vidas"}, "B/P": {"ms-bp", "negro o 2 vidas"},
+	"R/P": {"ms-rp", "rojo o 2 vidas"}, "G/P": {"ms-gp", "verde o 2 vidas"},
 }
 
 // Formatear convierte un texto del contenido en HTML seguro: escapa todo y luego marca

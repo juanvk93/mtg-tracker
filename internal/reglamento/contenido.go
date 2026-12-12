@@ -43,6 +43,8 @@ package reglamento
 // capas, efectos de reemplazo) y los escenarios E210–E235.
 // Tanda 9 (v1.30.0): colecciones de 2013-2014 (de Gatecrash a Khans of Tarkir, con Conspiracy):
 // 7 habilidades, 5 palabras de habilidad, la variante Conspiracy Draft y los escenarios E236–E248.
+// Tanda 10 (v1.31.0): colecciones de 2011-2012 (de Scars of Mirrodin a Return to Ravnica):
+// 6 habilidades, 2 acciones, 3 palabras de habilidad, el maná pirexiano y los escenarios E249–E260.
 
 func queHace(t string, lista ...string) Seccion {
 	return Seccion{Titulo: "Qué hace", Texto: t, Lista: lista}
@@ -1562,6 +1564,67 @@ var contenido = []Entrada{
 		Alias:        []string{"multiestimulo", "multikicker", "estimulado"},
 		Relacionadas: []string{"estimulo"},
 	},
+	// --- Tanda 10 (v1.31.0): colecciones de 2011-2012 ---
+	{
+		ID: "unir-almas", Tipo: Habilidad, Nombre: "Unir almas", Ingles: "Soulbond", Reglas: "702.95",
+		Impreso: "Unir almas. (Puedes emparejar esta criatura con otra criatura no emparejada cuando cualquiera de ellas entre al campo de batalla. Permanecen emparejadas mientras controles ambas criaturas.)", Carta: "Pesadilla atronadora (VOC)",
+		Secciones: []Seccion{
+			queHace("Cuando entra esta criatura, u otra criatura tuya mientras esta no esté emparejada, puedes emparejarlas mientras las dos sigan siendo criaturas tuyas en el campo de batalla (702.95a). Lo que ganan las dos lo dice el texto de la carta."),
+			detalles("Cada criatura solo puede estar emparejada con una (702.95d). Se desemparejan si una deja el campo de batalla, deja de ser criatura o pasa a controlarla otro jugador (702.95e)."),
+			ojo("Una vez desemparejada, puede volver a emparejarse cuando entre otra criatura tuya (702.95a). Ver escenario E249."),
+		},
+		Alias: []string{"unir almas", "soulbond", "emparejada"},
+	},
+	{
+		ID: "milagro", Tipo: Habilidad, Nombre: "Milagro", Ingles: "Miracle", Reglas: "702.94",
+		Impreso: "Milagro {X}{W}{W}. (Puedes lanzar esta carta pagando su coste de milagro cuando la robes si es la primera carta que robaste este turno.)", Carta: "Rogar a los ángeles (DSC)",
+		Secciones: []Seccion{
+			queHace("Si es la **primera carta que robas en el turno**, puedes mostrarla al robarla y lanzarla pagando su coste de milagro en vez de su coste de maná (702.94a)."),
+			detalles("Funciona en cualquier turno, también en el del rival, y se lanza al resolverse el disparo, sin respetar el momento normal de su tipo (ruling oficial). Si no la lanzas entonces, se queda en tu mano y ya no puedes usar el milagro (ruling oficial). Su valor de maná no cambia (ruling oficial)."),
+			ojo("Hay que mostrarla antes de mezclarla con el resto de la mano (ruling oficial). Ver escenario E250."),
+		},
+		Alias: []string{"milagro", "miracle"},
+	},
+	{
+		ID: "desatar", Tipo: Habilidad, Nombre: "Desatar", Ingles: "Unleash", Reglas: "702.98",
+		Impreso: "Desatar. (Puedes hacer que esta criatura entre al campo de batalla con un contador +1/+1 sobre ella. No puede bloquear mientras tenga un contador +1/+1 sobre ella.)", Carta: "Gigante Sangrelucha (RVR)",
+		Secciones: []Seccion{
+			queHace("Al entrar, eliges si lo hace con un contador +1/+1. Mientras tenga **algún** contador +1/+1, no puede bloquear (702.98a)."),
+			detalles("Cuenta cualquier contador +1/+1, no solo el de desatar (ruling oficial). Si recibe uno cuando ya está bloqueando, sigue bloqueando (ruling oficial)."),
+			ojo("Ver escenario E251."),
+		},
+		Alias: []string{"desatar", "unleash"},
+	},
+	{
+		ID: "carronar", Tipo: Habilidad, Nombre: "Carroñar", Ingles: "Scavenge", Reglas: "702.97",
+		Impreso: "Carroñar {0}. ({0}, exiliar esta carta de tu cementerio: Pon una cantidad de contadores +1/+1 sobre la criatura objetivo igual a la fuerza de esta carta. Activa la habilidad de carroñar como un conjuro.)", Carta: "Cabeza resbaladiza (RVR)",
+		Secciones: []Seccion{
+			queHace("Desde tu cementerio, solo como un conjuro, pagas el coste y exilias la carta para poner sobre una criatura tantos contadores +1/+1 como la fuerza de la carta (702.97a)."),
+			detalles("Exiliar la carta es parte del coste: una vez activada, nadie puede quitártela del cementerio para impedirlo (ruling oficial)."),
+			ojo("Ver escenario E252."),
+		},
+		Alias: []string{"carronar", "scavenge"},
+	},
+	{
+		ID: "sed-de-sangre", Tipo: Habilidad, Nombre: "Sed de sangre", Ingles: "Bloodthirst", Reglas: "702.54",
+		Impreso: "Sed de sangre 2. (Si un oponente recibió daño este turno, esta criatura entra al campo de batalla con dos contadores +1/+1 sobre ella.)", Carta: "Lacerador del clan Scab (RVR)",
+		Secciones: []Seccion{
+			queHace("Si algún oponente recibió daño este turno, la criatura entra con N contadores +1/+1 (702.54a)."),
+			detalles("Vale el daño de cualquier fuente, de combate o no (702.54a). Perder vidas sin recibir daño no cuenta (702.54a). «Sed de sangre X» da tantos contadores como daño total recibieron tus oponentes este turno (702.54b)."),
+			ojo("Ver escenario E253."),
+		},
+		Alias: []string{"sed de sangre", "bloodthirst"},
+	},
+	{
+		ID: "grito-de-batalla", Tipo: Habilidad, Nombre: "Grito de batalla", Ingles: "Battle cry", Reglas: "702.91",
+		Impreso: "Grito de batalla. (Siempre que esta criatura ataque, cada otra criatura atacante obtiene +1/+0 hasta el final del turno.)", Carta: "Rompecascos imperiales (TRC)",
+		Secciones: []Seccion{
+			queHace("Cuando ataca, cada **otra** criatura atacante obtiene +1/+0 hasta el final del turno (702.91a)."),
+			detalles("No se mejora a sí misma. Si atacan varias con grito de batalla, cada una mejora a las demás (702.91a). Una criatura con dos gritos de batalla da +2/+0 a las demás (702.91b)."),
+			ojo("Ver escenario E254."),
+		},
+		Alias: []string{"grito de batalla", "battle cry"},
+	},
 
 	// ===================== ACCIONES (701) =====================
 	{
@@ -2044,6 +2107,28 @@ var contenido = []Entrada{
 			ojo("Si el permanente combinado deja el campo de batalla, van las dos cartas a la misma zona (713.8). Ver escenario E229."),
 		},
 		Alias: []string{"combinar", "combinalas", "meld", "carta combinada"},
+	},
+	// --- Tanda 10 (v1.31.0) ---
+	{
+		ID: "repoblar", Tipo: Accion, Nombre: "Repoblar", Ingles: "Populate", Reglas: "701.36",
+		Impreso: "(Para repoblar, crea una ficha que es una copia de una ficha de criatura que controlas.)", Carta: "Iteración resuelta (SOC)",
+		Secciones: []Seccion{
+			queHace("Eliges una ficha de criatura que controles y creas otra que es una copia suya (701.36a)."),
+			detalles("Si no tienes fichas de criatura, no pasa nada (701.36b). No hace objetivo, y la copia no copia contadores, Auras ni si está girada (ruling oficial)."),
+			ojo("Ver escenario E255."),
+		},
+		Alias:        []string{"repoblar", "repuebla", "populate"},
+		Relacionadas: []string{"ficha", "crear"},
+	},
+	{
+		ID: "detener", Tipo: Accion, Nombre: "Detener", Ingles: "Detain", Reglas: "701.35",
+		Impreso: "(Hasta tu próximo turno, esa criatura no puede atacar ni bloquear y sus habilidades activadas no pueden activarse.)", Carta: "Recaudador de impuestos (ACR)",
+		Secciones: []Seccion{
+			queHace("Hasta tu próximo turno, el permanente detenido no puede atacar ni bloquear, ni activar sus habilidades activadas (701.35a)."),
+			detalles("Tampoco sus habilidades de maná; sus habilidades estáticas y disparadas siguen funcionando (ruling oficial). Si ya estaba atacando o bloqueando, sigue en el combate (ruling oficial)."),
+			ojo("Ver escenario E256."),
+		},
+		Alias: []string{"detener", "detenida", "detain"},
 	},
 
 	// ===================== PALABRAS DE HABILIDAD (207.2c) =====================
@@ -2603,6 +2688,38 @@ var contenido = []Entrada{
 		},
 		Alias:        []string{"empujon", "bloodrush"},
 		Relacionadas: []string{"canalizar"},
+	},
+	// --- Tanda 10 (v1.31.0) ---
+	{
+		ID: "metalurgia", Tipo: PalabraHabilidad, Nombre: "Metalurgia", Ingles: "Metalcraft", Reglas: "207.2c",
+		Impreso: "Metalurgia - Si controlas tres o más artefactos, exilia esa criatura.", Carta: "Despachar (TRC)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que funcionan si controlas tres o más artefactos."),
+			detalles("Cuenta cualquier artefacto que controles, también el propio permanente si es un artefacto. En los hechizos se comprueba al resolverse (ruling oficial). Ver escenario E257."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"metalurgia", "metalcraft"},
+	},
+	{
+		ID: "estampa", Tipo: PalabraHabilidad, Nombre: "Estampa", Ingles: "Imprint", Reglas: "207.2c",
+		Impreso: "Estampa — Cuando este artefacto entre, puedes exiliar una carta que no sea tierra ni artefacto de tu mano.", Carta: "Mox de cromo (SPG)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que exilian una carta y que luego usan esa carta exiliada, por ejemplo sus colores o su coste."),
+			detalles("Si no hay carta exiliada, lo que dependa de ella no funciona; con el Mox de cromo, no agrega maná (ruling oficial)."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"estampa", "imprint"},
+		Relacionadas: []string{"exiliar"},
+	},
+	{
+		ID: "hora-fatidica", Tipo: PalabraHabilidad, Nombre: "Hora fatídica", Ingles: "Fateful hour", Reglas: "207.2c",
+		Impreso: "Hora fatídica — Mientras tengas 5 vidas o menos, las otras criaturas que controlas obtienen +2/+2.", Carta: "Condenador de Thraben (C20)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que funcionan mientras tienes 5 vidas o menos."),
+			detalles("Si es un efecto continuo, se pierde en cuanto subes a 6 o más vidas, y una criatura con daño puede morir al perder el bonus (ruling oficial). Ver escenario E258."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"hora fatidica", "fateful hour"},
 	},
 
 	// ===================== CONCEPTOS =====================
@@ -3210,6 +3327,19 @@ var contenido = []Entrada{
 		},
 		Alias:        []string{"efectos de reemplazo", "reemplazo", "en vez de eso", "replacement", "prevencion", "prevenir"},
 		Relacionadas: []string{"capas", "regenerar", "contador-de-escudo"},
+	},
+	// --- Tanda 10 (v1.31.0) ---
+	{
+		ID: "mana-pirexiano", Tipo: Concepto, Nombre: "Maná pirexiano", Ingles: "Phyrexian mana", Reglas: "107.4f",
+		Habitual: true, Nota: "En las cartas se explica así: «puede pagarse con» un maná de su color «o con 2 vidas» (Sonda gitáxica, NPH).",
+		Secciones: []Seccion{
+			queEs("Símbolos como {U/P}: cada uno se paga con un maná de su color o con 2 vidas (107.4f)."),
+			comoFunciona("Eliges cómo pagar cada símbolo al lanzar el hechizo, igual que eliges los modos o el valor de X (ruling oficial). Solo puedes pagar vidas si tienes al menos esa cantidad (119.4)."),
+			detalles("Son símbolos de color: la carta es de ese color pagues como pagues (107.4f, 202.2d, ruling oficial), y cuenta para su identidad de color (903.4). Cada símbolo cuenta 1 para el valor de maná (202.3g)."),
+			ojo("Ver escenario E259."),
+		},
+		Alias:        []string{"mana pirexiano", "phyrexian mana", "pagar vidas", "2 vidas"},
+		Relacionadas: []string{"identidad-de-color", "perfeccionado"},
 	},
 
 	// ===================== DRAFT (sobre todo Magic Tournament Rules) =====================
@@ -5427,5 +5557,102 @@ var contenido = []Entrada{
 			porQue("Las conspiraciones no se pueden incluir en un mazo (315.3), y cada jugador puede ponerlas desde su banquillo en la zona de mando al empezar la partida (905.4, 905.4a)."),
 		},
 		Relacionadas: []string{"conspiracy-draft"},
+	},
+	// --- Tanda 10 (v1.31.0): colecciones de 2011-2012 ---
+	{
+		ID: "e249", Tipo: Escenario, Nombre: "Mi criatura con unir almas estaba emparejada y la otra muere. ¿Puede emparejarse con otra?",
+		Secciones: []Seccion{
+			solucion("**Sí**, pero solo cuando entre otra criatura tuya (o si vuelve a entrar ella): el emparejamiento se elige al entrar."),
+			porQue("Al morir la otra, se desemparejan (702.95e), y unir almas solo empareja cuando entra una criatura (702.95a)."),
+		},
+		Relacionadas: []string{"unir-almas"},
+	},
+	{
+		ID: "e250", Tipo: Escenario, Nombre: "En el turno del rival robo una carta con milagro por un efecto. ¿Puedo lanzarla por su coste de milagro?",
+		Secciones: []Seccion{
+			solucion("**Sí**, si es la primera carta que robas en ese turno. Si robas varias a la vez, solo vale la primera."),
+			porQue("Milagro funciona con la primera carta robada en el turno, en cualquier turno (702.94a, ruling oficial). Los robos múltiples se hacen de uno en uno (ruling oficial)."),
+		},
+		Relacionadas: []string{"milagro"},
+	},
+	{
+		ID: "e251", Tipo: Escenario, Nombre: "Mi criatura no entró desatada, pero después le pongo un contador +1/+1. ¿Puede bloquear?",
+		Secciones: []Seccion{
+			solucion("**No**: con cualquier contador +1/+1 ya no puede bloquear."),
+			porQue("Desatar impide bloquear mientras tenga un contador +1/+1 (702.98a), venga de donde venga (ruling oficial)."),
+		},
+		Relacionadas: []string{"desatar"},
+	},
+	{
+		ID: "e252", Tipo: Escenario, Nombre: "Carroño una criatura 3/3 de mi cementerio. ¿Cuántos contadores pongo? ¿Puedo hacerlo en el turno del rival?",
+		Secciones: []Seccion{
+			solucion("**3**, la fuerza de la carta. Y **no**: solo como un conjuro, en tu fase principal."),
+			porQue("Carroñar pone tantos contadores como la fuerza de la carta exiliada y solo se activa como un conjuro (702.97a)."),
+		},
+		Relacionadas: []string{"carronar"},
+	},
+	{
+		ID: "e253", Tipo: Escenario, Nombre: "El rival solo ha perdido vidas este turno, sin recibir daño. ¿Se cumple sed de sangre?",
+		Secciones: []Seccion{
+			solucion("**No**: hace falta que haya recibido **daño**."),
+			porQue("Sed de sangre pide que un oponente haya recibido daño este turno (702.54a), y perder vidas sin daño no lo es."),
+		},
+		Relacionadas: []string{"sed-de-sangre"},
+	},
+	{
+		ID: "e254", Tipo: Escenario, Nombre: "Ataco con dos criaturas con grito de batalla. ¿Cuánto recibe cada una?",
+		Secciones: []Seccion{
+			solucion("**+1/+0** cada una: cada grito mejora a la otra, pero no a sí misma."),
+			porQue("Grito de batalla mejora a cada **otra** criatura atacante (702.91a)."),
+		},
+		Relacionadas: []string{"grito-de-batalla"},
+	},
+	{
+		ID: "e255", Tipo: Escenario, Nombre: "Repueblo copiando una ficha que tiene dos contadores +1/+1. ¿La nueva los tiene?",
+		Secciones: []Seccion{
+			solucion("**No**: la nueva ficha es como la original recién creada, sin contadores."),
+			porQue("Repoblar crea una copia de la ficha (701.36a), y una copia no toma contadores ni Auras (707.2, ruling oficial)."),
+		},
+		Relacionadas: []string{"repoblar", "ficha"},
+	},
+	{
+		ID: "e256", Tipo: Escenario, Nombre: "Detengo una criatura que ya está atacando. ¿Sale del combate?",
+		Secciones: []Seccion{
+			solucion("**No**: sigue atacando. Lo que no podrá es atacar ni bloquear en los próximos combates hasta tu siguiente turno."),
+			porQue("Detener impide atacar y bloquear (701.35a), pero no saca del combate a la que ya está en él (ruling oficial)."),
+		},
+		Relacionadas: []string{"detener"},
+	},
+	{
+		ID: "e257", Tipo: Escenario, Nombre: "Mi criatura artefacto con metalurgia necesita tres artefactos. ¿Cuenta ella misma?",
+		Secciones: []Seccion{
+			solucion("**Sí**: cuenta cualquier artefacto que controles, incluida ella."),
+			porQue("Metalurgia no tiene reglas propias (207.2c): pide que controles tres o más artefactos, y una criatura artefacto es un artefacto (300.2)."),
+		},
+		Relacionadas: []string{"metalurgia"},
+	},
+	{
+		ID: "e258", Tipo: Escenario, Nombre: "Tengo 5 vidas y mi criatura 2/2 con +2/+2 de hora fatídica recibe 3 de daño. Luego gano 1 vida. ¿Qué pasa?",
+		Secciones: []Seccion{
+			solucion("Muere: al subir a 6 vidas pierde el +2/+2, se queda en 2/2 con 3 de daño."),
+			porQue("Hora fatídica funciona mientras tienes 5 vidas o menos (207.2c, ruling oficial), y una criatura con daño igual o mayor que su resistencia se destruye (704.5g)."),
+		},
+		Relacionadas: []string{"hora-fatidica", "dano-letal"},
+	},
+	{
+		ID: "e259", Tipo: Escenario, Nombre: "Tengo 1 vida. ¿Puedo pagar un {U/P} con vidas? ¿Y si tengo 2?",
+		Secciones: []Seccion{
+			solucion("Con 1 vida, **no**. Con 2, **sí**, aunque te quedas a 0 y pierdes."),
+			porQue("Solo puedes pagar vidas si tienes al menos esa cantidad (119.4), y con 0 vidas se pierde la partida (704.5a)."),
+		},
+		Relacionadas: []string{"mana-pirexiano"},
+	},
+	{
+		ID: "e260", Tipo: Escenario, Nombre: "Pago con vidas el {U/P} de una carta. ¿Sigue siendo azul? ¿Cuánto vale su valor de maná?",
+		Secciones: []Seccion{
+			solucion("**Sí**, sigue siendo azul, y cada símbolo pirexiano cuenta **1** para el valor de maná."),
+			porQue("Un símbolo pirexiano es un símbolo de color (107.4f), y la carta es de ese color pagues como pagues (202.2d, ruling oficial). Cada símbolo pirexiano aporta 1 al valor de maná (202.3g)."),
+		},
+		Relacionadas: []string{"mana-pirexiano"},
 	},
 }

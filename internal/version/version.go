@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.30.0"
+const Version = "1.31.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,15 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.31.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Reglamento: mecánicas de las colecciones de 2011 y 2012, como Unir almas, Milagro, Desatar, Carroñar, Sed de sangre, Grito de batalla, repoblar y detener",
+				"Palabras de habilidad Metalurgia, Estampa y Hora fatídica, y el maná pirexiano, con su símbolo como en las cartas",
+				"12 escenarios nuevos, como lanzar un milagro en el turno del rival, si la sed de sangre se cumple solo con pérdida de vidas o pagar maná pirexiano con 1 vida",
+			},
+		},
 		{
 			Version: "1.30.0",
 			Fecha:   "2026-12-12",

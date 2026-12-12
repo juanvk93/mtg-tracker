@@ -417,6 +417,10 @@ func TestBuscadorBilingue(t *testing.T) {
 		"dethrone": "destronar", "multikicker": "multiestimulo", "heroic": "heroismo", "inspired": "inspiracion",
 		"strive": "esfuerzo", "battalion": "batallon", "bloodrush": "empujon", "conspiracy": "conspiracy-draft",
 		"hidden agenda": "conspiracy-draft",
+		// Tanda 10: colecciones de 2011-2012
+		"soulbond": "unir-almas", "miracle": "milagro", "unleash": "desatar", "scavenge": "carronar",
+		"bloodthirst": "sed-de-sangre", "battle cry": "grito-de-batalla", "populate": "repoblar", "detain": "detener",
+		"metalcraft": "metalurgia", "imprint": "estampa", "fateful hour": "hora-fatidica", "phyrexian mana": "mana-pirexiano",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {
@@ -436,7 +440,7 @@ func TestBuscadorBilingue(t *testing.T) {
 }
 
 func TestFormatear(t *testing.T) {
-	got := string(Formatear(`Basta con **1** (702.19b). Paga {2} y {T} o {Q}. (normalmente un color) (702.16b–f) (Glosario, 704.5g). Ver escenario E2. <b> (MTR 7.7) (100.2b, MTR 7.1) (MTR Apéndice B) Obtienes {E}. Paga {S}. Híbrido {R/G}.`))
+	got := string(Formatear(`Basta con **1** (702.19b). Paga {2} y {T} o {Q}. (normalmente un color) (702.16b–f) (Glosario, 704.5g). Ver escenario E2. <b> (MTR 7.7) (100.2b, MTR 7.1) (MTR Apéndice B) Obtienes {E}. Paga {S}. Híbrido {R/G}. Pirexiano {U/P}.`))
 	for _, quiero := range []string{
 		"<strong>1</strong>",
 		`<span class="rg-ref">(702.19b)</span>`,
@@ -452,6 +456,7 @@ func TestFormatear(t *testing.T) {
 		`<span class="rg-sim"><i class="ms ms-e ms-cost" role="img" aria-label="energía"></i>.</span>`,
 		`<span class="rg-sim"><i class="ms ms-s ms-cost" role="img" aria-label="nevado"></i>.</span>`,
 		`<span class="rg-sim"><i class="ms ms-rg ms-cost" role="img" aria-label="rojo o verde"></i>.</span>`,
+		`<span class="rg-sim"><i class="ms ms-up ms-cost" role="img" aria-label="azul o 2 vidas"></i>.</span>`,
 		"(normalmente un color)",
 		"&lt;b&gt;",
 	} {
@@ -746,5 +751,28 @@ func TestMecanicasTanda9(t *testing.T) {
 	// Outlast es «Supervivencia» y Survival es «Sobrevivir»: dos mecánicas distintas
 	if m["supervivencia"].Ingles != "Outlast" || m["sobrevivir"].Ingles != "Survival" {
 		t.Error("supervivencia debe ser Outlast y sobrevivir, Survival")
+	}
+}
+
+// Las fichas de la tanda 10 (2011-2012) deben estar siempre.
+func TestMecanicasTanda10(t *testing.T) {
+	m := porID()
+	quiero := map[Tipo][]string{
+		Habilidad:        {"unir-almas", "milagro", "desatar", "carronar", "sed-de-sangre", "grito-de-batalla"},
+		Accion:           {"repoblar", "detener"},
+		PalabraHabilidad: {"metalurgia", "estampa", "hora-fatidica"},
+		Concepto:         {"mana-pirexiano"},
+	}
+	for tipo, ids := range quiero {
+		for _, id := range ids {
+			if e, ok := m[id]; !ok || e.Tipo != tipo {
+				t.Errorf("falta %q (%s)", id, tipo)
+			}
+		}
+	}
+	for i := 249; i <= 260; i++ {
+		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
+			t.Errorf("falta el escenario E%d", i)
+		}
 	}
 }

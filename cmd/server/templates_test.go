@@ -103,6 +103,8 @@ func TestPlantillaReglamento(t *testing.T) {
 		`id="mana-incoloro"`, `class="ms ms-c ms-cost"`, `id="capas"`, `<span class="rg-etq">E235</span>`,
 		// Tanda 9: extorsionar con su híbrido {W/B} y escenarios hasta E248
 		`id="extorsionar"`, `class="ms ms-wb ms-cost"`, `<span class="rg-etq">E248</span>`,
+		// Tanda 10: maná pirexiano con icono y escenarios hasta E260
+		`id="mana-pirexiano"`, `class="ms ms-up ms-cost"`, `<span class="rg-etq">E260</span>`,
 	} {
 		if !strings.Contains(html, quiero) {
 			t.Errorf("reglamento.html no contiene %q", quiero)

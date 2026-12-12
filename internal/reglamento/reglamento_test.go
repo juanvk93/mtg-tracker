@@ -421,6 +421,12 @@ func TestBuscadorBilingue(t *testing.T) {
 		"soulbond": "unir-almas", "miracle": "milagro", "unleash": "desatar", "scavenge": "carronar",
 		"bloodthirst": "sed-de-sangre", "battle cry": "grito-de-batalla", "populate": "repoblar", "detain": "detener",
 		"metalcraft": "metalurgia", "imprint": "estampa", "fateful hour": "hora-fatidica", "phyrexian mana": "mana-pirexiano",
+		// Tanda 11: colecciones de 2007-2010 y Empalmar
+		"level up": "subir-de-nivel", "champion": "amparar", "devour": "devorar", "conspire": "conspirar",
+		"umbra armor": "armadura-umbra", "totem armor": "armadura-umbra", "armadura totem": "armadura-umbra",
+		"prowl": "rondar", "reinforce": "reforzar", "splice": "empalmar", "empalmar con lo arcano": "empalmar",
+		"clash": "enfrentarse", "kinship": "hermandad", "chroma": "croma", "hybrid mana": "mana-hibrido",
+		"kindred": "estirpe", "tribal": "estirpe",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {
@@ -440,7 +446,7 @@ func TestBuscadorBilingue(t *testing.T) {
 }
 
 func TestFormatear(t *testing.T) {
-	got := string(Formatear(`Basta con **1** (702.19b). Paga {2} y {T} o {Q}. (normalmente un color) (702.16b–f) (Glosario, 704.5g). Ver escenario E2. <b> (MTR 7.7) (100.2b, MTR 7.1) (MTR Apéndice B) Obtienes {E}. Paga {S}. Híbrido {R/G}. Pirexiano {U/P}.`))
+	got := string(Formatear(`Basta con **1** (702.19b). Paga {2} y {T} o {Q}. (normalmente un color) (702.16b–f) (Glosario, 704.5g). Ver escenario E2. <b> (MTR 7.7) (100.2b, MTR 7.1) (MTR Apéndice B) Obtienes {E}. Paga {S}. Híbrido {R/G}. Pirexiano {U/P}. Con número {2/G}.`))
 	for _, quiero := range []string{
 		"<strong>1</strong>",
 		`<span class="rg-ref">(702.19b)</span>`,
@@ -457,6 +463,7 @@ func TestFormatear(t *testing.T) {
 		`<span class="rg-sim"><i class="ms ms-s ms-cost" role="img" aria-label="nevado"></i>.</span>`,
 		`<span class="rg-sim"><i class="ms ms-rg ms-cost" role="img" aria-label="rojo o verde"></i>.</span>`,
 		`<span class="rg-sim"><i class="ms ms-up ms-cost" role="img" aria-label="azul o 2 vidas"></i>.</span>`,
+		`<span class="rg-sim"><i class="ms ms-2g ms-cost" role="img" aria-label="verde o 2 cualesquiera"></i>.</span>`,
 		"(normalmente un color)",
 		"&lt;b&gt;",
 	} {
@@ -771,6 +778,28 @@ func TestMecanicasTanda10(t *testing.T) {
 		}
 	}
 	for i := 249; i <= 260; i++ {
+		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
+			t.Errorf("falta el escenario E%d", i)
+		}
+	}
+}
+
+func TestMecanicasTanda11(t *testing.T) {
+	m := porID()
+	quiero := map[Tipo][]string{
+		Habilidad:        {"subir-de-nivel", "amparar", "devorar", "conspirar", "armadura-umbra", "rondar", "reforzar", "empalmar"},
+		Accion:           {"enfrentarse"},
+		PalabraHabilidad: {"hermandad", "croma"},
+		Concepto:         {"mana-hibrido", "estirpe"},
+	}
+	for tipo, ids := range quiero {
+		for _, id := range ids {
+			if e, ok := m[id]; !ok || e.Tipo != tipo {
+				t.Errorf("falta %q (%s)", id, tipo)
+			}
+		}
+	}
+	for i := 261; i <= 276; i++ {
 		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
 			t.Errorf("falta el escenario E%d", i)
 		}

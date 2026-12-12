@@ -182,6 +182,10 @@ var simbolos = map[string][2]string{
 	"U/R": {"ms-ur", "azul o rojo"}, "B/R": {"ms-br", "negro o rojo"}, "B/G": {"ms-bg", "negro o verde"},
 	"R/G": {"ms-rg", "rojo o verde"}, "R/W": {"ms-rw", "rojo o blanco"}, "G/W": {"ms-gw", "verde o blanco"},
 	"G/U": {"ms-gu", "verde o azul"},
+	// Híbridos con número (107.4e): un maná de su color o dos cualesquiera
+	"2/W": {"ms-2w", "blanco o 2 cualesquiera"}, "2/U": {"ms-2u", "azul o 2 cualesquiera"},
+	"2/B": {"ms-2b", "negro o 2 cualesquiera"}, "2/R": {"ms-2r", "rojo o 2 cualesquiera"},
+	"2/G": {"ms-2g", "verde o 2 cualesquiera"},
 	// Pirexianos (107.4f): un maná de su color o 2 vidas
 	"W/P": {"ms-wp", "blanco o 2 vidas"}, "U/P": {"ms-up", "azul o 2 vidas"}, "B/P": {"ms-bp", "negro o 2 vidas"},
 	"R/P": {"ms-rp", "rojo o 2 vidas"}, "G/P": {"ms-gp", "verde o 2 vidas"},

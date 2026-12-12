@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.31.0"
+const Version = "1.32.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,15 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.32.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Reglamento: mecánicas de las colecciones de 2007 a 2010, como Subir de nivel, Amparar, Devorar, Conspirar, Armadura umbra, Rondar, Reforzar y enfrentarse, y Empalmar con lo arcano, de Kamigawa",
+				"Palabras de habilidad Hermandad y Croma, el maná híbrido (también el que lleva un número, con su símbolo) y el tipo estirpe, que antes se llamaba tribal",
+				"16 escenarios nuevos, como qué pasa con la criatura amparada, si la armadura umbra salva de -3/-3, el valor de maná de un híbrido con número o empalmar en un hechizo que contrarrestan",
+			},
+		},
 		{
 			Version: "1.31.0",
 			Fecha:   "2026-12-12",

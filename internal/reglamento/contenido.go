@@ -45,6 +45,8 @@ package reglamento
 // 7 habilidades, 5 palabras de habilidad, la variante Conspiracy Draft y los escenarios E236–E248.
 // Tanda 10 (v1.31.0): colecciones de 2011-2012 (de Scars of Mirrodin a Return to Ravnica):
 // 6 habilidades, 2 acciones, 3 palabras de habilidad, el maná pirexiano y los escenarios E249–E260.
+// Tanda 11 (v1.32.0): colecciones de 2007-2010 (de Lorwyn a Magic 2011) y Empalmar (Kamigawa):
+// 8 habilidades, 1 acción, 2 palabras de habilidad, el maná híbrido, estirpe y los escenarios E261–E276.
 
 func queHace(t string, lista ...string) Seccion {
 	return Seccion{Titulo: "Qué hace", Texto: t, Lista: lista}
@@ -1626,6 +1628,96 @@ var contenido = []Entrada{
 		Alias: []string{"grito de batalla", "battle cry"},
 	},
 
+	// --- Tanda 11 (v1.32.0): colecciones de 2007-2010 y Empalmar ---
+	{
+		ID: "subir-de-nivel", Tipo: Habilidad, Nombre: "Subir de nivel", Ingles: "Level up", Reglas: "702.87, 711.2",
+		Impreso: "Subir de nivel {1}. ({1}: Pon un contador de nivel sobre esta carta. Sube de nivel solo como un conjuro.)", Carta: "Comandante yelmo de coral (LCC)",
+		Secciones: []Seccion{
+			queHace("Pagas su coste para poner un **contador de nivel** sobre la criatura, solo como un conjuro (702.87a). Según cuántos tenga, la carta le da otra fuerza y resistencia base y otras habilidades: «NIVEL 2-3» funciona con 2 o 3 contadores, y «NIVEL 4+», con 4 o más (711.2a, 711.2b)."),
+			detalles("Con menos contadores que el primer nivel usa la fuerza y resistencia de arriba (711.5), y fuera del campo de batalla también (711.6). Conserva la habilidad de subir de nivel aunque ya esté en el nivel más alto (711.4). El nivel depende de los contadores de nivel que tenga, no de cuántas veces la subiste: si un efecto le pone o le quita contadores de nivel, el nivel cambia (ruling oficial). Si después de entrar un efecto le fijó la fuerza o la resistencia, subir de nivel no la cambia: las habilidades de nivel tienen la marca de tiempo de la criatura, no la del último contador (ruling oficial)."),
+			ojo("No tiene nada que ver con los niveles de las Clases, que no usan contadores (702.87c). Ver escenario E261 y escenario E262."),
+		},
+		Alias:        []string{"subir de nivel", "sube de nivel", "level up", "contador de nivel", "level counter"},
+		Relacionadas: []string{"clase", "proliferar"},
+	},
+	{
+		ID: "amparar", Tipo: Habilidad, Nombre: "Amparar", Ingles: "Champion", Reglas: "702.72",
+		Impreso: "Amparar un Elfo. (Cuando esta carta entre al campo de batalla, sacrifícala a menos que exilies otro Elfo que controlas. Cuando esta criatura deje el campo de batalla, esa carta regresa al campo de batalla.)", Carta: "Ama de jauría de Coto de Reyezuelos (C14)",
+		Secciones: []Seccion{
+			queHace("Cuando entra, la sacrificas a menos que exilies **otro** permanente tuyo del tipo que diga, por ejemplo otro Elfo. Cuando deja el campo de batalla, la carta exiliada vuelve al campo de batalla bajo el control de su propietario (702.72a)."),
+			detalles("Son dos habilidades disparadas enlazadas: la segunda devuelve la carta que exilió la primera (702.72b, 607.2k). Esa carta vuelve como un objeto nuevo, sin los contadores que tuviera, y sus habilidades de «cuando entre» se disparan otra vez (400.7, 603.6a). Si amparaste una criatura de otro jugador que controlabas, vuelve a su propietario (702.72a)."),
+			ojo("Si no controlas otro permanente de ese tipo, tienes que sacrificarla. Una criatura con cambiaformas es de todos los tipos de criatura, así que sirve para cualquier amparar (702.73a). Si lo que amparaste era una ficha, no vuelve: deja de existir al ir al exilio (111.8, 704.5d). Y si la criatura deja el campo de batalla antes de que se resuelva lo de «cuando entre», no exilies nada: ya no volvería (607.2a, 118.12a). Ver escenario E263 y escenario E264."),
+		},
+		Alias:        []string{"amparar", "amparada", "amparado", "champion", "championed"},
+		Relacionadas: []string{"exiliar", "cambiaformas"},
+	},
+	{
+		ID: "devorar", Tipo: Habilidad, Nombre: "Devorar", Ingles: "Devour", Reglas: "702.82",
+		Impreso: "Devorar 2. (En cuanto esta criatura entre, puedes sacrificar cualquier cantidad de criaturas. Entra con el doble de esa cantidad de contadores +1/+1 sobre ella.)", Carta: "Micolot (SOC)",
+		Secciones: []Seccion{
+			queHace("En cuanto entra, puedes sacrificar las criaturas que quieras, también ninguna, y entra con N contadores +1/+1 por cada criatura sacrificada (702.82a)."),
+			detalles("Es una habilidad estática que se aplica mientras entra (702.82a): si es un hechizo, eliges al resolverse, cuando ya no se puede contrarrestar (ruling oficial). Solo puedes sacrificar criaturas que ya estaban en el campo de batalla: ni a ella misma ni a otras que entren a la vez (ruling oficial). Hay variantes que sacrifican otro tipo de permanente, por ejemplo tierras (702.82c)."),
+			ojo("Algunas cartas cuentan las criaturas que devoró: son las que sacrificó con esta habilidad al entrar (702.82b). Ver escenario E265."),
+		},
+		Alias:        []string{"devorar", "devour", "devorada"},
+		Relacionadas: []string{"sacrificar"},
+	},
+	{
+		ID: "conspirar", Tipo: Habilidad, Nombre: "Conspirar", Ingles: "Conspire", Reglas: "702.78",
+		Impreso: "Conspirar. (En cuanto juegues este hechizo puedes girar dos criaturas enderezadas que controles que compartan un color con él. Cuando lo hagas, cópialo y puedes elegir un nuevo objetivo para la copia.)", Carta: "Bendición de cubrecorteza (SHM)",
+		Secciones: []Seccion{
+			queHace("Al lanzar el hechizo puedes, como coste adicional, girar dos criaturas tuyas enderezadas que compartan cada una algún color con él. Si lo haces, se copia, y la copia puede tener objetivos nuevos (702.78a)."),
+			detalles("Cada criatura tiene que compartir un color con el hechizo, pero no hace falta que sea el mismo: un hechizo {G/W} es verde y blanco, así que valen una criatura verde y otra blanca (702.78a, 202.2d). Valen criaturas que llegaron este turno, porque el mareo de invocación solo les impide atacar y usar sus propias habilidades con {T} o {Q} (302.6). La copia se resuelve antes que el original (ruling oficial)."),
+			ojo("En las cartas antiguas dice «En cuanto juegues»: es al lanzar el hechizo (702.78a). Si el hechizo tiene conspirar dos veces, cada una se paga con sus propias dos criaturas y da su propia copia (702.78b). Ver escenario E266."),
+		},
+		Alias:        []string{"conspirar", "conspire"},
+		Relacionadas: []string{"mana-hibrido", "mareo-de-invocacion"},
+	},
+	{
+		ID: "armadura-umbra", Tipo: Habilidad, Nombre: "Armadura umbra", Ingles: "Umbra armor", Reglas: "702.89",
+		Impreso: "Armadura umbra. (Si la criatura encantada fuera a ser destruida, en vez de eso, remueve todo el daño de ella y destruye esta Aura.)", Carta: "Umbra de león (MH3)",
+		Secciones: []Seccion{
+			queHace("Si la criatura encantada fuera a ser destruida, en vez de eso se le quita todo el daño y se destruye el Aura (702.89a)."),
+			detalles("Es obligatoria (ruling oficial). Funciona con cualquier destrucción: daño letal, daño de una criatura con toque mortal o un efecto que diga «destruye» (ruling oficial). No es regenerar: la criatura no se gira ni sale del combate (ruling oficial). Si lleva varias Auras con armadura umbra, se destruye solo una, la que elija el controlador de la criatura (ruling oficial)."),
+			ojo("No la salva si la sacrifican, si se queda con resistencia 0 o menos ni por la regla de leyendas, porque nada de eso es destruir (ruling oficial). En las cartas antiguas se llama «Armadura tótem», y es la misma habilidad (702.89b). Ver escenario E267."),
+		},
+		Alias:        []string{"armadura umbra", "umbra armor", "armadura totem", "totem armor", "umbra"},
+		Relacionadas: []string{"destruir", "regenerar", "toque-mortal"},
+	},
+	{
+		ID: "rondar", Tipo: Habilidad, Nombre: "Rondar", Ingles: "Prowl", Reglas: "702.76",
+		Impreso: "Rondar {1}{B}. (Puedes lanzar esta carta por su coste de rondar si hiciste daño de combate a un jugador este turno con un Trasgo o un Bribón.)", Carta: "Bandido de Bebehediondo (ZNC)",
+		Secciones: []Seccion{
+			queHace("Puedes lanzar el hechizo pagando su coste de rondar en vez de su coste de maná si este turno una fuente que controlabas, y que tenía alguno de los tipos de criatura del hechizo, hizo daño de combate a un jugador (702.76a)."),
+			detalles("Se mira cómo era la fuente cuando hizo el daño: da igual que después muriera o cambiara de controlador (702.76a). Es un coste alternativo, así que no se puede juntar con otro, como el de evocar (118.9a)."),
+			ojo("Una criatura con cambiaformas es de todos los tipos de criatura, así que su daño de combate sirve para el rondar de cualquier carta (702.73a). Ver escenario E268."),
+		},
+		Alias:        []string{"rondar", "prowl"},
+		Relacionadas: []string{"cambiaformas"},
+	},
+	{
+		ID: "reforzar", Tipo: Habilidad, Nombre: "Reforzar", Ingles: "Reinforce", Reglas: "702.77",
+		Impreso: "Reforzar 2—{2}{G}. ({2}{G}, descartar esta carta: Pon dos contadores +1/+1 sobre la criatura objetivo.)", Carta: "Golpe pavoroso (MH3)",
+		Secciones: []Seccion{
+			queHace("Desde tu mano, pagas el coste y descartas la carta para poner N contadores +1/+1 sobre una criatura objetivo (702.77a)."),
+			detalles("Es una habilidad activada, no un hechizo: puedes usarla cuando tengas prioridad, también en el turno del rival o durante el combate (702.77a, 117.1b). Descartar la carta es parte del coste (702.77a)."),
+			ojo("Si la criatura objetivo deja de ser legal antes de que se resuelva, no pones los contadores (608.2b), pero la carta ya está descartada. Ver escenario E269."),
+		},
+		Alias:        []string{"reforzar", "reinforce"},
+		Relacionadas: []string{"contadores-mas-menos", "prioridad"},
+	},
+	{
+		ID: "empalmar", Tipo: Habilidad, Nombre: "Empalmar", Ingles: "Splice", Reglas: "702.47",
+		Impreso: "Empalmar con lo arcano {R} (En cuanto juegues un hechizo arcano, puedes mostrar esta carta de tu mano y pagar su coste de empalme. Si lo haces, agrega los efectos de esta carta a ese hechizo).", Carta: "A la batalla (SOK)",
+		Secciones: []Seccion{
+			queHace("Al lanzar un hechizo del tipo que diga, por ejemplo uno **arcano**, puedes mostrar esta carta de tu mano y pagar su coste de empalme. El hechizo gana el texto de reglas de la carta, y la carta **se queda en tu mano** (702.47a)."),
+			detalles("Arcano es un subtipo de instantáneo y de conjuro (205.3k). Puedes empalmar varias cartas en el mismo hechizo, pero cada una una sola vez, y una carta no puede empalmarse a sí misma (702.47b, ruling oficial). Primero ocurre lo del hechizo y después lo empalmado, en el orden que elijas (702.47b). El hechizo no gana el coste, el color ni el nombre de las cartas empalmadas (702.47c)."),
+			ojo("Si no puedes elegir los objetivos que pide el texto de la carta, no puedes empalmarla (702.47b). En las cartas de Kamigawa dice «En cuanto juegues»: es al lanzar el hechizo (702.47a). Ver escenario E275 y escenario E276."),
+		},
+		Alias:        []string{"empalmar", "empalmar con lo arcano", "empalme", "splice", "splice onto arcane", "arcano", "arcane"},
+		Relacionadas: []string{"contrarrestar", "objetivo"},
+	},
+
 	// ===================== ACCIONES (701) =====================
 	{
 		ID: "adivinar", Tipo: Accion, Nombre: "Adivinar", Ingles: "Scry", Reglas: "701.22",
@@ -2129,6 +2221,19 @@ var contenido = []Entrada{
 			ojo("Ver escenario E256."),
 		},
 		Alias: []string{"detener", "detenida", "detain"},
+	},
+
+	// --- Tanda 11 (v1.32.0) ---
+	{
+		ID: "enfrentarse", Tipo: Accion, Nombre: "Enfrentarse", Ingles: "Clash", Reglas: "701.30",
+		Impreso: "… y luego te enfrentas a un oponente. Si ganas, repite este proceso. (Cada jugador enfrentado muestra la primera carta de su biblioteca y luego pone esa carta a su elección en la parte superior o en el fondo. Gana el jugador cuya carta tenga el mayor valor de maná.)", Carta: "Avaricia del acaparador (ECC)",
+		Secciones: []Seccion{
+			queHace("Cada jugador que se enfrenta muestra la primera carta de su biblioteca y decide si la deja arriba o la pone en el fondo (701.30a). «Te enfrentas a un oponente» significa que eliges un oponente y que cada uno de los dos se enfrenta (701.30b)."),
+			detalles("Las cartas se muestran a la vez, y luego cada jugador decide dónde va la suya, empezando por el jugador activo (701.30c). Gana quien muestre una carta con más valor de maná que todas las demás: si hay empate, no gana nadie (701.30d). Puedes ganar aunque el enfrentamiento lo haya provocado una carta del rival (ruling oficial)."),
+			ojo("Una tierra tiene valor de maná 0 (202.3a). No tiene nada que ver con «enfrentarse a un dilema», que es elegir modos (700.17). Ver escenario E270."),
+		},
+		Alias:        []string{"enfrentarse", "te enfrentas", "enfrentate", "enfrentado", "clash"},
+		Relacionadas: []string{"dilema"},
 	},
 
 	// ===================== PALABRAS DE HABILIDAD (207.2c) =====================
@@ -2720,6 +2825,30 @@ var contenido = []Entrada{
 			ojo(ojoPalabra),
 		},
 		Alias: []string{"hora fatidica", "fateful hour"},
+	},
+
+	// --- Tanda 11 (v1.32.0) ---
+	{
+		ID: "hermandad", Tipo: PalabraHabilidad, Nombre: "Hermandad", Ingles: "Kinship", Reglas: "207.2c",
+		Impreso: "Hermandad Al comienzo de tu mantenimiento, puedes mirar la primera carta de tu biblioteca. Si comparte un tipo de criatura con la Patrulla de aventadores, puedes mostrarla. Si lo haces, pon un contador +1/+1 sobre la Patrulla de aventadores.", Carta: "Patrulla de aventadores (MOR)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que, al comienzo de tu mantenimiento, te dejan mirar la primera carta de tu biblioteca y, si comparte un tipo de criatura con la criatura, mostrarla para conseguir algo."),
+			detalles("Mostrarla es opcional, y después la carta se queda arriba de la biblioteca, salvo que la propia habilidad la mueva, por ejemplo si te deja jugarla (ruling oficial). Con varias criaturas con hermandad, cada habilidad se resuelve por separado y todas miran la misma carta, salvo que algo la mueva o baraje tu biblioteca entre una y otra (ruling oficial). Una carta con cambiaformas comparte tipo con cualquier criatura, también en la biblioteca (702.73a). Ver escenario E272."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"hermandad", "kinship"},
+		Relacionadas: []string{"cambiaformas"},
+	},
+	{
+		ID: "croma", Tipo: PalabraHabilidad, Nombre: "Croma", Ingles: "Chroma", Reglas: "207.2c",
+		Impreso: "Croma Muestra cualquier cantidad de cartas de tu mano. Ganas 2 vidas por cada símbolo de maná verde en los costes de maná de esas cartas.", Carta: "Festín fosforescente (EVE)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que cuentan los símbolos de maná de un color en los costes de maná de algo, por ejemplo de tus permanentes o de las cartas que muestres."),
+			detalles("Solo cuentan los costes de maná, no los símbolos del texto de las cartas (ruling oficial). Un símbolo híbrido cuenta para sus colores: un coste {3}{U/R}{U/R} tiene dos símbolos rojos (ruling oficial). Ver escenario E271."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"croma", "chroma"},
+		Relacionadas: []string{"mana-hibrido", "devocion"},
 	},
 
 	// ===================== CONCEPTOS =====================
@@ -3340,6 +3469,32 @@ var contenido = []Entrada{
 		},
 		Alias:        []string{"mana pirexiano", "phyrexian mana", "pagar vidas", "2 vidas"},
 		Relacionadas: []string{"identidad-de-color", "perfeccionado"},
+	},
+
+	// --- Tanda 11 (v1.32.0) ---
+	{
+		ID: "mana-hibrido", Tipo: Concepto, Nombre: "Maná híbrido", Ingles: "Hybrid mana", Reglas: "107.4e",
+		Habitual: true, Nota: "En las cartas con un número se explica así: «puede pagarse con dos maná cualesquiera o con» un maná de su color (Rey segador, SHM).",
+		Secciones: []Seccion{
+			queEs("Símbolos partidos en dos, como {R/G}: cada uno se paga con cualquiera de sus dos mitades, en este caso con un maná rojo o con uno verde (107.4e). En los que llevan un número, como {2/W}, se paga un maná de su color o dos manás cualesquiera (107.4e)."),
+			comoFunciona("Eliges cómo pagar cada símbolo, y cada uno puede pagarse de una forma distinta (ruling oficial). La carta es de todos los colores de sus símbolos híbridos, pagues con lo que pagues (202.2d, ruling oficial)."),
+			detalles("Para el valor de maná cuenta la mitad más grande: {R/G} vale 1 y {2/W} vale 2 (202.3f). En Commander, un híbrido aporta todos sus colores a la identidad de color: {R/G}, rojo y verde; {2/W}, solo blanco (903.4, 107.4e). El croma y la devoción cuentan los híbridos de su color (ruling oficial)."),
+			ojo("Ver escenario E150, escenario E266 y escenario E273."),
+		},
+		Alias:        []string{"mana hibrido", "hybrid mana", "hibrido", "hibridos", "hybrid"},
+		Relacionadas: []string{"mana-pirexiano", "identidad-de-color", "croma", "devocion"},
+	},
+	{
+		ID: "estirpe", Tipo: Concepto, Nombre: "Estirpe (antes tribal)", Ingles: "Kindred", Reglas: "308.1",
+		Impreso: "Instantáneo estirpe — Eldrazi", Carta: "Mandato de Kozilek (MH3)",
+		Secciones: []Seccion{
+			queEs("Un tipo de carta que va junto a otro, como en «Instantáneo estirpe» o «Encantamiento estirpe», y que da tipos de criatura a una carta que no es una criatura (308.1, 308.2)."),
+			comoFunciona("Se lanza y se resuelve como su otro tipo: un instantáneo estirpe es un instantáneo (308.1). Los subtipos que aporta estirpe son tipos de criatura, aunque puede llevar además otros, como Aura o Equipo, así que un encantamiento estirpe — Eldrazi es un Eldrazi, aunque no sea una criatura (308.2, ruling oficial)."),
+			detalles("Es un tipo de carta más, así que cuenta para lo que cuenta tipos de carta, como el delirio (ruling oficial). Las cartas antiguas dicen «tribal», por ejemplo «Instantáneo tribal — Metamorfo» en el Cambio de cuna de Lorwyn: ese tipo pasó a llamarse estirpe y funciona igual (308.3, ruling oficial)."),
+			ojo("Fíjate en el texto de la otra carta: «los Eldrazi que controlas» incluye un encantamiento estirpe — Eldrazi, pero «las criaturas Eldrazi que controlas» no (308.2, ruling oficial). Ver escenario E274."),
+		},
+		Alias:        []string{"estirpe", "kindred", "tribal"},
+		Relacionadas: []string{"cambiaformas", "delirio"},
 	},
 
 	// ===================== DRAFT (sobre todo Magic Tournament Rules) =====================
@@ -5654,5 +5809,135 @@ var contenido = []Entrada{
 			porQue("Un símbolo pirexiano es un símbolo de color (107.4f), y la carta es de ese color pagues como pagues (202.2d, ruling oficial). Cada símbolo pirexiano aporta 1 al valor de maná (202.3g)."),
 		},
 		Relacionadas: []string{"mana-pirexiano"},
+	},
+
+	// --- Tanda 11 (v1.32.0): colecciones de 2007-2010 y Empalmar ---
+	{
+		ID: "e261", Tipo: Escenario, Nombre: "Prolifero y mi criatura con subir de nivel tiene contadores de nivel. ¿Sube de nivel?",
+		Secciones: []Seccion{
+			solucion("**Sí**, si la eliges al proliferar: recibe otro contador de nivel, y su nivel depende de cuántos tenga, no de cuántas veces la subiste. Su fuerza, resistencia y habilidades solo cambian si con ese contador llega a otro nivel de la carta."),
+			porQue("Al proliferar eliges qué permanentes reciben un contador más de cada tipo que ya tengan (701.34a), y el nivel se cuenta por los contadores de nivel (711.2a, ruling oficial)."),
+		},
+		Relacionadas: []string{"subir-de-nivel", "proliferar"},
+	},
+	{
+		ID: "e262", Tipo: Escenario, Nombre: "Mi criatura con subir de nivel tiene +3/+3 hasta el final del turno y sube a un nivel con otra fuerza y resistencia. ¿Pierde el +3/+3?",
+		Secciones: []Seccion{
+			solucion("**No**: el nivel cambia su fuerza y resistencia base, y el +3/+3 se suma encima."),
+			porQue("El nivel fija la fuerza y resistencia base (711.2a), y eso se aplica antes que las modificaciones como el +3/+3 o los contadores (613.4b, 613.4c), sin importar cuándo empezaron (ruling oficial)."),
+		},
+		Relacionadas: []string{"subir-de-nivel", "capas"},
+	},
+	{
+		ID: "e263", Tipo: Escenario, Nombre: "Me destruyen la criatura que amparaba a mi Elfo. ¿Qué pasa con el Elfo?",
+		Secciones: []Seccion{
+			solucion("Vuelve al campo de batalla, pero como una criatura nueva: sin los contadores que tuviera, con mareo de invocación y con sus habilidades de «cuando entre» disparándose otra vez. Si era una ficha, no vuelve: deja de existir al ir al exilio."),
+			porQue("Cuando la criatura que ampara deja el campo de batalla, la carta exiliada vuelve (702.72a). Es un objeto nuevo (400.7), recién llegado (302.6), y al entrar dispara sus habilidades (603.6a). Una ficha que deja el campo de batalla no puede volver (111.8, 704.5d)."),
+		},
+		Relacionadas: []string{"amparar", "mareo-de-invocacion"},
+	},
+	{
+		ID: "e264", Tipo: Escenario, Nombre: "Mi criatura con «Amparar un Tritón» entra y no tengo otro Tritón, pero sí una criatura con cambiaformas. ¿Qué pasa?",
+		Secciones: []Seccion{
+			solucion("Puedes exiliar la de cambiaformas para ampararla, porque es de todos los tipos de criatura. Si no exilias ninguna, tienes que sacrificar la que acaba de entrar."),
+			porQue("Amparar pide exiliar otro permanente del tipo indicado o sacrificar la criatura (702.72a), y cambiaformas la hace de todos los tipos de criatura (702.73a)."),
+		},
+		Relacionadas: []string{"amparar", "cambiaformas"},
+	},
+	{
+		ID: "e265", Tipo: Escenario, Nombre: "Me contrarrestan la criatura con devorar. ¿Pierdo las criaturas que iba a sacrificar?",
+		Secciones: []Seccion{
+			solucion("**No**: las criaturas se eligen y se sacrifican cuando entra, al resolverse. Si la contrarrestan, no sacrificas nada."),
+			porQue("Devorar se aplica en cuanto la criatura entra (702.82a), y si es un hechizo se elige al resolverse, cuando ya no se puede contrarrestar (ruling oficial)."),
+		},
+		Relacionadas: []string{"devorar", "contrarrestar"},
+	},
+	{
+		ID: "e266", Tipo: Escenario, Nombre: "Lanzo un hechizo {G/W} con conspirar. ¿Puedo girar una criatura verde y otra blanca? ¿Y una que llegó este turno?",
+		Secciones: []Seccion{
+			solucion("**Sí** a las dos: cada criatura solo tiene que compartir un color con el hechizo, y el mareo de invocación no impide girarlas para pagar conspirar."),
+			porQue("Conspirar pide dos criaturas que compartan cada una un color con el hechizo (702.78a), y un hechizo con {G/W} es verde y blanco (202.2d). El mareo de invocación impide atacar y activar las habilidades de la propia criatura con {T} o {Q} (302.6), no esto."),
+		},
+		Relacionadas: []string{"conspirar", "mana-hibrido", "mareo-de-invocacion"},
+	},
+	{
+		ID: "e267", Tipo: Escenario, Nombre: "Mi criatura lleva un Aura con armadura umbra y recibe -3/-3, que la deja con resistencia 0. ¿La salva el Aura?",
+		Secciones: []Seccion{
+			solucion("**No**: va al cementerio y el Aura no puede hacer nada. Tampoco la salvaría si la sacrificaran."),
+			porQue("Armadura umbra sustituye la destrucción (702.89a). Con resistencia 0 la criatura va al cementerio sin ser destruida (704.5f), y sacrificar tampoco es destruir (701.21a)."),
+		},
+		Relacionadas: []string{"armadura-umbra", "sacrificar"},
+	},
+	{
+		ID: "e268", Tipo: Escenario, Nombre: "Mi Bribón hizo daño de combate a un jugador y después murió. ¿Puedo lanzar este turno una carta de Bribón por su coste de rondar?",
+		Secciones: []Seccion{
+			solucion("**Sí**: lo que cuenta es cómo era la criatura cuando hizo el daño."),
+			porQue("Rondar mira si este turno hizo daño de combate a un jugador una fuente que, en ese momento, controlabas y tenía alguno de los tipos de criatura del hechizo (702.76a)."),
+		},
+		Relacionadas: []string{"rondar"},
+	},
+	{
+		ID: "e269", Tipo: Escenario, Nombre: "¿Puedo usar reforzar en el combate del rival, después de declarar mis bloqueadoras?",
+		Secciones: []Seccion{
+			solucion("**Sí**: es una habilidad activada desde tu mano y no tiene restricción de momento, así que puedes usarla cuando tengas prioridad."),
+			porQue("Reforzar es una habilidad activada que funciona desde la mano (702.77a), y una habilidad activada se puede activar siempre que tengas prioridad (117.1b)."),
+		},
+		Relacionadas: []string{"reforzar", "prioridad"},
+	},
+	{
+		ID: "e270", Tipo: Escenario, Nombre: "Me enfrento con el rival y los dos mostramos una tierra. ¿Quién gana?",
+		Secciones: []Seccion{
+			solucion("**Nadie**: para ganar hay que mostrar una carta con más valor de maná que todas las demás, y las dos tierras valen 0."),
+			porQue("Gana quien muestre la carta con más valor de maná que las demás (701.30d), y una carta sin coste de maná, como una tierra, tiene valor de maná 0 (202.3a)."),
+		},
+		Relacionadas: []string{"enfrentarse"},
+	},
+	{
+		ID: "e271", Tipo: Escenario, Nombre: "Mi carta con croma cuenta los símbolos de maná rojo de mis permanentes. ¿Cuenta uno que cuesta {U/R}? ¿Y un {R} en el texto de una carta?",
+		Secciones: []Seccion{
+			solucion("El {U/R} **sí** cuenta como un símbolo rojo. El {R} del texto **no**: solo cuentan los costes de maná."),
+			porQue("Croma no tiene reglas propias (207.2c), y según los rulings cuenta los híbridos de ese color y solo mira los costes de maná (ruling oficial)."),
+		},
+		Relacionadas: []string{"croma", "mana-hibrido"},
+	},
+	{
+		ID: "e272", Tipo: Escenario, Nombre: "Tengo dos criaturas con hermandad. ¿Miro dos cartas distintas? ¿Y si arriba hay una carta con cambiaformas?",
+		Secciones: []Seccion{
+			solucion("Miras la **misma** carta para las dos, porque se queda arriba, salvo que algo la mueva o baraje tu biblioteca entre una y otra. Una carta con cambiaformas comparte tipo con las dos, así que puedes mostrarla para cada una."),
+			porQue("Cada habilidad de hermandad se resuelve por separado y la carta se queda arriba de la biblioteca (ruling oficial). Cambiaformas funciona en todas las zonas, también en la biblioteca (702.73a)."),
+		},
+		Relacionadas: []string{"hermandad", "cambiaformas"},
+	},
+	{
+		ID: "e273", Tipo: Escenario, Nombre: "Lanzo Torrear, que cuesta {2/G}{2/G}{2/G}, pagando {G}{G}{G}. ¿Cuál es su valor de maná? ¿Y si la pago con seis manás que no son verdes, sigue siendo verde?",
+		Secciones: []Seccion{
+			solucion("Su valor de maná es **6** pagues como pagues, y **sí**, sigue siendo verde."),
+			porQue("Para el valor de maná de un símbolo híbrido se usa su mitad más grande (202.3f), y una carta es de los colores de sus símbolos híbridos (202.2d), sin importar cómo se pagó (ruling oficial)."),
+		},
+		Relacionadas: []string{"mana-hibrido"},
+	},
+	{
+		ID: "e274", Tipo: Escenario, Nombre: "Controlo un encantamiento estirpe — Eldrazi. ¿Cuenta para una carta que dice «los Eldrazi que controlas»? ¿Y para «las criaturas Eldrazi»?",
+		Secciones: []Seccion{
+			solucion("Para «los Eldrazi que controlas», **sí**: es un Eldrazi. Para «las criaturas Eldrazi», **no**: no es una criatura."),
+			porQue("Los subtipos de una carta de estirpe son tipos de criatura (308.2): en el campo de batalla es un Eldrazi aunque no sea una criatura (ruling oficial)."),
+		},
+		Relacionadas: []string{"estirpe"},
+	},
+	{
+		ID: "e275", Tipo: Escenario, Nombre: "Empalmo una carta en mi hechizo arcano y el rival lo contrarresta. ¿Pierdo la carta empalmada?",
+		Secciones: []Seccion{
+			solucion("**No**: sigue en tu mano, porque solo la mostraste. Pierdes el hechizo arcano y lo que pagaste, y puedes volver a empalmar la carta en otro hechizo arcano."),
+			porQue("Empalmar solo muestra la carta de tu mano y añade su texto al hechizo (702.47a), y el hechizo pierde ese texto al dejar la pila (702.47e)."),
+		},
+		Relacionadas: []string{"empalmar", "contrarrestar"},
+	},
+	{
+		ID: "e276", Tipo: Escenario, Nombre: "Mi hechizo arcano hace objetivo a una criatura y le empalmo una carta que hace objetivo a otra. Si la primera deja de ser un objetivo legal, ¿qué pasa?",
+		Secciones: []Seccion{
+			solucion("El hechizo se resuelve y hace lo que puede: lo que afectaba al objetivo ilegal no ocurre, pero lo del otro objetivo sí. Solo si **todos** los objetivos son ilegales no hace nada."),
+			porQue("Los objetivos del texto empalmado se eligen como los demás (702.47d), y un hechizo deja de resolverse solo si todos sus objetivos son ilegales; si no, no afecta a los ilegales (608.2b, ruling oficial)."),
+		},
+		Relacionadas: []string{"empalmar", "objetivo"},
 	},
 }

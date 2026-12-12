@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.40.0"
+const Version = "1.41.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,17 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.41.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Reglamento: las acciones básicas que faltaban, como lanzar, jugar, activar, descartar, mostrar, barajar, girar y enderezar, anexar e intercambiar, más predestinar y triplicar",
+				"Mecánicas antiguas y raras: Escuadra, Ímpetu, Voracidad, Parkour, Ofrenda, Demostrar, Ondear, Épico, Audacia, Tormenta sepulcral, Fortificar, Caballería y salir de fase, y las palabras de habilidad Grandeza, Recolectar, Concilio secreto, Voluntad de los Planeswalkers, Al frente de batalla y Descubrimientos",
+				"31 escenarios nuevos (E295–E325), también de multijugador y Commander: qué pasa si pierde quien te robó una criatura, el orden de las habilidades de varios jugadores o el comandante de un rival que controlas",
+				"El panel del líder del ranking tiene el mismo degradado turquesa que el del próximo draft",
+				"Perfil: el win rate y la racha actual se ven en grande, con su color, y hay una tarjeta nueva con los drafts ganados",
+			},
+		},
 		{
 			Version: "1.40.0",
 			Fecha:   "2026-12-12",

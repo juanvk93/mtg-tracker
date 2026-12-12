@@ -45,7 +45,7 @@
     <div class="stat-label">Victorias / Derrotas</div>
   </div>
   <div class="stat-card">
-    <div class="stat-value win-rate {{if ge .Fila.WinRate 60.0}}alta{{else if ge .Fila.WinRate 40.0}}media{{else}}baja{{end}}">{{formatPct .Fila.WinRate}}</div>
+    <div class="stat-value {{if ge .Fila.WinRate 60.0}}vs-win{{else if lt .Fila.WinRate 40.0}}vs-loss{{end}}">{{formatPct .Fila.WinRate}}</div>
     <div class="stat-label">Win rate</div>
   </div>
   <div class="stat-card">
@@ -53,10 +53,10 @@
     <div class="stat-label">Elo</div>
   </div>
   <div class="stat-card">
-    <div class="stat-value" style="font-size:1.3rem">
-      {{if eq .Fila.RachaActual 0}}<span class="racha">—</span>
-      {{else if eq .Fila.RachaTipo "W"}}<span class="racha win">{{.Fila.RachaActual}}V</span>
-      {{else}}<span class="racha loss">{{.Fila.RachaActual}}D</span>{{end}}
+    <div class="stat-value">
+      {{if eq .Fila.RachaActual 0}}<span class="stat-sub">—</span>
+      {{else if eq .Fila.RachaTipo "W"}}<span class="vs-win">{{.Fila.RachaActual}}V</span>
+      {{else}}<span class="vs-loss">{{.Fila.RachaActual}}D</span>{{end}}
     </div>
     <div class="stat-label">Racha actual</div>
   </div>
@@ -64,6 +64,10 @@
   <div class="stat-card">
     <div class="stat-value">{{printf "%.1f" .Stats.PromedioVictorias}}</div>
     <div class="stat-label">Promedio V/sesión</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{.Stats.DraftsGanados}}<span class="stat-sub"> / {{.Stats.SesionesJugadas}}</span></div>
+    <div class="stat-label">Drafts ganados</div>
   </div>
   <div class="stat-card">
     <div class="stat-value" style="font-size:1.3rem">

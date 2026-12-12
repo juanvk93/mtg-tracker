@@ -49,6 +49,8 @@ package reglamento
 // 8 habilidades, 1 acción, 2 palabras de habilidad, el maná híbrido, estirpe y los escenarios E261–E276.
 // Tanda 12 (v1.33.0): colecciones de 2002-2007 (de Onslaught a Future Sight):
 // 16 habilidades, 2 palabras de habilidad y los escenarios E277–E294.
+// Tanda 13 (v1.41.0): acciones básicas (lanzar, jugar, activar, descartar…), mecánicas antiguas y raras
+// (escuadra, parkour, audacia, salir de fase…) y escenarios avanzados: 30 fichas y los escenarios E295–E325.
 
 func queHace(t string, lista ...string) Seccion {
 	return Seccion{Titulo: "Qué hace", Texto: t, Lista: lista}
@@ -1893,6 +1895,137 @@ var contenido = []Entrada{
 		Alias: []string{"presagiar", "forecast"},
 	},
 
+	// --- Tanda 13 (v1.41.0): mecánicas antiguas y raras ---
+	{
+		ID: "escuadra", Tipo: Habilidad, Nombre: "Escuadra", Ingles: "Squad", Reglas: "702.157",
+		Impreso: "Escuadra {2}. (Como coste adicional para lanzar este hechizo, puedes pagar {2} tantas veces como quieras. Cuando esta criatura entre, crea esa cantidad de fichas que son copias de ella.)", Carta: "Rompecascos imperiales (TRC)",
+		Secciones: []Seccion{
+			queHace("Al lanzar la criatura puedes pagar el coste de escuadra las veces que quieras. Cuando entra, creas una ficha que es copia suya por cada pago (702.157a)."),
+			detalles("Si contrarrestan el hechizo, no hay fichas; si la criatura deja el campo de batalla antes de que se resuelva la habilidad, las fichas se crean igual (ruling oficial). Las fichas no se lanzan (ruling oficial)."),
+			ojo("Las fichas también tienen escuadra, pero por ellas no se pagó nada, así que no crean más copias (702.157a). Ver escenario E306."),
+		},
+		Alias:        []string{"escuadra", "squad"},
+		Relacionadas: []string{"ficha"},
+	},
+	{
+		ID: "impetu", Tipo: Habilidad, Nombre: "Ímpetu", Ingles: "Rampage", Reglas: "702.23",
+		Impreso: "Ímpetu 2 (Siempre que esta criatura sea bloqueada, obtiene +2/+2 hasta el final del turno por cada criatura que la bloquea después de la primera.)", Carta: "Gigante coráceo (TSB)",
+		Secciones: []Seccion{
+			queHace("Cuando la bloquean, obtiene +N/+N hasta el final del turno por cada bloqueadora después de la primera (702.23a)."),
+			detalles("El bonus se calcula una vez, al resolverse la habilidad: añadir o quitar bloqueadoras después no lo cambia (702.23b). Con varias veces ímpetu, cada una se dispara por separado (702.23c)."),
+			ojo("Ver escenario E307."),
+		},
+		Alias: []string{"impetu", "rampage"},
+	},
+	{
+		ID: "voracidad", Tipo: Habilidad, Nombre: "Voracidad", Ingles: "Ravenous", Reglas: "702.156",
+		Impreso: "Voracidad. (Esta criatura entra con X contadores +1/+1 sobre ella. Si X es 5 o más, roba una carta cuando entre.)", Carta: "Conejo duro de roer (BLC)",
+		Secciones: []Seccion{
+			queHace("La criatura, que lleva {X} en su coste, entra con X contadores +1/+1, y si X es 5 o más robas una carta cuando entra (702.156a)."),
+			detalles("Los contadores los tiene ya al entrar (ruling oficial). Para robar cuenta el X que elegiste al lanzarla, aunque por otros efectos entre con más o menos contadores (ruling oficial). Una criatura que entra como copia suya no recibe esos contadores (ruling oficial)."),
+			ojo("Ver escenario E308."),
+		},
+		Alias:        []string{"voracidad", "ravenous"},
+		Relacionadas: []string{"contadores-mas-menos"},
+	},
+	{
+		ID: "parkour", Tipo: Habilidad, Nombre: "Parkour", Ingles: "Freerunning", Reglas: "702.173",
+		Impreso: "Parkour {1}{B}. (Puedes lanzar este hechizo por su coste de parkour si hiciste daño de combate a un jugador este turno con un Asesino o un comandante.)", Carta: "Arlequín despiadado (ACR)",
+		Secciones: []Seccion{
+			queHace("Puedes lanzar el hechizo pagando su coste de parkour en vez de su coste de maná si este turno una criatura Asesino o un comandante que controlabas hizo daño de combate a un jugador (702.173a)."),
+			detalles("Se mira cómo era la criatura cuando hizo el daño: da igual lo que le pase después (702.173a, ruling oficial). Es un coste alternativo, así que no se junta con otro (118.9a)."),
+			ojo("Vale cualquier comandante que controles, aunque no sea Asesino (702.173a). Ver escenario E309."),
+		},
+		Alias:        []string{"parkour", "freerunning"},
+		Relacionadas: []string{"comandante"},
+	},
+	{
+		ID: "ofrenda", Tipo: Habilidad, Nombre: "Ofrenda", Ingles: "Offering", Reglas: "702.48",
+		Impreso: "Ofrenda de artefacto. (Puedes lanzar este hechizo como si tuviera la habilidad de destello si sacrificas un artefacto y pagas la diferencia entre el coste de maná de esta carta y el del artefacto sacrificado. El coste de maná incluye el color.)", Carta: "Engendro de fundición (BRC)",
+		Secciones: []Seccion{
+			queHace("Como coste adicional puedes sacrificar un permanente del tipo que diga. Si lo haces, el coste total baja en el coste de maná del sacrificado y puedes lanzar el hechizo cuando podrías lanzar un instantáneo (702.48a)."),
+			detalles("Eliges qué sacrificar al anunciar el hechizo y lo sacrificas al pagar (702.48b). El maná genérico del sacrificado rebaja el genérico; el de color, el del mismo color, y lo que sobre rebaja genérico (702.48c)."),
+			ojo("Ver escenario E310."),
+		},
+		Alias:        []string{"ofrenda", "offering"},
+		Relacionadas: []string{"sacrificar", "destello"},
+	},
+	{
+		ID: "demostrar", Tipo: Habilidad, Nombre: "Demostrar", Ingles: "Demonstrate", Reglas: "702.144",
+		Impreso: "Demostrar. (Cuando lances este hechizo, puedes copiarlo. Si lo haces, elige un oponente que también lo copia. Los jugadores pueden elegir nuevos objetivos para sus copias.)", Carta: "Técnica de replicación (SOC)",
+		Secciones: []Seccion{
+			queHace("Al lanzar el hechizo puedes copiarlo. Si lo haces, eliges un oponente, que también lo copia. Cada copia puede tener objetivos nuevos (702.144a)."),
+			detalles("Si no lo copias, el oponente tampoco (ruling oficial). Se resuelve primero la copia del oponente, luego la tuya y al final el original (ruling oficial)."),
+			ojo("Las copias no se lanzan (707.10). Ver escenario E311."),
+		},
+		Alias: []string{"demostrar", "demonstrate"},
+	},
+	{
+		ID: "ondear", Tipo: Habilidad, Nombre: "Ondear", Ingles: "Ripple", Reglas: "702.60",
+		Impreso: "Ondear 4 (Cuando juegues este hechizo, puedes mostrar las primeras cuatro cartas de tu biblioteca. Puedes jugar cualquier carta mostrada con el mismo nombre que este hechizo sin pagar su coste de maná. Pon el resto en el fondo de tu biblioteca.)", Carta: "Llama pulsante (CSP)",
+		Secciones: []Seccion{
+			queHace("Al lanzar el hechizo puedes mostrar las N primeras cartas de tu biblioteca y lanzar sin pagar su coste las que se llamen igual. El resto va al fondo, en el orden que quieras (702.60a)."),
+			detalles("Las que lanzas así también se lanzan, así que su ondear se dispara a su vez (702.60a). Con varias veces ondear, cada una se dispara por separado (702.60b)."),
+			ojo("En las cartas de Coldsnap dice «juegues»: es lanzar (701.18d). Ver escenario E312."),
+		},
+		Alias:        []string{"ondear", "ripple"},
+		Relacionadas: []string{"mostrar"},
+	},
+	{
+		ID: "epico", Tipo: Habilidad, Nombre: "Épico", Ingles: "Epic", Reglas: "702.50",
+		Impreso: "Épico (No puedes jugar hechizos por el resto del juego. Al comienzo de cada uno de tus mantenimientos, copia este hechizo excepto por su habilidad épica.)", Carta: "Aluvión sin fin (SOK)",
+		Secciones: []Seccion{
+			queHace("Cuando se resuelve, ya no puedes lanzar hechizos en el resto de la partida, y al comienzo de cada uno de tus mantenimientos copias el hechizo sin su habilidad épica (702.50a)."),
+			detalles("Las copias pueden tener objetivos nuevos (702.50a). Solo te impide lanzar hechizos: los efectos pueden seguir poniendo copias en la pila (702.50b), y jugar una tierra no es lanzar (701.18a)."),
+			ojo("En las cartas de Kamigawa dice «jugar hechizos»: es lanzarlos (701.18d). Ver escenario E313."),
+		},
+		Alias: []string{"epico", "epic"},
+	},
+	{
+		ID: "audacia", Tipo: Habilidad, Nombre: "Audacia", Ingles: "Undaunted", Reglas: "702.125",
+		Impreso: "Audacia. (Cuesta {1} menos lanzar este hechizo por cada oponente.)", Carta: "Ovación final (CMM)",
+		Secciones: []Seccion{
+			queHace("El hechizo cuesta {1} menos por cada oponente que tengas (702.125a)."),
+			detalles("No cuentan los oponentes que ya han dejado la partida (702.125b). Con varias veces audacia, se aplican todas (702.125c). La rebaja no cambia el valor de maná del hechizo (ruling oficial)."),
+			ojo("Brilla en multijugador: en un duelo solo rebaja {1} (702.125a). Ver escenario E314."),
+		},
+		Alias:        []string{"audacia", "undaunted"},
+		Relacionadas: []string{"partida-multijugador"},
+	},
+	{
+		ID: "tormenta-sepulcral", Tipo: Habilidad, Nombre: "Tormenta sepulcral", Ingles: "Gravestorm", Reglas: "702.69",
+		Impreso: "Tormenta sepulcral. (Cuando lances este hechizo, cópialo por cada permanente que haya ido a un cementerio desde el campo de batalla este turno.)", Carta: "Cosecha aciaga (SOC)",
+		Secciones: []Seccion{
+			queHace("Al lanzar el hechizo, se copia una vez por cada permanente que haya ido a un cementerio desde el campo de batalla este turno. Las copias pueden tener objetivos nuevos (702.69a)."),
+			detalles("Cuentan todos los permanentes, de cualquier jugador, también las fichas (ruling oficial). Las copias no se lanzan y cada una se contrarresta por separado; si se contrarresta la habilidad que las crea, no hay ninguna (ruling oficial)."),
+			ojo("Ver escenario E315."),
+		},
+		Alias:        []string{"tormenta sepulcral", "gravestorm"},
+		Relacionadas: []string{"tormenta"},
+	},
+	{
+		ID: "fortificar", Tipo: Habilidad, Nombre: "Fortificar", Ingles: "Fortify", Reglas: "702.67",
+		Impreso: "Fortificar {3} ({3}: Anéxalo a la tierra objetivo que controlas. Juega la habilidad de fortificar como un conjuro. …", Carta: "Fuerte de acero oscuro (FUT)",
+		Secciones: []Seccion{
+			queHace("Pagas el coste para anexar la Fortificación a una tierra que controles, solo como un conjuro (702.67a)."),
+			detalles("Las Fortificaciones son a las tierras lo que los Equipos a las criaturas (ruling oficial). Si la tierra deja de ser legal para ella, se desanexa y sigue en el campo de batalla (704.5n)."),
+			ojo("En las cartas antiguas dice «juega la habilidad»: es activarla (701.18e)."),
+		},
+		Alias:        []string{"fortificar", "fortificada", "fortificacion", "fortify"},
+		Relacionadas: []string{"equipar", "anexar"},
+	},
+	{
+		ID: "caballeria", Tipo: Habilidad, Nombre: "Caballería", Ingles: "Horsemanship", Reglas: "702.31",
+		Impreso: "Caballería. (Esta criatura no puede ser bloqueada excepto por criaturas con la habilidad de caballería.)", Carta: "Heraldo de la cabalgada (MOC)",
+		Secciones: []Seccion{
+			queHace("Solo pueden bloquearla criaturas con caballería (702.31b)."),
+			detalles("Al revés que «se desvanece», sí puede bloquear a criaturas sin caballería (702.31b). Tenerla varias veces no añade nada (702.31c)."),
+			ojo("Ver escenario E317."),
+		},
+		Alias:        []string{"caballeria", "horsemanship"},
+		Relacionadas: []string{"se-desvanece"},
+	},
+
 	// ===================== ACCIONES (701) =====================
 	{
 		ID: "adivinar", Tipo: Accion, Nombre: "Adivinar", Ingles: "Scry", Reglas: "701.22",
@@ -2409,6 +2542,126 @@ var contenido = []Entrada{
 		},
 		Alias:        []string{"enfrentarse", "te enfrentas", "enfrentate", "enfrentado", "clash"},
 		Relacionadas: []string{"dilema"},
+	},
+
+	// --- Tanda 13 (v1.41.0): acciones básicas ---
+	{
+		ID: "activar", Tipo: Accion, Nombre: "Activar", Ingles: "Activate", Reglas: "701.2",
+		Impreso: "Girar dos criaturas y/o artefactos enderezados que controlas: Pon un contador +1/+1 sobre Worf. Activa esto solo como un conjuro.", Carta: "Worf, guerrero con honor (TRK)",
+		Secciones: []Seccion{
+			queHace("Activar una habilidad activada, las que se escriben «coste: efecto», es ponerla en la pila y pagar sus costes; luego se resuelve (701.2a, 602.1a)."),
+			detalles("Normalmente solo puede activarla quien controla el objeto, y en cualquier momento en que tenga prioridad, salvo que la carta lo limite, por ejemplo «solo como un conjuro» (701.2a, 117.1b). Las habilidades de maná no usan la pila (605.3b)."),
+			ojo("Si una criatura tiene una habilidad con {T} o {Q} en el coste, solo puedes activarla si la controlas de forma continua desde el comienzo de tu último turno, salvo que tenga prisa (302.6, 702.10c). No afecta a tierras ni a artefactos que no son criaturas, ni a costes como «girar dos criaturas y/o artefactos enderezados que controlas»: para esos valen criaturas recién llegadas (ruling oficial). Ver escenario E301."),
+		},
+		Alias:        []string{"activar", "activa", "activate", "habilidad activada"},
+		Relacionadas: []string{"prioridad", "pila"},
+	},
+	{
+		ID: "anexar", Tipo: Accion, Nombre: "Anexar", Ingles: "Attach", Reglas: "701.3",
+		Impreso: "… Anexa a Dardo a hasta una criatura objetivo que controlas. …", Carta: "Dardo, espada de Bilbo (HOB)",
+		Secciones: []Seccion{
+			queHace("Poner un Aura, un Equipo o una Fortificación sobre un objeto o un jugador (701.3a)."),
+			detalles("No se puede anexar a algo que no podría encantar, equipar o fortificar; si un efecto lo intenta, no se mueve (701.3a, 701.3b). Al anexarlo a otro objeto recibe una marca de tiempo nueva (701.3c)."),
+			ojo("Si un rival gana el control de tu criatura equipada, el Equipo sigue siendo tuyo; con las Auras pasa igual (301.5d, 303.4e). Ver escenario E302."),
+		},
+		Alias:        []string{"anexar", "anexa", "desanexar", "attach", "unattach"},
+		Relacionadas: []string{"equipar", "encantar"},
+	},
+	{
+		ID: "lanzar", Tipo: Accion, Nombre: "Lanzar", Ingles: "Cast", Reglas: "701.5",
+		Impreso: "Puedes lanzar esta carta desde tu cementerio. Si lo haces, entra con un contador de consumación sobre ella.", Carta: "Veterana de las batallitas (TRK)",
+		Secciones: []Seccion{
+			queHace("Lanzar un hechizo es moverlo de donde esté, normalmente la mano, a la pila y pagar sus costes; luego se resuelve (701.5a)."),
+			detalles("Se lanza cuando tienes prioridad (701.5a). Lo que no es un instantáneo ni tiene destello (conjuros, criaturas, artefactos, encantamientos, planeswalkers y batallas) solo se lanza en tu fase principal con la pila vacía, salvo que un efecto diga otra cosa (307.1, 302.1, 301.1, 303.1, 306.1, 310.1). Copiar un hechizo que está en la pila no es lanzarlo (707.10), pero si un efecto dice que lances una copia de una carta, esa copia sí se lanza (707.12). Jugar una tierra no es lanzar (701.18a)."),
+			ojo("En las cartas antiguas, «jugar» un hechizo es lanzarlo (701.18d). Ver escenario E295."),
+		},
+		Alias:        []string{"lanzar", "lanza", "lances", "cast"},
+		Relacionadas: []string{"pila", "prioridad", "jugar"},
+	},
+	{
+		ID: "jugar", Tipo: Accion, Nombre: "Jugar", Ingles: "Play", Reglas: "701.18",
+		Impreso: "Puedes jugar una tierra adicional en cada uno de tus turnos.", Carta: "Capitana Kathryn Janeway (TRK)",
+		Secciones: []Seccion{
+			queHace("Jugar una tierra es ponerla en el campo de batalla desde donde esté, normalmente la mano. Jugar una carta es jugarla como tierra o lanzarla como hechizo, según lo que sea (701.18a, 701.18b)."),
+			detalles("Jugar una tierra es una acción especial: no usa la pila, así que no se puede responder (701.18a, 116.2a). Se hace en tu fase principal, con la pila vacía y si aún no has jugado una tierra en el turno, salvo que un efecto te deje jugar más (701.18a, 305.2). Poner una tierra en el campo de batalla con un efecto no es jugarla (701.18a)."),
+			ojo("En las cartas antiguas, «jugar» un hechizo o una habilidad es lanzarlo o activarla (701.18d, 701.18e). Ver escenario E295 y escenario E296."),
+		},
+		Alias:        []string{"jugar", "juega", "jugar una tierra", "play", "play a land"},
+		Relacionadas: []string{"lanzar"},
+	},
+	{
+		ID: "descartar", Tipo: Accion, Nombre: "Descartar", Ingles: "Discard", Reglas: "701.9",
+		Impreso: "{2}, {T}: Roba una carta y luego descarta una carta.", Carta: "Procesador isolineal (TRK)",
+		Secciones: []Seccion{
+			queHace("Mover una carta de tu mano a tu cementerio (701.9a)."),
+			detalles("Normalmente eliges tú qué carta descartas, pero algunos efectos piden descartar al azar o dejan que la elija otro jugador (701.9b)."),
+			ojo("Algunas habilidades aprovechan el descarte, como demencia (702.35a). Ver escenario E297."),
+		},
+		Alias:        []string{"descartar", "descarta", "discard"},
+		Relacionadas: []string{"demencia"},
+	},
+	{
+		ID: "intercambiar", Tipo: Accion, Nombre: "Intercambiar", Ingles: "Exchange", Reglas: "701.12",
+		Impreso: "… puedes intercambiar el control de otras dos criaturas objetivo controladas por jugadores distintos.", Carta: "Kitsune, hija del dragón (TMT)",
+		Secciones: []Seccion{
+			queHace("Cambiar dos cosas entre sí, por ejemplo el control de dos permanentes o los totales de vidas (701.12a)."),
+			detalles("Si el intercambio no se puede hacer entero, no se hace nada (701.12a). Si los dos permanentes los controla el mismo jugador, no pasa nada (701.12b). Al intercambiar vidas, cada uno gana o pierde lo necesario para quedarse con el total que tenía el otro (701.12c)."),
+			ojo("Ganar el control de una criatura no te da el de sus Auras ni sus Equipos (301.5d, 303.4e). Ver escenario E303."),
+		},
+		Alias: []string{"intercambiar", "intercambia", "exchange"},
+	},
+	{
+		ID: "mostrar", Tipo: Accion, Nombre: "Mostrar", Ingles: "Reveal", Reglas: "701.20",
+		Impreso: "{T}: Muestra la primera carta de tu biblioteca. Si es una carta de artefacto, roba una carta.", Carta: "Iron Lad, destino divergente (MSH)",
+		Secciones: []Seccion{
+			queHace("Enseñar una carta a todos los jugadores durante un momento (701.20a)."),
+			detalles("Mostrar una carta no la cambia de zona (701.20b). Sigue a la vista lo que haga falta para terminar lo que la mostró (701.20a). «Mirar» funciona igual, pero solo la ve el jugador indicado (701.20e)."),
+			ojo("Ver escenario E298."),
+		},
+		Alias: []string{"mostrar", "muestra", "reveal", "mirar"},
+	},
+	{
+		ID: "barajar", Tipo: Accion, Nombre: "Barajar", Ingles: "Shuffle", Reglas: "701.24",
+		Impreso: "Busca en tu biblioteca una carta de Aura, Equipo o Astronave, muéstrala, ponla en tu mano y luego baraja.", Carta: "Repostaje de la Federación (TRK)",
+		Secciones: []Seccion{
+			queHace("Ordenar al azar una biblioteca o un montón boca abajo, de forma que nadie sepa su orden (701.24a)."),
+			detalles("Si buscas cartas y luego barajas, las encontradas no entran en el barajado (701.24b). Al buscar una carta con una característica, como «una carta de criatura», puedes no encontrarla aunque esté (701.23b), y aun así barajas, porque la instrucción se sigue igual (608.2c)."),
+			ojo("Ver escenario E299."),
+		},
+		Alias: []string{"barajar", "baraja", "shuffle", "buscar"},
+	},
+	{
+		ID: "girar-y-enderezar", Tipo: Accion, Nombre: "Girar y enderezar", Ingles: "Tap and untap", Reglas: "701.26",
+		Impreso: "Cuando este artefacto entre o deje el campo de batalla, puedes girar o enderezar la criatura objetivo.", Carta: "Cámara de bichilancia (TMT)",
+		Secciones: []Seccion{
+			queHace("Girar un permanente es ponerlo de lado; enderezarlo, volver a ponerlo derecho (701.26a, 701.26b)."),
+			detalles("Solo se puede girar lo que está enderezado y enderezar lo que está girado (701.26a, 701.26b). En tu paso de enderezar, al empezar tu turno, se enderezan tus permanentes, salvo los que un efecto diga que no se enderezan (502.3)."),
+			ojo("Ver escenario E300."),
+		},
+		Alias:        []string{"girar", "gira", "girada", "enderezar", "endereza", "enderezada", "tap", "untap"},
+		Relacionadas: []string{"mareo-de-invocacion"},
+	},
+	{
+		ID: "predestinar", Tipo: Accion, Nombre: "Predestinar", Ingles: "Fateseal", Reglas: "701.29",
+		Impreso: "… luego predestina 2. (Mira las primeras dos cartas de la biblioteca de un oponente, luego pon cualquier número de ellas en la parte inferior de la biblioteca de ese jugador y el resto en la parte superior en cualquier orden.)", Carta: "Convertir en mito (FUT)",
+		Secciones: []Seccion{
+			queHace("Como adivinar, pero con la biblioteca de un oponente: miras sus N primeras cartas y pones las que quieras en el fondo y el resto arriba, en el orden que elijas (701.29a)."),
+			detalles("El oponente no tiene por qué ser el que controla el objetivo del hechizo (ruling oficial)."),
+			ojo("Ver escenario E305."),
+		},
+		Alias:        []string{"predestinar", "predestina", "fateseal"},
+		Relacionadas: []string{"adivinar"},
+	},
+	{
+		ID: "triplicar", Tipo: Accion, Nombre: "Triplicar", Ingles: "Triple", Reglas: "701.11",
+		Impreso: "… • Cielo final — {6}{G} — Triplica la fuerza y la resistencia de la criatura objetivo hasta el final del turno.", Carta: "Límite de Tifa (FIN)",
+		Secciones: []Seccion{
+			queHace("Triplicar la fuerza de una criatura le da +X/+0, donde X es el doble de su fuerza en ese momento; con la resistencia, igual (701.11b)."),
+			detalles("Es una modificación, no fija el valor: lo que la cambie después se suma aparte, sin triplicarse (701.11a, 701.11b). Si la fuerza es negativa, en vez de eso recibe -X/-0 (701.11c)."),
+			ojo("Ver escenario E304."),
+		},
+		Alias:        []string{"triplicar", "triplica", "triple"},
+		Relacionadas: []string{"duplicar"},
 	},
 
 	// ===================== PALABRAS DE HABILIDAD (207.2c) =====================
@@ -3046,6 +3299,72 @@ var contenido = []Entrada{
 			ojo(ojoPalabra),
 		},
 		Alias: []string{"irradiar", "radiance"},
+	},
+
+	// --- Tanda 13 (v1.41.0) ---
+	{
+		ID: "grandeza", Tipo: PalabraHabilidad, Nombre: "Grandeza", Ingles: "Grandeur", Reglas: "207.2c",
+		Impreso: "Grandeza — Descartar otra carta llamada Skoa, hechicera ígnea, sacrificar dos Montañas: Skoa hace 4 puntos de daño a cualquier objetivo.", Carta: "Skoa, hechicera ígnea (MH3)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades activadas cuyo coste incluye descartar otra carta con el mismo nombre."),
+			detalles("Descartar esa carta es parte del coste, así que se hace al activar la habilidad (602.1a)."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"grandeza", "grandeur"},
+		Relacionadas: []string{"descartar"},
+	},
+	{
+		ID: "recolectar", Tipo: PalabraHabilidad, Nombre: "Recolectar", Ingles: "Sweep", Reglas: "207.2c",
+		Impreso: "Recolectar Regresa cualquier número de montañas que controles a la mano de su propietario. …", Carta: "Cuesta abajo por Sokenzan (SOK)",
+		Secciones: []Seccion{
+			queHace("Encabeza hechizos que te dejan devolver a la mano de su propietario las tierras que quieras de cierto tipo básico de entre las que controlas, y que hacen más cuantas más devuelvas."),
+			detalles("Las tierras se devuelven al resolverse el hechizo, como parte de su efecto (608.2c)."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"recolectar", "sweep"},
+	},
+	{
+		ID: "concilio-secreto", Tipo: PalabraHabilidad, Nombre: "Concilio secreto", Ingles: "Secret council", Reglas: "207.2c",
+		Impreso: "Concilio secreto — Siempre que Círdan, el carpintero de barcos entre al campo de batalla o ataque, cada jugador vota en secreto por un jugador y luego se dan a conocer los votos. …", Carta: "Círdan, el carpintero de barcos (LTC)",
+		Secciones: []Seccion{
+			queHace("Encabeza votaciones en secreto: cada jugador apunta su voto sin enseñarlo y luego todos los muestran a la vez."),
+			detalles("Antes de mostrar los votos se puede anunciar lo que se va a votar, e incluso mentir (ruling oficial). Ver escenario E320."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"concilio secreto", "secret council"},
+		Relacionadas: []string{"votar"},
+	},
+	{
+		ID: "voluntad-de-los-planeswalkers", Tipo: PalabraHabilidad, Nombre: "Voluntad de los Planeswalkers", Ingles: "Will of the Planeswalkers", Reglas: "207.2c",
+		Impreso: "Voluntad de los Planeswalkers — Comenzando contigo, cada jugador vota caminar por los planos o caos. …", Carta: "Camino de la animista (MOC)",
+		Secciones: []Seccion{
+			queHace("Encabeza votaciones entre «caminar por los planos» y «caos». Si gana caminar por los planos, caminas por los planos; si gana el caos o hay empate, surge el caos."),
+			detalles("Votan todos por turno, empezando por ti (701.38a). Fuera de una partida de Planechase no pasa nada: nadie puede caminar por los planos (701.31a) y lo que se dispara con el caos está en las cartas de plano (311.7). Las cartas la escriben como palabra de habilidad, aunque la lista de la 207.2c no la incluye (sí «will of the council»)."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"voluntad de los planeswalkers", "will of the planeswalkers"},
+		Relacionadas: []string{"votar", "planechase"},
+	},
+	{
+		ID: "al-frente-de-batalla", Tipo: PalabraHabilidad, Nombre: "Al frente de batalla", Ingles: "Battlefront", Reglas: "207.2c",
+		Impreso: "Al frente de batalla - Te cuesta {1} menos lanzar este hechizo por cada oponente al que atacaste este turno.", Carta: "Conquistar el día (TRC)",
+		Secciones: []Seccion{
+			queHace("Encabeza efectos que cuentan a cuántos oponentes atacaste este turno."),
+			detalles("Cuentan también los que dejaron la partida después del ataque, pero no cuenta un oponente si solo atacaste a sus planeswalkers o a las batallas que protegía (ruling oficial). Ver escenario E318."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"al frente de batalla", "battlefront"},
+		Relacionadas: []string{"partida-multijugador"},
+	},
+	{
+		ID: "descubrimientos", Tipo: PalabraHabilidad, Nombre: "Descubrimientos", Ingles: "Seek out", Reglas: "207.2c",
+		Impreso: "Descubrimientos - Siempre que robes tu segunda carta cada turno, crea una ficha de criatura Oficial roja 1/1.", Carta: "Worf, hijo de Mogh (TRC)",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que se disparan cuando robas tu segunda carta en un turno."),
+			detalles("No hace falta controlar el permanente cuando robas la primera: basta con controlarlo al robar la segunda (ruling oficial). Ver escenario E319."),
+			ojo(ojoPalabra),
+		},
+		Alias: []string{"descubrimientos", "seek out"},
 	},
 
 	// ===================== CONCEPTOS =====================
@@ -3692,6 +4011,19 @@ var contenido = []Entrada{
 		},
 		Alias:        []string{"estirpe", "kindred", "tribal"},
 		Relacionadas: []string{"cambiaformas", "delirio"},
+	},
+
+	// --- Tanda 13 (v1.41.0) ---
+	{
+		ID: "salir-de-fase", Tipo: Concepto, Nombre: "Salir de fase", Ingles: "Phasing", Reglas: "702.26",
+		Impreso: "Cualquier cantidad de permanentes objetivo que no sean tierra que controlas salen de fase. (Trátalos a ellos y a cualquier objeto anexado a ellos como si no existiesen hasta tu próximo turno.)", Carta: "Ocultación astuta (MSC)",
+		Secciones: []Seccion{
+			queEs("Un permanente que sale de fase se trata como si no existiera hasta que vuelve a entrar en fase (702.26b). Lo usan cartas como la Protección de Teferi; en las cartas antiguas, la habilidad «phasing» lo hace salir de fase en el paso de enderezar de su controlador y volver en el siguiente, así que está un turno sí y otro no (702.26a)."),
+			comoFunciona("No cambia de zona: no se disparan sus habilidades de entrar o dejar el campo de batalla, y conserva sus contadores (702.26d). Sus Auras y Equipos salen de fase con él y vuelven con él (702.26g). Si estaba atacando o bloqueando, sale del combate (702.26b)."),
+			detalles("Mientras está fuera de fase no puede ser objetivo, sus habilidades estáticas no hacen nada y las disparadas no se disparan (ruling oficial). Los efectos «mientras…» que lo seguían terminan (702.26f)."),
+			ojo("Si controlabas un permanente de otro jugador y el efecto de control termina mientras está fuera de fase, vuelve a entrar en fase al comienzo de tu próximo paso de enderezar, pero bajo el control de ese jugador (ruling oficial). Ver escenario E316."),
+		},
+		Alias: []string{"salir de fase", "sale de fase", "salen de fase", "entrar en fase", "fuera de fase", "phasing", "phase out", "phase in"},
 	},
 
 	// ===================== DRAFT (sobre todo Magic Tournament Rules) =====================
@@ -6282,5 +6614,255 @@ var contenido = []Entrada{
 			porQue("Irradiar no tiene reglas propias (207.2c); según los rulings, lo incoloro no comparte color con nada (ruling oficial)."),
 		},
 		Relacionadas: []string{"irradiar"},
+	},
+
+	// --- Tanda 13 (v1.41.0): acciones básicas, mecánicas antiguas y escenarios avanzados ---
+	{
+		ID: "e295", Tipo: Escenario, Nombre: "Un efecto dice que no puedo lanzar hechizos. ¿Puedo jugar una tierra?",
+		Secciones: []Seccion{
+			solucion("**Sí**: jugar una tierra no es lanzar un hechizo."),
+			porQue("Jugar una tierra es una acción especial que no usa la pila (701.18a, 116.2a), y lanzar es poner un hechizo en la pila (701.5a)."),
+		},
+		Relacionadas: []string{"jugar", "lanzar"},
+	},
+	{
+		ID: "e296", Tipo: Escenario, Nombre: "Un hechizo me pone una tierra en el campo de batalla. ¿Gasta la tierra que puedo jugar en el turno?",
+		Secciones: []Seccion{
+			solucion("**No**: poner una tierra con un efecto no es jugarla, así que puedes jugar tu tierra del turno igual."),
+			porQue("Poner una tierra en el campo de batalla con un hechizo o una habilidad no es jugarla (701.18a), y el límite es de tierras jugadas (305.2)."),
+		},
+		Relacionadas: []string{"jugar"},
+	},
+	{
+		ID: "e297", Tipo: Escenario, Nombre: "Un efecto me hace descartar una carta. ¿Quién elige cuál?",
+		Secciones: []Seccion{
+			solucion("**Tú**, salvo que el efecto diga que es al azar o que la elige otro jugador."),
+			porQue("Por defecto elige quien descarta; algunos efectos piden descartar al azar o dejan elegir a otro (701.9b)."),
+		},
+		Relacionadas: []string{"descartar"},
+	},
+	{
+		ID: "e298", Tipo: Escenario, Nombre: "Tengo que mostrar una carta de mi mano para pagar un coste. ¿Sale de mi mano?",
+		Secciones: []Seccion{
+			solucion("**No**: solo la enseñas, y sigue en tu mano."),
+			porQue("Mostrar una carta no la cambia de zona (701.20b)."),
+		},
+		Relacionadas: []string{"mostrar"},
+	},
+	{
+		ID: "e299", Tipo: Escenario, Nombre: "Tengo que buscar «una carta de criatura» y prefiero no coger ninguna. ¿Puedo? ¿Barajo igual?",
+		Secciones: []Seccion{
+			solucion("**Sí** a las dos: puedes no encontrarla aunque la tengas, y después barajas igual."),
+			porQue("Al buscar una carta con una característica no es obligatorio encontrarla (701.23b), y el resto de instrucciones, como barajar, se siguen igual (608.2c)."),
+		},
+		Relacionadas: []string{"barajar"},
+	},
+	{
+		ID: "e300", Tipo: Escenario, Nombre: "El rival hace «gira la criatura objetivo» sobre mi criatura, que ya está girada. ¿Puede hacerlo?",
+		Secciones: []Seccion{
+			solucion("**Sí** puede elegirla, pero no le pasa nada: ya está girada."),
+			porQue("La criatura es un objetivo legal, pero solo se puede girar lo que está enderezado (701.26a)."),
+		},
+		Relacionadas: []string{"girar-y-enderezar"},
+	},
+	{
+		ID: "e301", Tipo: Escenario, Nombre: "¿Puedo activar la habilidad de una criatura del rival?",
+		Secciones: []Seccion{
+			solucion("**No**, salvo que la carta diga lo contrario: solo puede activarla quien la controla."),
+			porQue("Solo el controlador de un objeto puede activar sus habilidades activadas, salvo que el objeto diga otra cosa (701.2a)."),
+		},
+		Relacionadas: []string{"activar"},
+	},
+	{
+		ID: "e302", Tipo: Escenario, Nombre: "El rival gana el control de mi criatura equipada. ¿De quién es el Equipo?",
+		Secciones: []Seccion{
+			solucion("Sigue siendo **tuyo**, aunque se queda anexado a la criatura. Puedes volver a equiparlo cuando puedas, a una criatura tuya."),
+			porQue("Ganar el control de una criatura no da el de sus Equipos (301.5d), y equipar se activa solo como un conjuro, sobre una criatura que controlas (702.6a)."),
+		},
+		Relacionadas: []string{"anexar", "equipar"},
+	},
+	{
+		ID: "e303", Tipo: Escenario, Nombre: "Voy a intercambiar el control de dos criaturas y una deja de ser un objetivo legal antes de resolverse. ¿Qué pasa?",
+		Secciones: []Seccion{
+			solucion("**No se intercambia nada**."),
+			porQue("Si el intercambio no se puede hacer entero, no se hace ninguna parte (701.12a, ruling oficial)."),
+		},
+		Relacionadas: []string{"intercambiar"},
+	},
+	{
+		ID: "e304", Tipo: Escenario, Nombre: "Triplico la fuerza de mi criatura 3/3 y después le doy +2/+0. ¿Qué fuerza tiene?",
+		Secciones: []Seccion{
+			solucion("**11**: 3, más 6 del triplicar, más 2. El +2/+0 que llega después no se triplica."),
+			porQue("Triplicar da +X/+0 con X el doble de la fuerza al resolverse (701.11b), y es una modificación que no fija la fuerza (701.11a)."),
+		},
+		Relacionadas: []string{"triplicar"},
+	},
+	{
+		ID: "e305", Tipo: Escenario, Nombre: "¿Puedo predestinar mirando mi propia biblioteca?",
+		Secciones: []Seccion{
+			solucion("**No**: predestinar es mirar la biblioteca de un oponente. Para la tuya está adivinar."),
+			porQue("Predestinar N es mirar las N primeras cartas de la biblioteca de un oponente y ordenarlas (701.29a)."),
+		},
+		Relacionadas: []string{"predestinar", "adivinar"},
+	},
+	{
+		ID: "e306", Tipo: Escenario, Nombre: "Pago escuadra dos veces y me contrarrestan la criatura. ¿Creo las fichas?",
+		Secciones: []Seccion{
+			solucion("**No**: las fichas se crean cuando la criatura entra, y no ha entrado."),
+			porQue("Escuadra crea las copias cuando la criatura entra (702.157a); si el hechizo se contrarresta, no hay fichas (ruling oficial)."),
+		},
+		Relacionadas: []string{"escuadra"},
+	},
+	{
+		ID: "e307", Tipo: Escenario, Nombre: "Mi criatura con ímpetu 2 es bloqueada por tres criaturas. ¿Cuánto crece?",
+		Secciones: []Seccion{
+			solucion("**+4/+4**: +2/+2 por cada bloqueadora después de la primera, y son dos."),
+			porQue("Ímpetu cuenta las bloqueadoras después de la primera (702.23a), y se calcula una sola vez al resolverse (702.23b)."),
+		},
+		Relacionadas: []string{"impetu"},
+	},
+	{
+		ID: "e308", Tipo: Escenario, Nombre: "Lanzo mi criatura con voracidad con X = 4 y un efecto hace que entre con un contador +1/+1 más. ¿Robo carta?",
+		Secciones: []Seccion{
+			solucion("**No**: cuenta el X que elegiste, 4, aunque entre con 5 contadores."),
+			porQue("Voracidad roba si X es 5 o más (702.156a), y se mira el X elegido al lanzarla, no los contadores con los que entra (ruling oficial)."),
+		},
+		Relacionadas: []string{"voracidad"},
+	},
+	{
+		ID: "e309", Tipo: Escenario, Nombre: "Mi comandante no es un Asesino. Si hace daño de combate a un jugador, ¿puedo usar parkour?",
+		Secciones: []Seccion{
+			solucion("**Sí**: vale cualquier comandante que controles."),
+			porQue("Parkour pide daño de combate de una criatura Asesino o de un comandante que controlabas (702.173a)."),
+		},
+		Relacionadas: []string{"parkour", "comandante"},
+	},
+	{
+		ID: "e310", Tipo: Escenario, Nombre: "Lanzo una carta de {7}{R}{R} con ofrenda de artefacto, sacrificando un artefacto de {2}. ¿Cuánto pago? ¿Cuándo puedo hacerlo?",
+		Secciones: []Seccion{
+			solucion("Pagas **{5}{R}{R}**, y puedes lanzarla cuando podrías lanzar un instantáneo."),
+			porQue("Ofrenda rebaja el coste total en el coste de maná del sacrificado, el genérico con genérico (702.48c), y deja lanzar el hechizo como un instantáneo (702.48a)."),
+		},
+		Relacionadas: []string{"ofrenda"},
+	},
+	{
+		ID: "e311", Tipo: Escenario, Nombre: "Lanzo un hechizo con demostrar, lo copio y el rival también. ¿En qué orden se resuelven?",
+		Secciones: []Seccion{
+			solucion("Primero la copia del rival, luego la tuya y al final el original."),
+			porQue("Tu copia va a la pila encima del original y la del rival encima de la tuya (702.144a, ruling oficial), y la pila resuelve primero lo de arriba (405.5)."),
+		},
+		Relacionadas: []string{"demostrar", "pila"},
+	},
+	{
+		ID: "e312", Tipo: Escenario, Nombre: "Con ondear lanzo gratis otra carta con el mismo nombre. ¿Su ondear también se dispara?",
+		Secciones: []Seccion{
+			solucion("**Sí**: la has lanzado, así que su ondear se dispara."),
+			porQue("Ondear se dispara al lanzar el hechizo (702.60a), y las cartas que lanzas con él también se lanzan."),
+		},
+		Relacionadas: []string{"ondear"},
+	},
+	{
+		ID: "e313", Tipo: Escenario, Nombre: "Se resuelve mi hechizo épico. ¿Puedo seguir jugando tierras y activando habilidades?",
+		Secciones: []Seccion{
+			solucion("**Sí**: épico solo te impide lanzar hechizos."),
+			porQue("Épico prohíbe lanzar hechizos el resto de la partida (702.50a, 702.50b), y jugar una tierra no es lanzar (701.18a)."),
+		},
+		Relacionadas: []string{"epico"},
+	},
+	{
+		ID: "e314", Tipo: Escenario, Nombre: "En una partida de Commander a cuatro uno de mis rivales ya ha perdido. ¿Cuánto me rebaja audacia? ¿Cambia el valor de maná?",
+		Secciones: []Seccion{
+			solucion("Te rebaja **{2}**, porque quedan dos oponentes. Su valor de maná no cambia."),
+			porQue("Audacia cuesta {1} menos por cada oponente (702.125a), sin contar los que han dejado la partida (702.125b), y las rebajas no cambian el valor de maná (ruling oficial)."),
+		},
+		Relacionadas: []string{"audacia", "partida-multijugador"},
+	},
+	{
+		ID: "e315", Tipo: Escenario, Nombre: "Este turno han muerto dos fichas del rival y una criatura mía. ¿Cuántas copias da tormenta sepulcral?",
+		Secciones: []Seccion{
+			solucion("**3**: cuentan todos los permanentes, de cualquier jugador, también las fichas."),
+			porQue("Tormenta sepulcral copia por cada permanente que fue a un cementerio desde el campo de batalla este turno (702.69a), sin importar de quién o si era una ficha (ruling oficial)."),
+		},
+		Relacionadas: []string{"tormenta-sepulcral"},
+	},
+	{
+		ID: "e316", Tipo: Escenario, Nombre: "Mi criatura sale de fase mientras ataca. ¿Sigue en el combate? ¿Conserva sus contadores?",
+		Secciones: []Seccion{
+			solucion("Sale del combate, pero conserva sus contadores y vuelve con ellos."),
+			porQue("Un permanente que sale de fase sale del combate (702.26b), y no cambia de zona, así que no pierde sus contadores (702.26d)."),
+		},
+		Relacionadas: []string{"salir-de-fase"},
+	},
+	{
+		ID: "e317", Tipo: Escenario, Nombre: "¿Puede mi criatura con caballería bloquear a una criatura normal?",
+		Secciones: []Seccion{
+			solucion("**Sí**: caballería solo limita quién puede bloquearla a ella."),
+			porQue("Una criatura con caballería solo puede ser bloqueada por criaturas con caballería, pero puede bloquear a cualquiera (702.31b)."),
+		},
+		Relacionadas: []string{"caballeria", "se-desvanece"},
+	},
+	{
+		ID: "e318", Tipo: Escenario, Nombre: "Solo ataqué a un planeswalker de un rival. ¿Cuenta para «al frente de batalla»?",
+		Secciones: []Seccion{
+			solucion("**No**: hay que haber atacado al jugador."),
+			porQue("Al frente de batalla no tiene reglas propias (207.2c), y según los rulings no cuenta a un oponente si solo atacaste a sus planeswalkers o a las batallas que protegía (ruling oficial)."),
+		},
+		Relacionadas: []string{"al-frente-de-batalla"},
+	},
+	{
+		ID: "e319", Tipo: Escenario, Nombre: "Robo mi primera carta del turno y después juego un permanente con descubrimientos. ¿Se dispara si robo otra?",
+		Secciones: []Seccion{
+			solucion("**Sí**: basta con controlarlo cuando robas la segunda carta."),
+			porQue("Descubrimientos no tiene reglas propias (207.2c), y según los rulings no hace falta haberlo controlado al robar la primera (ruling oficial)."),
+		},
+		Relacionadas: []string{"descubrimientos"},
+	},
+	{
+		ID: "e320", Tipo: Escenario, Nombre: "En un concilio secreto, ¿puedo decir que voy a votar una cosa y luego votar otra?",
+		Secciones: []Seccion{
+			solucion("**Sí**: antes de mostrar los votos se puede anunciar lo que se quiera, también mentir."),
+			porQue("Concilio secreto no tiene reglas propias (207.2c), y según los rulings, antes de mostrar los votos se puede anunciar lo que vas a votar e incluso mentir; lo que no se puede es enseñar lo que has apuntado hasta que se muestran todos a la vez (ruling oficial)."),
+		},
+		Relacionadas: []string{"concilio-secreto", "votar"},
+	},
+	{
+		ID: "e321", Tipo: Escenario, Nombre: "En multijugador pierde el jugador que me había robado una criatura. ¿La recupero?",
+		Secciones: []Seccion{
+			solucion("**Sí**: el efecto que le daba el control termina y la criatura vuelve a ti."),
+			porQue("Cuando un jugador deja la partida terminan los efectos que le daban el control de objetos (800.4a)."),
+		},
+		Relacionadas: []string{"abandonar-la-partida", "partida-multijugador"},
+	},
+	{
+		ID: "e322", Tipo: Escenario, Nombre: "En multijugador pierde un jugador que tiene un hechizo suyo en la pila. ¿Se resuelve?",
+		Secciones: []Seccion{
+			solucion("**No**: todo lo que es suyo deja la partida, también ese hechizo."),
+			porQue("Cuando un jugador deja la partida, todo lo que es suyo la deja también; sus habilidades en la pila dejan de existir, y lo que controlara sin ser suyo, como un hechizo de otro jugador que lanzó él, se exilia (800.4a)."),
+		},
+		Relacionadas: []string{"abandonar-la-partida", "pila"},
+	},
+	{
+		ID: "e323", Tipo: Escenario, Nombre: "Al comienzo de mi mantenimiento se disparan a la vez una habilidad mía y una del rival. ¿Cuál se resuelve primero?",
+		Secciones: []Seccion{
+			solucion("**La del rival**: tú pones la tuya en la pila primero y él pone la suya encima."),
+			porQue("Las habilidades disparadas se ponen en la pila por orden de turno, empezando por el jugador activo (603.3b, 101.4), y la pila resuelve primero lo último que se puso (405.5)."),
+		},
+		Relacionadas: []string{"pila"},
+	},
+	{
+		ID: "e324", Tipo: Escenario, Nombre: "Mi comandante tiene destello. ¿Puedo lanzarlo desde la zona de mando en el turno del rival? ¿Pago el impuesto?",
+		Secciones: []Seccion{
+			solucion("**Sí** a las dos."),
+			porQue("Puedes lanzar tu comandante desde la zona de mando pagando {2} más por cada vez anterior (903.8), y destello te deja lanzarlo cuando podrías lanzar un instantáneo (702.8a)."),
+		},
+		Relacionadas: []string{"comandante", "impuesto-de-comandante", "destello"},
+	},
+	{
+		ID: "e325", Tipo: Escenario, Nombre: "Controlo el comandante de un rival y ataco con él a otro jugador. ¿Su daño cuenta como daño de comandante? Si muere, ¿puedo lanzarlo yo desde la zona de mando?",
+		Secciones: []Seccion{
+			solucion("Su daño **sí** cuenta como daño de comandante. Pero **no** puedes lanzarlo desde la zona de mando: solo su propietario."),
+			porQue("Ser comandante es un atributo de la propia carta, no del objeto, así que lo sigue siendo la controle quien la controle (903.3), y lo que cuenta es el daño de combate de un mismo comandante (903.10a). Desde la zona de mando solo lo lanza su propietario (903.8)."),
+		},
+		Relacionadas: []string{"comandante", "dano-de-comandante"},
 	},
 }

@@ -108,6 +108,7 @@ func TestPlantillaReglamento(t *testing.T) {
 		`id="empalmar"`, `id="estirpe"`, `class="ms ms-2g ms-cost"`, `<span class="rg-etq">E276</span>`,
 		`id="fraccion-de-segundo"`, `id="se-desvanece"`, `<span class="rg-etq">E294</span>`,
 		// Modo «Cartas»: conmutador, panel, módulo y los dos mapas en JSON (como objetos, no texto)
+		`id="parkour"`, `id="salir-de-fase"`, `<span class="rg-etq">E325</span>`,
 		`data-modo="cartas"`, `id="rg-cartas"`, `/static/js/cartas.js?v=`,
 		`var CLAVES = {"`, `"miracle":{"id":"milagro","nombre":"Milagro"}`, `var SIMBOLOS = {"`,
 	} {

@@ -433,6 +433,15 @@ func TestBuscadorBilingue(t *testing.T) {
 		"graft": "injertar", "flanking": "flanquea", "vanishing": "desmaterializarse", "shadow": "se-desvanece",
 		"haunt": "acechar", "amplify": "amplificar", "replicate": "reproducir", "provoke": "provocar",
 		"recover": "recobrar", "forecast": "presagiar", "hellbent": "temerario", "radiance": "irradiar",
+		// Tanda 13: acciones básicas, mecánicas antiguas y raras
+		"cast": "lanzar", "play": "jugar", "activate": "activar", "discard": "descartar", "reveal": "mostrar",
+		"shuffle": "barajar", "untap": "girar-y-enderezar", "attach": "anexar", "exchange": "intercambiar",
+		"fateseal": "predestinar", "triple": "triplicar", "squad": "escuadra", "rampage": "impetu",
+		"ravenous": "voracidad", "freerunning": "parkour", "offering": "ofrenda", "demonstrate": "demostrar",
+		"ripple": "ondear", "epic": "epico", "undaunted": "audacia", "gravestorm": "tormenta-sepulcral",
+		"fortify": "fortificar", "horsemanship": "caballeria", "phasing": "salir-de-fase", "phase out": "salir-de-fase",
+		"grandeur": "grandeza", "sweep": "recolectar", "secret council": "concilio-secreto",
+		"will of the planeswalkers": "voluntad-de-los-planeswalkers", "battlefront": "al-frente-de-batalla", "seek out": "descubrimientos",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {
@@ -870,5 +879,30 @@ func TestPalabrasClave(t *testing.T) {
 	if !strings.Contains(string(p.ClavesJSON), `"miracle":{"id":"milagro","nombre":"Milagro"}`) ||
 		!strings.Contains(string(p.SimbolosJSON), `"T":["ms-tap","girar"]`) {
 		t.Error("la página no lleva los mapas de palabras clave y símbolos en JSON")
+	}
+}
+
+func TestMecanicasTanda13(t *testing.T) {
+	m := porID()
+	quiero := map[Tipo][]string{
+		Accion: {"activar", "anexar", "lanzar", "jugar", "descartar", "intercambiar", "mostrar", "barajar",
+			"girar-y-enderezar", "predestinar", "triplicar"},
+		Habilidad: {"escuadra", "impetu", "voracidad", "parkour", "ofrenda", "demostrar", "ondear", "epico",
+			"audacia", "tormenta-sepulcral", "fortificar", "caballeria"},
+		PalabraHabilidad: {"grandeza", "recolectar", "concilio-secreto", "voluntad-de-los-planeswalkers",
+			"al-frente-de-batalla", "descubrimientos"},
+		Concepto: {"salir-de-fase"},
+	}
+	for tipo, ids := range quiero {
+		for _, id := range ids {
+			if e, ok := m[id]; !ok || e.Tipo != tipo {
+				t.Errorf("falta %q (%s)", id, tipo)
+			}
+		}
+	}
+	for i := 295; i <= 325; i++ {
+		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
+			t.Errorf("falta el escenario E%d", i)
+		}
 	}
 }

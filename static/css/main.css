@@ -918,6 +918,14 @@ textarea.form-input { height: auto; min-height: 80px; resize: vertical; line-hei
 
 .admin-table tr:last-child td { border-bottom: none; }
 .admin-table tr:hover td { background: var(--bg-surface); }
+/* Sesiones del panel: en el móvil, sin la columna de colección y con el botón solo con el
+   lápiz, para que «Resultados» y «Ver sesión» quepan sin cortarse */
+.admin-sesiones-botones { display: flex; gap: 6px; justify-content: flex-end; }
+.admin-sesiones td:last-child { white-space: nowrap; }
+@media (max-width: 600px) {
+  .admin-sesiones .col-coleccion { display: none; }
+  .admin-sesiones .btn-texto { display: none; }
+}
 
 /* === FORMULARIO DE RESULTADOS === */
 .resultado-form-card {

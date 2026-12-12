@@ -253,17 +253,17 @@
       {{if not .Sesiones}}
       <div class="empty-state" style="padding:2rem"><p>Sin sesiones en esta temporada</p></div>
       {{else}}
-      <table class="admin-table">
-        <thead><tr><th>Fecha</th><th>Descripción</th><th>Colección</th><th></th></tr></thead>
+      <table class="admin-table admin-sesiones">
+        <thead><tr><th>Fecha</th><th>Descripción</th><th class="col-coleccion">Colección</th><th></th></tr></thead>
         <tbody>
           {{range .Sesiones}}
           <tr>
             <td style="white-space:nowrap">{{formatFechaCorta .Fecha}}</td>
             <td>{{if .Descripcion}}{{.Descripcion}}{{else}}<span class="text-muted">Sin descripción</span>{{end}}</td>
-            <td>{{if .Coleccion}}{{with coleccion .Coleccion}}<span title="{{.Etiqueta}}">{{if .Codigo}}{{.Codigo}}{{else}}{{.Etiqueta}}{{end}}</span>{{end}}{{else}}<span class="text-muted">—</span>{{end}}</td>
+            <td class="col-coleccion">{{if .Coleccion}}{{with coleccion .Coleccion}}<span title="{{.Etiqueta}}">{{if .Codigo}}{{.Codigo}}{{else}}{{.Etiqueta}}{{end}}</span>{{end}}{{else}}<span class="text-muted">—</span>{{end}}</td>
             <td>
-              <div style="display:flex;gap:6px">
-                <a href="/admin/sesion/{{.ID}}/resultados" class="btn btn-secondary btn-sm">✏ Resultados</a>
+              <div class="admin-sesiones-botones">
+                <a href="/admin/sesion/{{.ID}}/resultados" class="btn btn-secondary btn-sm" title="Resultados">✏<span class="btn-texto"> Resultados</span></a>
                 <a href="/sesion/{{.ID}}" class="btn btn-secondary btn-sm" title="Ver sesión" style="padding:5px 8px">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block">
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>

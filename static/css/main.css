@@ -1768,15 +1768,12 @@ a.vidas-panel-accion { text-decoration: none; white-space: nowrap; }
   pointer-events: none;
 }
 .cmd[data-n="4"] .cmd-total { font-size: clamp(52px, 19vmin, 150px); }
-/* El nombre va en el lado del panel que da a la barra central; los contadores, en el otro */
+/* Nombre y contadores van en el lado del panel que da a la barra central: el borde de la
+   pantalla puede quedar tapado por la barra del navegador o del sistema (como en /vidas) */
 .cmd-nombre {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  max-width: 90%;
-  padding: 4px 12px;
+  max-width: 100%;
+  height: 34px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 0.5px solid var(--border);
   background: rgba(0,0,0,0.25);
@@ -1787,12 +1784,13 @@ a.vidas-panel-accion { text-decoration: none; white-space: nowrap; }
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
+  pointer-events: auto;
 }
 .cmd-fuera {
   position: absolute;
   left: 0;
   right: 0;
-  top: 46px;
+  bottom: 22%;
   text-align: center;
   font-size: 13px;
   font-weight: 600;
@@ -1803,7 +1801,7 @@ a.vidas-panel-accion { text-decoration: none; white-space: nowrap; }
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 10px;
+  top: 10px;
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
@@ -1859,7 +1857,7 @@ button.cmd-chip { cursor: pointer; }
 .cmd[data-n="4"] .cmd-hoja-fila { gap: 4px; font-size: 13px; }
 .cmd[data-n="4"] .cmd-hoja .vidas-mini { width: 30px; height: 30px; font-size: 16px; }
 .cmd[data-n="4"] .cmd-hoja-valor { min-width: 24px; font-size: 16px; }
-.cmd-jugador .vidas-delta { bottom: 58px; }
+.cmd-jugador .vidas-delta { bottom: 10%; }
 
 /* Cabeceras abreviadas en móvil (el ranking tiene 6 columnas visibles con el Elo) */
 .txt-corto { display: none; }

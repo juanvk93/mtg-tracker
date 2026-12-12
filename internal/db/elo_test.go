@@ -3,6 +3,7 @@ package db
 import (
 	"math"
 	"testing"
+	"time"
 )
 
 func cerca(a, b float64) bool { return math.Abs(a-b) < 0.01 }
@@ -101,5 +102,29 @@ func TestEloPorSesionCoincideConCalcularElo(t *testing.T) {
 		if inicio[2][id] != r {
 			t.Errorf("la sesión vacía cambió el rating del jugador %d: %v → %v", id, r, inicio[2][id])
 		}
+	}
+}
+
+func TestSerieEloJugador(t *testing.T) {
+	d1 := time.Date(2026, 1, 10, 0, 0, 0, 0, time.UTC)
+	d2 := d1.AddDate(0, 1, 0)
+	d3 := d2.AddDate(0, 1, 0)
+	sesiones := []sesionEloJugador{{ID: 1, Fecha: d1, Jugo: true}, {ID: 2, Fecha: d2, Jugo: false}, {ID: 3, Fecha: d3, Jugo: true}}
+	partidas := []partidaElo{{SesionID: 1, Ganador: 1, Perdedor: 2}, {SesionID: 2, Ganador: 2, Perdedor: 3}, {SesionID: 3, Ganador: 2, Perdedor: 1}}
+
+	serie := serieEloJugador(1, sesiones, partidas)
+	if len(serie) != 2 || serie[0].SesionID != 1 || serie[1].SesionID != 3 {
+		t.Fatalf("debe tener un punto por draft jugado (1 y 3): %+v", serie)
+	}
+	if math.Abs(serie[0].Elo-1516) > 0.01 {
+		t.Errorf("tras ganar su primera partida debe tener 1516: %v", serie[0].Elo)
+	}
+	final := calcularElo(partidas)[1].Rating
+	if math.Abs(serie[1].Elo-final) > 1e-9 {
+		t.Errorf("el último punto (%v) debe ser el Elo del ranking (%v)", serie[1].Elo, final)
+	}
+	// Un draft jugado sin partidas repite el Elo que tenía; si nunca jugó una partida, 1500
+	if s := serieEloJugador(9, []sesionEloJugador{{ID: 1, Fecha: d1, Jugo: true}}, partidas); len(s) != 1 || s[0].Elo != EloInicial {
+		t.Errorf("sin partidas debe quedarse en %v: %+v", EloInicial, s)
 	}
 }

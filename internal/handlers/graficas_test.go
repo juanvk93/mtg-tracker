@@ -78,3 +78,26 @@ func TestGraficaWinRateEmpiezaEnLaPrimeraPartida(t *testing.T) {
 		}
 	}
 }
+
+func TestConstruirGraficaElo(t *testing.T) {
+	if g := construirGraficaElo(nil); !g.Vacia {
+		t.Error("sin drafts la gráfica debe estar vacía")
+	}
+	d := time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC)
+	g := construirGraficaElo([]db.PuntoElo{{SesionID: 1, Fecha: d, Elo: 1530.4}, {SesionID: 2, Fecha: d.AddDate(0, 1, 0), Elo: 1488}})
+	if g.Vacia || len(g.Puntos) != 3 || g.EjeX[0].Texto != "Inicio" || g.EjeX[1].Texto != "01/03" {
+		t.Fatalf("debe empezar en «Inicio» y tener un punto por draft: %+v", g)
+	}
+	if g.Final != 1488 || g.Delta != -12 {
+		t.Errorf("final %d delta %d, quiero 1488 y -12", g.Final, g.Delta)
+	}
+	// La línea de 1500 cae dentro del área de dibujo, y el primer punto está sobre ella
+	if g.Y1500 <= 0 || g.Y1500 >= g.Alto || g.Puntos[0].Y != g.Y1500 {
+		t.Errorf("la referencia de 1500 (%v) debe estar dentro y coincidir con el inicio (%v)", g.Y1500, g.Puntos[0].Y)
+	}
+	// Una variación de pocos puntos no debe ocupar toda la altura: rango mínimo de 50
+	p := construirGraficaElo([]db.PuntoElo{{SesionID: 1, Fecha: d, Elo: 1502}})
+	if p.EjeY[1].Texto == p.EjeY[0].Texto || p.Puntos[1].Y < 20 {
+		t.Errorf("el rango debe ser de al menos 50: %+v", p.EjeY)
+	}
+}

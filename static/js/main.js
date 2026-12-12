@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initVaciarSesion();
   initNavMenu();
   initProximoDraft();
+  // Gráficas que se desplazan de lado en el móvil y cuyo final es lo importante (Elo del perfil)
+  document.querySelectorAll('.chart-al-final').forEach(c => { c.scrollLeft = c.scrollWidth; });
 
   // Checkboxes personalizados (colores maná y rivales)
   document.querySelectorAll('.mana-checkbox, .checkbox-label').forEach(label => {

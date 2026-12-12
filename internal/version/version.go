@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.42.0"
+const Version = "1.43.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,14 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.43.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Perfil: gráfica con la evolución del Elo draft a draft, con la línea de 1500 como referencia; en el móvil se abre mostrando el último draft",
+				"Perfil: tabla «Contra cada rival» con las victorias, derrotas y win rate frente a cada rival activo",
+			},
+		},
 		{
 			Version: "1.42.0",
 			Fecha:   "2026-12-12",

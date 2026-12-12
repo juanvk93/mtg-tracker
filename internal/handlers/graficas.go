@@ -4,6 +4,7 @@ package handlers
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 
@@ -242,4 +243,81 @@ func gridValores(maxY int) []int {
 // redondea deja un decimal para no ensuciar el SVG con floats largos.
 func redondea(f float64) float64 {
 	return float64(int(f*10)) / 10
+}
+
+// PuntoEloSVG es un punto de la gráfica de Elo con su texto de ayuda (fecha y Elo).
+type PuntoEloSVG struct {
+	X, Y   float64
+	Titulo string
+}
+
+// GraficaElo es la geometría de la evolución del Elo de un jugador en su perfil.
+type GraficaElo struct {
+	Ancho, Alto    float64
+	Puntos         []PuntoEloSVG
+	PuntosStr      string
+	EjeX, EjeY     []EtiquetaEje
+	Y1500          float64 // altura de la línea de referencia (el Elo con el que empieza todo el mundo)
+	PlotX0, PlotX1 float64
+	Final, Delta   int // Elo actual y cuánto ha ganado o perdido desde 1500
+	Vacia          bool
+}
+
+// construirGraficaElo dibuja el Elo del jugador tras cada draft que jugó, empezando en
+// un punto «Inicio» con el Elo inicial. La escala siempre incluye 1500.
+func construirGraficaElo(puntos []db.PuntoElo) GraficaElo {
+	g := GraficaElo{Ancho: 680, Alto: 220}
+	if len(puntos) == 0 {
+		g.Vacia = true
+		return g
+	}
+	padLeft, padRight, padTop, padBottom := 44.0, 26.0, 14.0, 30.0
+
+	valores := []float64{db.EloInicial}
+	for _, p := range puntos {
+		valores = append(valores, p.Elo)
+	}
+	lo, hi := db.EloInicial, db.EloInicial
+	for _, v := range valores {
+		lo = math.Min(lo, v)
+		hi = math.Max(hi, v)
+	}
+	// Márgenes en múltiplos de 25 y un rango mínimo de 50 para que una variación pequeña no parezca enorme
+	lo = math.Floor((lo-5)/25) * 25
+	hi = math.Ceil((hi+5)/25) * 25
+	if hi-lo < 50 {
+		medio := (hi + lo) / 2
+		lo, hi = math.Floor((medio-25)/25)*25, math.Ceil((medio+25)/25)*25
+	}
+
+	n := len(valores)
+	plotW := g.Ancho - padLeft - padRight
+	plotH := g.Alto - padTop - padBottom
+	xDe := func(i int) float64 { return padLeft + float64(i)*plotW/float64(n-1) }
+	yDe := func(v float64) float64 { return padTop + plotH - (v-lo)/(hi-lo)*plotH }
+
+	var b strings.Builder
+	for i, v := range valores {
+		x, y := redondea(xDe(i)), redondea(yDe(v))
+		etiqueta, titulo := "Inicio", fmt.Sprintf("Inicio de la temporada · %d", int(math.Round(v)))
+		if i > 0 {
+			etiqueta = puntos[i-1].Fecha.Format("02/01")
+			titulo = fmt.Sprintf("%s · %d", puntos[i-1].Fecha.Format("02/01/2006"), int(math.Round(v)))
+		}
+		g.Puntos = append(g.Puntos, PuntoEloSVG{X: x, Y: y, Titulo: titulo})
+		if i > 0 {
+			b.WriteByte(' ')
+		}
+		fmt.Fprintf(&b, "%g,%g", x, y)
+		g.EjeX = append(g.EjeX, EtiquetaEje{X: x, Y: g.Alto - padBottom + 14, Texto: etiqueta})
+	}
+	g.PuntosStr = b.String()
+	for _, v := range []float64{lo, hi} {
+		g.EjeY = append(g.EjeY, EtiquetaEje{X: padLeft, Y: redondea(yDe(v)), Texto: strconv.Itoa(int(v))})
+	}
+	g.Y1500 = redondea(yDe(db.EloInicial))
+	g.PlotX0, g.PlotX1 = padLeft, g.Ancho-padRight
+	g.Final = int(math.Round(valores[n-1]))
+	g.Delta = g.Final - int(db.EloInicial)
+	return g
 }

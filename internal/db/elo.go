@@ -4,6 +4,7 @@ package db
 import (
 	"database/sql"
 	"math"
+	"time"
 )
 
 const (
@@ -102,6 +103,85 @@ func eloPorSesion(partidasPorSesion [][]partidaElo, ids []int) (inicio []map[int
 // ObtenerElo calcula el Elo de todos los jugadores con partidas en la temporada.
 // Quien no tiene partidas no aparece en el mapa (su rating es EloInicial).
 func ObtenerElo(db *sql.DB, temporadaID int) (map[int]ResultadoElo, error) {
+	partidas, err := partidasTemporada(db, temporadaID)
+	if err != nil {
+		return nil, err
+	}
+	return calcularElo(partidas), nil
+}
+
+// PuntoElo es el Elo de un jugador al terminar un draft en el que jugó.
+type PuntoElo struct {
+	SesionID int
+	Fecha    time.Time
+	Elo      float64
+}
+
+// sesionEloJugador es una sesión de la temporada y si el jugador la jugó.
+type sesionEloJugador struct {
+	ID    int
+	Fecha time.Time
+	Jugo  bool
+}
+
+// serieEloJugador recorre las sesiones en orden cronológico aplicando el Elo de todos
+// (igual que calcularElo) y devuelve el rating del jugador al terminar cada sesión que
+// jugó. Si no tuvo partidas en una sesión que jugó, repite el rating que tenía.
+func serieEloJugador(jugadorID int, sesiones []sesionEloJugador, partidas []partidaElo) []PuntoElo {
+	porSesion := map[int][]partidaElo{}
+	for _, p := range partidas {
+		porSesion[p.SesionID] = append(porSesion[p.SesionID], p)
+	}
+	rating := map[int]float64{}
+	var serie []PuntoElo
+	for _, s := range sesiones {
+		aplicarSesionElo(rating, porSesion[s.ID])
+		if !s.Jugo {
+			continue
+		}
+		r, ok := rating[jugadorID]
+		if !ok {
+			r = EloInicial
+		}
+		serie = append(serie, PuntoElo{SesionID: s.ID, Fecha: s.Fecha, Elo: r})
+	}
+	return serie
+}
+
+// ObtenerEvolucionEloJugador devuelve el Elo del jugador tras cada draft que jugó en la
+// temporada (vacío si no jugó ninguno).
+func ObtenerEvolucionEloJugador(db *sql.DB, jugadorID, temporadaID int) ([]PuntoElo, error) {
+	rows, err := db.Query(`
+		SELECT s.id, s.fecha,
+		       EXISTS (SELECT 1 FROM resultados r WHERE r.sesion_id = s.id AND r.jugador_id = $1)
+		FROM sesiones s
+		WHERE s.temporada_id = $2
+		ORDER BY s.fecha ASC, s.id ASC`, jugadorID, temporadaID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var sesiones []sesionEloJugador
+	for rows.Next() {
+		var s sesionEloJugador
+		if err := rows.Scan(&s.ID, &s.Fecha, &s.Jugo); err != nil {
+			return nil, err
+		}
+		sesiones = append(sesiones, s)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	partidas, err := partidasTemporada(db, temporadaID)
+	if err != nil {
+		return nil, err
+	}
+	return serieEloJugador(jugadorID, sesiones, partidas), nil
+}
+
+// partidasTemporada carga todas las victorias de la temporada como partidas, agrupadas
+// por sesión y en orden cronológico (con desempate determinista).
+func partidasTemporada(db *sql.DB, temporadaID int) ([]partidaElo, error) {
 	rows, err := db.Query(`
 		SELECT s.id, r.jugador_id, v.rival_id
 		FROM victorias v
@@ -125,5 +205,5 @@ func ObtenerElo(db *sql.DB, temporadaID int) (map[int]ResultadoElo, error) {
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	return calcularElo(partidas), nil
+	return partidas, nil
 }

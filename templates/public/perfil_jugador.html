@@ -143,6 +143,55 @@
   </div>
 </div>
 
+<!-- Evolución del Elo: su Elo tras cada draft que jugó, con la referencia de 1500 -->
+{{with .GraficaElo}}{{if not .Vacia}}
+<section class="mb-4">
+  <div class="section-title">Evolución del Elo</div>
+  <div class="card">
+    <div class="elo-resumen"><strong>{{.Final}}</strong> {{if gt .Delta 0}}<span class="vs-win">+{{.Delta}}</span>{{else if lt .Delta 0}}<span class="vs-loss">{{.Delta}}</span>{{else}}<span>±0</span>{{end}} <span class="elo-resumen-nota">desde el inicio de la temporada (1500)</span></div>
+    <div class="chart-al-final" style="overflow-x:auto">
+      <svg class="chart-svg" viewBox="0 0 {{.Ancho}} {{.Alto}}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Evolución del Elo por draft">
+        {{$g := .}}
+        {{range .EjeY}}
+        <line x1="{{$g.PlotX0}}" y1="{{.Y}}" x2="{{$g.PlotX1}}" y2="{{.Y}}" class="chart-grid"/>
+        <text x="{{$g.PlotX0}}" y="{{.Y}}" dx="-6" dy="3" class="chart-axis" text-anchor="end">{{.Texto}}</text>
+        {{end}}
+        <line x1="{{.PlotX0}}" y1="{{.Y1500}}" x2="{{.PlotX1}}" y2="{{.Y1500}}" class="chart-ref"/>
+        <text x="{{.PlotX0}}" y="{{.Y1500}}" dx="-6" dy="3" class="chart-axis" text-anchor="end">1500</text>
+        {{range .EjeX}}
+        <text x="{{.X}}" y="{{.Y}}" class="chart-axis" text-anchor="middle">{{.Texto}}</text>
+        {{end}}
+        <polyline points="{{.PuntosStr}}" fill="none" stroke="{{$.Jugador.Color}}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        {{range .Puntos}}
+        <circle cx="{{.X}}" cy="{{.Y}}" r="3" fill="{{$.Jugador.Color}}"><title>{{.Titulo}}</title></circle>
+        {{end}}
+      </svg>
+    </div>
+  </div>
+</section>
+{{end}}{{end}}
+
+<!-- Rivales: lo que ha hecho contra cada rival activo -->
+{{if .Stats.Rivales}}
+<section class="mb-4">
+  <div class="section-title">Contra cada rival</div>
+  <div class="card" style="padding:0;overflow-x:auto">
+    <table class="ranking-table rivales-tabla">
+      <thead><tr><th>Rival</th><th>V–D</th><th>Win rate</th></tr></thead>
+      <tbody>
+        {{range .Stats.Rivales}}
+        <tr data-href="/jugador/{{.Rival.ID}}?temporada={{$.Temporada.ID}}">
+          <td><a href="/jugador/{{.Rival.ID}}?temporada={{$.Temporada.ID}}" class="rivales-nombre"><span class="rivales-av">{{renderAvatar .Rival.Avatar}}</span>{{.Rival.Nombre}}</a></td>
+          <td><span class="vs-win">{{.Victorias}}</span>–<span class="vs-loss">{{.Derrotas}}</span></td>
+          <td><span class="win-rate {{if ge .WinRate 60.0}}alta{{else if ge .WinRate 40.0}}media{{else}}baja{{end}}">{{formatPct .WinRate}}</span></td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}
+
 <!-- Vitrina de logros de la temporada -->
 {{with .Vitrina}}
 <section class="mb-4">

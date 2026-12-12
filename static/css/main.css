@@ -678,6 +678,16 @@ body {
 .vs-loss { color: #a0391a; }
 /* Win rate y racha en las tarjetas del perfil: número grande con color, como el resto */
 .stat-value .stat-sub { font-size: 1rem; color: var(--text-faint); }
+/* Perfil: evolución del Elo y tabla de rivales */
+.elo-resumen { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+.elo-resumen strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--text); margin-right: 4px; }
+.elo-resumen .vs-win, .elo-resumen .vs-loss { font-weight: 600; }
+.elo-resumen-nota { font-size: 12px; color: var(--text-faint); }
+.chart-ref { stroke: var(--text-faint); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.7; }
+.rivales-tabla td, .rivales-tabla th { white-space: nowrap; }
+.rivales-tabla td:not(:first-child), .rivales-tabla th:not(:first-child) { text-align: right; }
+.rivales-nombre { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 500; }
+.rivales-av { font-size: 15px; }
 
 .resultado-row {
   display: flex;

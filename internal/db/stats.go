@@ -396,6 +396,32 @@ func ObtenerDistribucionColoresGrupo(db *sql.DB, temporadaID int) ([]models.Dist
 //
 // Devuelve (nil, nil) si no hay rivales con suficientes partidas.
 func ObtenerVerdugoYVictima(db *sql.DB, jugadorID, temporadaID int) (*models.RivalConWinRate, *models.RivalConWinRate, error) {
+	rivales, err := ObtenerRivalesJugador(db, jugadorID, temporadaID)
+	if err != nil {
+		return nil, nil, err
+	}
+	verdugo, victima := verdugoYVictimaDe(rivales)
+	return verdugo, victima, nil
+}
+
+// minPartidasVerdugo es el mínimo de partidas contra un rival para ser verdugo o víctima
+const minPartidasVerdugo = 2
+
+// verdugoYVictimaDe elige verdugo y víctima entre los rivales con un mínimo de partidas.
+func verdugoYVictimaDe(rivales []models.RivalConWinRate) (*models.RivalConWinRate, *models.RivalConWinRate) {
+	var candidatos []models.RivalConWinRate
+	for _, r := range rivales {
+		if r.Partidas >= minPartidasVerdugo {
+			candidatos = append(candidatos, r)
+		}
+	}
+	return elegirVerdugoYVictima(candidatos)
+}
+
+// ObtenerRivalesJugador devuelve, para cada rival ACTIVO contra el que el jugador ha
+// jugado en la temporada, sus victorias, derrotas y win rate. Orden: más partidas,
+// luego mejor win rate y luego el nombre (determinista).
+func ObtenerRivalesJugador(db *sql.DB, jugadorID, temporadaID int) ([]models.RivalConWinRate, error) {
 	rivales := make(map[int]*models.RivalConWinRate)
 
 	// Victorias del jugador sobre cada rival y derrotas (victorias de cada rival sobre él)
@@ -424,7 +450,7 @@ func ObtenerVerdugoYVictima(db *sql.DB, jugadorID, temporadaID int) (*models.Riv
 		JOIN sesiones s ON s.id = r.sesion_id
 		WHERE r.jugador_id = $1 AND s.temporada_id = $2
 		GROUP BY v.rival_id`, func(r *models.RivalConWinRate, n int) { r.Victorias = n }); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	if err := contar(`
 		SELECT r.jugador_id, COUNT(*)
@@ -433,38 +459,52 @@ func ObtenerVerdugoYVictima(db *sql.DB, jugadorID, temporadaID int) (*models.Riv
 		JOIN sesiones s ON s.id = r.sesion_id
 		WHERE v.rival_id = $1 AND s.temporada_id = $2
 		GROUP BY r.jugador_id`, func(r *models.RivalConWinRate, n int) { r.Derrotas = n }); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
 	if len(rivales) == 0 {
-		return nil, nil, nil
+		return nil, nil
 	}
 
 	// Cargar todos los jugadores UNA vez para resolver nombres (antes era 1 consulta por rival)
 	todos, err := ObtenerJugadores(db)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	mapaJugadores := make(map[int]models.Jugador, len(todos))
 	for _, j := range todos {
 		mapaJugadores[j.ID] = j
 	}
 
-	// Candidatos: rivales activos con un mínimo de partidas
-	const minPartidas = 2
-	var candidatos []models.RivalConWinRate
+	var lista []models.RivalConWinRate
 	for rid, rf := range rivales {
 		rf.Partidas = rf.Victorias + rf.Derrotas
 		rival, ok := mapaJugadores[rid]
-		if rf.Partidas < minPartidas || !ok || !rival.Activo {
-			continue // los jugadores inactivos no aparecen como verdugo/víctima
+		if rf.Partidas == 0 || !ok || !rival.Activo {
+			continue // los jugadores inactivos no salen como rivales (decisión del usuario)
 		}
 		rf.WinRate = float64(rf.Victorias) / float64(rf.Partidas) * 100
 		rf.Rival = rival
-		candidatos = append(candidatos, *rf)
+		lista = append(lista, *rf)
 	}
-	verdugo, victima := elegirVerdugoYVictima(candidatos)
-	return verdugo, victima, nil
+	ordenarRivales(lista)
+	return lista, nil
+}
+
+// ordenarRivales: más partidas primero, luego mejor win rate y luego el nombre.
+func ordenarRivales(l []models.RivalConWinRate) {
+	sort.Slice(l, func(i, j int) bool {
+		if l[i].Partidas != l[j].Partidas {
+			return l[i].Partidas > l[j].Partidas
+		}
+		if l[i].WinRate != l[j].WinRate {
+			return l[i].WinRate > l[j].WinRate
+		}
+		if l[i].Rival.Nombre != l[j].Rival.Nombre {
+			return l[i].Rival.Nombre < l[j].Rival.Nombre
+		}
+		return l[i].Rival.ID < l[j].Rival.ID
+	})
 }
 
 // elegirVerdugoYVictima elige el rival con peor win rate (verdugo, "le da palos") y el
@@ -991,9 +1031,9 @@ func ObtenerEstadisticasCompletasJugador(db *sql.DB, jugador models.Jugador, tem
 	if m, err := ObtenerMejorSesionJugador(db, jugador.ID, temporadaID); sinError("mejor sesión", jugadorStatsID(jugador.ID), err) {
 		stats.MejorSesion = m
 	}
-	if v, vc, err := ObtenerVerdugoYVictima(db, jugador.ID, temporadaID); sinError("verdugo y víctima", jugadorStatsID(jugador.ID), err) {
-		stats.Verdugo = v
-		stats.Victima = vc
+	if rivales, err := ObtenerRivalesJugador(db, jugador.ID, temporadaID); sinError("rivales", jugadorStatsID(jugador.ID), err) {
+		stats.Rivales = rivales
+		stats.Verdugo, stats.Victima = verdugoYVictimaDe(rivales)
 	}
 	if r, err := ObtenerRachaRecordJugador(db, jugador.ID, temporadaID); sinError("racha récord", jugadorStatsID(jugador.ID), err) {
 		stats.RachaRecord = r

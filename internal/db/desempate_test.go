@@ -1,6 +1,7 @@
 package db
 
 import (
+	"strings"
 	"testing"
 
 	"mtg-tracker/internal/models"
@@ -45,5 +46,27 @@ func TestElegirVerdugoYVictima(t *testing.T) {
 	// Único rival al 75%: solo víctima
 	if v, w := elegirVerdugoYVictima([]models.RivalConWinRate{rival(5, "Eva", 3, 1)}); v != nil || w == nil {
 		t.Error("un único rival al que se gana debe salir solo como víctima")
+	}
+}
+
+func TestOrdenarRivalesYMinimoVerdugo(t *testing.T) {
+	rival := func(id int, nombre string, v, d int) models.RivalConWinRate {
+		return models.RivalConWinRate{Rival: models.Jugador{ID: id, Nombre: nombre}, Victorias: v, Derrotas: d,
+			Partidas: v + d, WinRate: float64(v) / float64(v+d) * 100}
+	}
+	l := []models.RivalConWinRate{rival(1, "Beto", 1, 0), rival(2, "Ana", 2, 1), rival(3, "Carla", 1, 2), rival(4, "Dani", 2, 1)}
+	ordenarRivales(l)
+	var nombres []string
+	for _, r := range l {
+		nombres = append(nombres, r.Rival.Nombre)
+	}
+	// 3 partidas primero (Ana y Dani 66,7 % por nombre, luego Carla 33,3 %), después Beto
+	if got := strings.Join(nombres, ","); got != "Ana,Dani,Carla,Beto" {
+		t.Errorf("orden %s", got)
+	}
+	// Beto (1 partida) no llega al mínimo para ser víctima aunque tenga el 100 %
+	verdugo, victima := verdugoYVictimaDe(l)
+	if verdugo == nil || verdugo.Rival.Nombre != "Carla" || victima == nil || victima.Rival.Nombre == "Beto" {
+		t.Errorf("verdugo %+v víctima %+v", verdugo, victima)
 	}
 }

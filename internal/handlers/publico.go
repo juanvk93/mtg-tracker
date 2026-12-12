@@ -341,6 +341,10 @@ func (a *AppHandlers) PerfilJugador(w http.ResponseWriter, r *http.Request) {
 
 	stats, _ := db.ObtenerEstadisticasCompletasJugador(a.DB, jugador, temporada.ID)
 	historial, _ := db.ObtenerHistorialJugador(a.DB, id, temporada.ID)
+	evolucionElo, err := db.ObtenerEvolucionEloJugador(a.DB, id, temporada.ID)
+	if err != nil {
+		log.Println("Error al obtener la evolución del Elo:", err)
+	}
 
 	// Fila del ranking (también para inactivos: sus cifras se ven igual) y posición,
 	// contada solo entre activos como en la vista de Ranking (0 = inactivo, sin puesto)
@@ -377,6 +381,7 @@ func (a *AppHandlers) PerfilJugador(w http.ResponseWriter, r *http.Request) {
 		"Temporadas":  temporadas,
 		"Stats":       stats,
 		"Historial":   historial,
+		"GraficaElo":  construirGraficaElo(evolucionElo),
 		"Fila":        fila,
 		"Posicion":    posicion,
 		"Vitrina":     vitrina,

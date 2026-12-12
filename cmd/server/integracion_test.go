@@ -154,7 +154,7 @@ func TestIntegracionPaginasPublicas(t *testing.T) {
 		{"/sesion/9999", 404, nil, nil},
 		{"/estadisticas", 200, []string{"Carrera por los títulos"}, nil},
 		{fmt.Sprintf("/estadisticas?j1=%d&j2=%d", idAna, idBeto), 200, nil, nil},
-		{fmt.Sprintf("/jugador/%d", idAna), 200, []string{"#1", `class="carta marco`, "Criatura legendaria"}, nil},
+		{fmt.Sprintf("/jugador/%d", idAna), 200, []string{"#1", `class="carta marco`, "Criatura legendaria", "Evolución del Elo", "Contra cada rival", `class="rivales-nombre"`}, nil},
 		{fmt.Sprintf("/jugador/%d", idDani), 200, []string{"fuera del ranking"}, []string{`class="carta marco`}},
 		{"/jugador/9999", 404, nil, nil},
 		{"/logros", 200, []string{"Rey de la mesa", "Las cartas de la temporada", "Provisional"}, nil},

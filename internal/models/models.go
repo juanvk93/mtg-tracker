@@ -158,6 +158,7 @@ type EstadisticasJugador struct {
 	RivalTop           *RivalFrecuente   // rival más frecuente; puede ser nil
 	Verdugo            *RivalConWinRate  // rival contra quien peor win rate tiene; puede ser nil
 	Victima            *RivalConWinRate  // rival contra quien mejor win rate tiene; puede ser nil
+	Rivales            []RivalConWinRate // cada rival activo con sus V/D (más partidas primero)
 	RachaRecord        RachaRecord
 	PromedioVictorias  float64 // victorias / sesiones jugadas
 	SesionesJugadas    int

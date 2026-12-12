@@ -31,6 +31,8 @@ func (a *AppHandlers) Logros(w http.ResponseWriter, r *http.Request) {
 		a.renderizar(w, "logros.html", map[string]interface{}{"SinDatos": true})
 		return
 	}
+	// Salón de la fama: todas las temporadas, sea cual sea la elegida
+	salon := a.salonDeLaFama(temporadas)
 	palmares := a.logrosTemporada(temporada.ID)
 	var cartas []CartaVista
 	if palmares != nil {
@@ -48,6 +50,7 @@ func (a *AppHandlers) Logros(w http.ResponseWriter, r *http.Request) {
 		"Cartas":      cartas,
 		"Provisional": temporada.Estado == "activa",
 		"SinDatos":    palmares == nil || palmares.Sesiones == 0,
+		"Salon":       salon,
 	})
 }
 

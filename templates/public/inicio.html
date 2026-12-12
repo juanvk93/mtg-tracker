@@ -66,10 +66,10 @@
 {{end}}
 
 <!-- Datos de la temporada en una línea -->
-<div class="rk-chips">
-  {{if .ColorTopNombre}}<span class="rk-chip">{{emojiColor .ColorTop}}<span><b>{{.ColorTopNombre}}</b>, el color más jugado</span></span>{{end}}
-  {{if .ColorWRNombre}}<span class="rk-chip">{{emojiColor .ColorWR}}<span><b>{{.ColorWRNombre}}</b>, el que más gana · {{formatPct .ColorWRPct}}</span></span>{{end}}
-  {{if not .UltimoDraft.IsZero}}<span class="rk-chip">📅<span>Último draft: {{formatFechaCorta .UltimoDraft}}</span></span>{{end}}
+<div class="rk-kpis">
+  {{if .ColorTopNombre}}<div class="rk-kpi"><span class="rk-kpi-ico">{{emojiColor .ColorTop}}</span><b>{{.ColorTopNombre}}</b><span>Más jugado</span></div>{{end}}
+  {{if .ColorWRNombre}}<div class="rk-kpi"><span class="rk-kpi-ico">{{emojiColor .ColorWR}}</span><b>{{.ColorWRNombre}}</b><em>{{formatPct .ColorWRPct}}</em><span>Más gana</span></div>{{end}}
+  {{if not .UltimoDraft.IsZero}}<div class="rk-kpi"><span class="rk-kpi-ico">📅</span><b>{{formatFechaCorta .UltimoDraft}}</b><span>Último draft</span></div>{{end}}
 </div>
 
 <div class="rk-tabla-wrap">

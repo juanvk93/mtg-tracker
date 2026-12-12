@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.37.0"
+const Version = "1.38.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,16 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.38.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Salón de la fama, al final de la pestaña Logros: el podio de cada temporada (la que está en curso, como provisional), con enlace a su resumen",
+				"Récords de todas las temporadas: más victorias y mejor win rate en una temporada, la racha más larga, más victorias en un solo draft, el Elo más alto y más drafts jugados",
+				"Clasificación histórica con las victorias, derrotas, win rate, drafts y temporadas ganadas de cada jugador, también de los que ya no están activos",
+				"Ranking: el color más jugado, el que más gana y el último draft pasan de una lista a una fila de tres tarjetas",
+			},
+		},
 		{
 			Version: "1.37.0",
 			Fecha:   "2026-12-12",

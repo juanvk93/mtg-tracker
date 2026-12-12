@@ -19,6 +19,8 @@
   {{template "selectorTemporada" .}}
 </div>
 
+{{if or .Salon (and .Cartas (not .SinDatos))}}<p style="margin:-0.5rem 0 1rem;display:flex;gap:14px;flex-wrap:wrap">{{if and .Cartas (not .SinDatos)}}<a href="#cartas" class="logros-enlace">🃏 Ver las cartas de la temporada ↓</a>{{end}}{{if .Salon}}<a href="#salon" class="logros-enlace">🏛 Salón de la fama ↓</a>{{end}}</p>{{end}}
+
 {{if .SinDatos}}
 <div class="empty-state">
   <div class="empty-icon">🏅</div>
@@ -26,8 +28,6 @@
   <p>Aparecerán en cuanto se juegue el primer draft de la temporada.</p>
 </div>
 {{else}}
-
-{{if .Cartas}}<p style="margin:-0.5rem 0 1rem"><a href="#cartas" class="logros-enlace">🃏 Ver las cartas de la temporada ↓</a></p>{{end}}
 
 {{if .Provisional}}
 <div class="logros-aviso">
@@ -84,6 +84,77 @@
 </section>
 {{end}}
 
+{{end}}
+
+{{with .Salon}}
+<!-- Salón de la fama: todas las temporadas (handlers.construirSalon) -->
+<section class="mb-4 salon" id="salon">
+  <div class="section-title">🏛 Salón de la fama</div>
+  <p class="logros-nota">Todas las temporadas juntas, también los jugadores que ya no están activos. Lo de la temporada en curso es provisional.</p>
+
+  {{if .Campeones}}
+  <h3 class="salon-sub">Campeones</h3>
+  <div class="salon-podios">
+    {{range .Campeones}}
+    <a class="salon-podio" href="/temporada/{{.Temporada.ID}}/resumen">
+      <div class="salon-anio">{{.Temporada.Anio}}{{if .Provisional}} <span class="salon-prov">en curso</span>{{end}}</div>
+      {{range $i, $f := .Podio}}
+      <div class="salon-puesto">
+        <span class="salon-medalla" aria-label="{{add1 $i}}º">{{if eq $i 0}}🥇{{else if eq $i 1}}🥈{{else}}🥉{{end}}</span>
+        <span class="salon-av">{{renderAvatar $f.Jugador.Avatar}}</span>
+        <span class="salon-nombre">{{$f.Jugador.Nombre}}</span>
+        <span class="salon-vd">{{$f.Victorias}}V–{{$f.Derrotas}}D</span>
+      </div>
+      {{end}}
+    </a>
+    {{end}}
+  </div>
+  {{end}}
+
+  {{if .Records}}
+  <h3 class="salon-sub">Récords</h3>
+  <div class="salon-records">
+    {{range .Records}}
+    <div class="salon-record">
+      <div class="salon-record-tit">{{.Titulo}}</div>
+      <div class="salon-record-valor">{{.Valor}}</div>
+      {{range .Quienes}}
+      <div class="salon-record-quien">
+        <span class="salon-av">{{renderAvatar .Jugador.Avatar}}</span>
+        <span><strong>{{.Jugador.Nombre}}</strong>
+        <span class="salon-record-det">{{if .Enlace}}<a href="{{.Enlace}}">{{.Detalle}}</a>{{else}}{{.Detalle}}{{end}}{{if .Provisional}} · provisional{{end}}</span></span>
+      </div>
+      {{end}}
+      {{if .Mas}}<div class="salon-record-det">y {{.Mas}} más</div>{{end}}
+      {{if .Nota}}<div class="salon-record-nota">{{.Nota}}</div>{{end}}
+    </div>
+    {{end}}
+  </div>
+  {{end}}
+
+  {{if .Historica}}
+  <h3 class="salon-sub">Clasificación histórica</h3>
+  <div class="card" style="padding:0;overflow-x:auto">
+    <table class="ranking-table">
+      <thead><tr><th>#</th><th>Jugador</th><th style="text-align:center">V</th><th style="text-align:center">D</th><th style="text-align:center">Win rate</th><th style="text-align:center">Drafts</th><th style="text-align:center" title="Temporadas cerradas ganadas">🏆</th></tr></thead>
+      <tbody>
+        {{range $i, $h := .Historica}}
+        <tr>
+          <td>{{add1 $i}}</td>
+          <td style="white-space:nowrap"><span class="salon-av">{{renderAvatar $h.Jugador.Avatar}}</span> {{$h.Jugador.Nombre}}</td>
+          <td style="text-align:center">{{$h.Victorias}}</td>
+          <td style="text-align:center">{{$h.Derrotas}}</td>
+          <td style="text-align:center">{{formatPct $h.WinRate}}</td>
+          <td style="text-align:center" title="En {{$h.Temporadas}} temporada{{if ne $h.Temporadas 1}}s{{end}}">{{$h.Drafts}}</td>
+          <td style="text-align:center">{{if $h.Titulos}}{{$h.Titulos}}{{else}}<span class="text-muted">—</span>{{end}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  <p class="logros-nota" style="margin-top:8px">Ordenada por victorias. 🏆 = temporadas cerradas ganadas.</p>
+  {{end}}
+</section>
 {{end}}
 
 </main>

@@ -147,7 +147,7 @@ func TestIntegracionPaginasPublicas(t *testing.T) {
 		contiene  []string
 		noContien []string
 	}{
-		{"/", 200, []string{`rk-lider-nombre">Ana<`, "2 victorias por delante de Beto", "Rey de la mesa"}, []string{"Dani", `href="/tv?temporada=`}},
+		{"/", 200, []string{`rk-lider-nombre">Ana<`, "2 victorias por delante de Beto", "Rey de la mesa", `<div class="rk-kpis">`, "<span>Último draft</span>"}, []string{"Dani", `href="/tv?temporada=`}},
 		{fmt.Sprintf("/?temporada=%d", idTemp2025), 200, []string{"Temporada cerrada", "Campeón de la temporada"}, nil},
 		{"/historial", 200, []string{"Draft 3"}, nil},
 		{fmt.Sprintf("/sesion/%d", idDraft1), 200, []string{"Draft 1", "Dani"}, nil},
@@ -617,6 +617,35 @@ func TestIntegracionProximoDraft(t *testing.T) {
 	}
 	if !strings.Contains(get(h, "/").Body.String(), `data-cuando="2099-03-06T18:00"`) {
 		t.Error("sin temporadas la portada también debe mostrar el próximo draft")
+	}
+}
+
+// TestIntegracionSalonDeLaFama: la sección de Logros junta todas las temporadas (también
+// mirando otra), con la en curso como provisional y los inactivos incluidos (es historia).
+func TestIntegracionSalonDeLaFama(t *testing.T) {
+	d := bdPruebas(t)
+	h := router(t, d)
+	for _, ruta := range []string{"/logros", fmt.Sprintf("/logros?temporada=%d", idTemp2025)} {
+		cuerpo := get(h, ruta).Body.String()
+		i := strings.Index(cuerpo, `id="salon"`)
+		if i < 0 {
+			t.Errorf("%s: falta el salón de la fama", ruta)
+			continue
+		}
+		salon := cuerpo[i:]
+		for _, quiero := range []string{
+			`href="#salon"`, // el enlace de arriba de la página
+			"Campeones", "Récords", "Clasificación histórica",
+			// 2026 en curso: Ana, Beto y Dani (inactivo, pero es historia)
+			`2026 <span class="salon-prov">en curso</span>`, "Dani",
+			// 2025 cerrada: campeona Ana con 1V–0D
+			`<div class="salon-anio">2025</div>`, "1V–0D",
+			"Más victorias en una temporada", "Más drafts jugados",
+		} {
+			if !strings.Contains(salon, quiero) && !strings.Contains(cuerpo, quiero) {
+				t.Errorf("%s: al salón le falta %q", ruta, quiero)
+			}
+		}
 	}
 }
 

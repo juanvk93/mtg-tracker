@@ -1091,3 +1091,46 @@ func ObtenerResultadosPorColeccion(db *sql.DB, temporadaID int) ([]FilaColeccion
 	}
 	return filas, rows.Err()
 }
+
+// FilaSesion es lo que hizo un jugador en un draft, de cualquier temporada.
+type FilaSesion struct {
+	TemporadaID int
+	SesionID    int
+	Fecha       time.Time
+	Descripcion string
+	Jugador     models.Jugador
+	Victorias   int
+	Derrotas    int
+}
+
+// ObtenerResultadosTodasLasSesiones devuelve, en una consulta, las victorias y derrotas de
+// cada jugador en cada draft de todas las temporadas, en orden cronológico (fecha y luego
+// id, por si dos drafts caen el mismo día). Las derrotas se derivan de las victorias de
+// los demás en esa sesión. Lo usa el salón de la fama (handlers.construirSalon).
+func ObtenerResultadosTodasLasSesiones(db *sql.DB) ([]FilaSesion, error) {
+	rows, err := db.Query(`
+		SELECT s.temporada_id, s.id, s.fecha, s.descripcion, j.id, j.nombre, j.color, j.avatar, j.activo,
+			(SELECT COUNT(*) FROM victorias v WHERE v.resultado_id = r.id) AS vict,
+			(SELECT COUNT(*) FROM victorias v2
+				JOIN resultados r3 ON r3.id = v2.resultado_id
+				WHERE r3.sesion_id = r.sesion_id AND v2.rival_id = r.jugador_id) AS derr
+		FROM sesiones s
+		JOIN resultados r ON r.sesion_id = s.id
+		JOIN jugadores j ON j.id = r.jugador_id
+		ORDER BY s.fecha, s.id, j.id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var filas []FilaSesion
+	for rows.Next() {
+		var f FilaSesion
+		j := &f.Jugador
+		if err := rows.Scan(&f.TemporadaID, &f.SesionID, &f.Fecha, &f.Descripcion, &j.ID, &j.Nombre, &j.Color, &j.Avatar, &j.Activo,
+			&f.Victorias, &f.Derrotas); err != nil {
+			return nil, err
+		}
+		filas = append(filas, f)
+	}
+	return filas, rows.Err()
+}

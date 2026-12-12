@@ -906,3 +906,12 @@ func TestMecanicasTanda13(t *testing.T) {
 		}
 	}
 }
+
+func TestEscenariosTanda14(t *testing.T) {
+	m := porID()
+	for i := 326; i <= 345; i++ {
+		if e, ok := m[fmt.Sprintf("e%d", i)]; !ok || e.Tipo != Escenario {
+			t.Errorf("falta el escenario E%d", i)
+		}
+	}
+}

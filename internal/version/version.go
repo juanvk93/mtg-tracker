@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.41.1"
+const Version = "1.42.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,13 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.42.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Reglamento: 20 escenarios nuevos con las dudas más típicas de un draft (E326–E345): mulligan, quién roba en el primer turno, bloquear con criaturas giradas o a varias atacantes, Auras y Equipos cuando muere la criatura, contadores +1/+1 y -1/-1, fichas que vuelven a la mano, hechizos sin objetivo legal, indestructible frente a exiliar o sacrificar, «cuando muera» y «cuando entre», tamaño de mano y de mazo",
+			},
+		},
 		{
 			Version: "1.41.1",
 			Fecha:   "2026-12-12",

@@ -165,7 +165,7 @@ func TestIntegracionPaginasPublicas(t *testing.T) {
 		{fmt.Sprintf("/temporada/%d/resumen", idTemp2025), 200, []string{"Palmarés"}, nil},
 		{"/temporada/9999/resumen", 404, nil, nil},
 		{"/dado", 200, []string{`class="nav-admin" aria-label="Admin"`, `aria-label="Extras`, `href="/tv" class="nav-menu-tile"`, `href="/vidas" class="nav-menu-tile"`, `href="/reglamento" class="nav-menu-tile"`}, nil},
-		{"/reglamento", 200, []string{`id="toque-mortal"`, "Deathtouch", `id="e14"`, `id="rg-q"`, `id="pertrechar"`, `data-tipo="palabra"`, `id="e37"`, `data-tipo="draft"`, `id="teletransportar"`, `id="e71"`, `id="tramar"`, `id="e101"`, `id="profetizar"`, `id="nevado"`, `id="e138"`, `data-tipo="commander"`, `id="planeswalker"`, `id="e168"`, `id="velo"`, `id="e209"`, `id="prestigio"`, `id="e235"`, `id="heroismo"`, `id="e248"`, `id="milagro"`, `id="e260"`, `id="amparar"`, `id="e276"`, `id="bushido"`, `id="e294"`, `id="lanzar"`, `id="e325"`}, nil},
+		{"/reglamento", 200, []string{`id="toque-mortal"`, "Deathtouch", `id="e14"`, `id="rg-q"`, `id="pertrechar"`, `data-tipo="palabra"`, `id="e37"`, `data-tipo="draft"`, `id="teletransportar"`, `id="e71"`, `id="tramar"`, `id="e101"`, `id="profetizar"`, `id="nevado"`, `id="e138"`, `data-tipo="commander"`, `id="planeswalker"`, `id="e168"`, `id="velo"`, `id="e209"`, `id="prestigio"`, `id="e235"`, `id="heroismo"`, `id="e248"`, `id="milagro"`, `id="e260"`, `id="amparar"`, `id="e276"`, `id="bushido"`, `id="e294"`, `id="lanzar"`, `id="e325"`, `id="e345"`}, nil},
 		{"/reglamento?q=scry", 200, []string{`id="adivinar"`}, nil},
 		{"/reglamento?q=sideboard", 200, []string{`id="banquillo"`}, nil},
 		{"/reglamento?q=devoid", 200, []string{`id="vacio"`}, nil},

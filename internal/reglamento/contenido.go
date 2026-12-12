@@ -51,6 +51,7 @@ package reglamento
 // 16 habilidades, 2 palabras de habilidad y los escenarios E277–E294.
 // Tanda 13 (v1.41.0): acciones básicas (lanzar, jugar, activar, descartar…), mecánicas antiguas y raras
 // (escuadra, parkour, audacia, salir de fase…) y escenarios avanzados: 30 fichas y los escenarios E295–E325.
+// Tanda 14 (v1.42.0): escenarios de Draft (mulligan, bloqueos, Auras y Equipos, objetivos, indestructible…): E326–E345.
 
 func queHace(t string, lista ...string) Seccion {
 	return Seccion{Titulo: "Qué hace", Texto: t, Lista: lista}
@@ -6864,5 +6865,166 @@ var contenido = []Entrada{
 			porQue("Ser comandante es un atributo de la propia carta, no del objeto, así que lo sigue siendo la controle quien la controle (903.3), y lo que cuenta es el daño de combate de un mismo comandante (903.10a). Desde la zona de mando solo lo lanza su propietario (903.8)."),
 		},
 		Relacionadas: []string{"comandante", "dano-de-comandante"},
+	},
+	// --- Tanda 14 (v1.42.0): escenarios de Draft ---
+	{
+		ID: "e326", Tipo: Escenario, Nombre: "Hago dos mulligans en un duelo. ¿Con cuántas cartas me quedo?",
+		Secciones: []Seccion{
+			solucion("Con **5**: vuelves a robar 7 y pones 2 en el fondo de tu biblioteca, en el orden que quieras."),
+			porQue("Cada mulligan barajas tu mano en la biblioteca y robas otra vez tantas cartas como tu mano inicial; después pones en el fondo una carta por cada mulligan que hayas hecho (103.5)."),
+		},
+		Relacionadas: []string{"mulligan"},
+	},
+	{
+		ID: "e327", Tipo: Escenario, Nombre: "En un duelo, ¿roba carta en su primer turno el jugador que empieza?",
+		Secciones: []Seccion{
+			solucion("**No**: en una partida a dos, quien empieza se salta el robo de su primer turno."),
+			porQue("En una partida de dos jugadores, el que juega primero se salta el paso de robar de su primer turno (103.8a)."),
+		},
+		Relacionadas: []string{"enfrentamiento", "mulligan"},
+	},
+	{
+		ID: "e328", Tipo: Escenario, Nombre: "¿Puedo atacar o bloquear con una criatura girada?",
+		Secciones: []Seccion{
+			solucion("**No** a las dos: para atacar y para bloquear la criatura tiene que estar enderezada."),
+			porQue("Las atacantes que se eligen tienen que estar enderezadas (508.1a), y las bloqueadoras también (509.1a)."),
+		},
+		Relacionadas: []string{"girar-y-enderezar", "vigilancia"},
+	},
+	{
+		ID: "e329", Tipo: Escenario, Nombre: "¿Puede una criatura mía bloquear a dos atacantes? ¿Pueden dos criaturas mías bloquear a la misma?",
+		Secciones: []Seccion{
+			solucion("Una criatura solo bloquea a **una** atacante, salvo que una carta diga lo contrario. En cambio, **sí** pueden bloquear varias a la misma atacante."),
+			porQue("Al declarar bloqueos, para cada bloqueadora se elige una criatura atacante a la que bloquea, y nada impide que varias elijan la misma (509.1a). Si la bloquean varias, la atacante reparte su daño entre ellas como quiera su controlador (510.1c)."),
+		},
+		Relacionadas: []string{"dano-letal"},
+	},
+	{
+		ID: "e330", Tipo: Escenario, Nombre: "Lanzo un Aura sobre mi criatura y el rival la destruye en respuesta. ¿Qué pasa con el Aura?",
+		Secciones: []Seccion{
+			solucion("El Aura **no se resuelve** y va a tu cementerio."),
+			porQue("Un hechizo de Aura tiene como objetivo lo que va a encantar (303.4a). Si al resolverse su objetivo ya no es legal, no se resuelve y va al cementerio de su propietario (608.3b). Excepción: si lo lanzaste con concesión, deja de ser un Aura y entra como criatura (608.3b, 702.103e)."),
+		},
+		Relacionadas: []string{"encantar", "objetivo"},
+	},
+	{
+		ID: "e331", Tipo: Escenario, Nombre: "Muere mi criatura, que llevaba un Aura y un Equipo. ¿Qué pasa con ellos?",
+		Secciones: []Seccion{
+			solucion("El Aura va al cementerio; el Equipo **se queda** en el campo de batalla, sin anexar, y puedes equiparlo a otra criatura."),
+			porQue("Un Aura que no está anexada a nada va al cementerio de su propietario (704.5m). Un Equipo anexado a una criatura que ya no está se desanexa y sigue en el campo de batalla (301.5c, 704.5n)."),
+		},
+		Relacionadas: []string{"encantar", "equipar"},
+	},
+	{
+		ID: "e332", Tipo: Escenario, Nombre: "¿Puedo equipar en el turno del rival, o durante el combate?",
+		Secciones: []Seccion{
+			solucion("**No**, salvo que una carta diga otra cosa: equipar solo se activa como un conjuro, en tu fase principal y con la pila vacía."),
+			porQue("Equipar es una habilidad activada que dice «activa esto solo como un conjuro», y solo sobre una criatura que controlas (702.6a); eso significa en tu fase principal, con prioridad y con la pila vacía (307.5)."),
+		},
+		Relacionadas: []string{"equipar"},
+	},
+	{
+		ID: "e333", Tipo: Escenario, Nombre: "Mi criatura tiene dos contadores +1/+1 y le ponen un contador -1/-1. ¿Qué contadores le quedan?",
+		Secciones: []Seccion{
+			solucion("**Un contador +1/+1**: un +1/+1 y el -1/-1 se quitan a la vez."),
+			porQue("Si un permanente tiene contadores +1/+1 y -1/-1, se quitan por parejas hasta que solo quede de un tipo; es una acción basada en estado (704.5q)."),
+		},
+		Relacionadas: []string{"contadores-mas-menos"},
+	},
+	{
+		ID: "e334", Tipo: Escenario, Nombre: "El rival devuelve mi ficha de criatura a mi mano. ¿Puedo volver a lanzarla?",
+		Secciones: []Seccion{
+			solucion("**No**: llega a tu mano, pero deja de existir en cuanto se comprueban las acciones basadas en estado, antes de que nadie pueda lanzar nada."),
+			porQue("Una ficha que está en otra zona que no sea el campo de batalla deja de existir (111.7, 704.5d), y no puede volver al campo de batalla (111.8). Las habilidades que se disparan al moverla sí se disparan (111.7)."),
+		},
+		Relacionadas: []string{"ficha"},
+	},
+	{
+		ID: "e335", Tipo: Escenario, Nombre: "El rival no tiene criaturas. ¿Puedo lanzar igualmente mi «destruye la criatura objetivo» para descartarme de él?",
+		Secciones: []Seccion{
+			solucion("Solo si hay alguna criatura en el campo de batalla: si tú tienes una, puedes lanzarlo, pero tendrás que elegirla a ella y la destruirás. Si no hay ninguna criatura, o el hechizo pide una que no controles y el rival no tiene, **no** puedes lanzarlo."),
+			porQue("Al lanzar un hechizo hay que elegir un objetivo adecuado para cada «objetivo» que pida (601.2c). Si no puedes, el lanzamiento es ilegal y todo vuelve a como estaba (601.2, 734.1)."),
+		},
+		Relacionadas: []string{"objetivo"},
+	},
+	{
+		ID: "e336", Tipo: Escenario, Nombre: "Mi hechizo dice «Destruye la criatura objetivo. Ganas 3 vidas». En respuesta, la criatura se vuelve indestructible. ¿Gano las vidas?",
+		Secciones: []Seccion{
+			solucion("**Sí**: la criatura sigue siendo un objetivo legal, así que el hechizo se resuelve. No se destruye, pero ganas las 3 vidas."),
+			porQue("Ser indestructible no hace ilegal el objetivo; el hechizo se resuelve normalmente (608.2b) y solo falla la parte de destruir (702.12b)."),
+		},
+		Relacionadas: []string{"indestructible", "objetivo"},
+	},
+	{
+		ID: "e337", Tipo: Escenario, Nombre: "Mi hechizo dice «Destruye la criatura objetivo. Ganas 3 vidas». En respuesta, el rival sacrifica esa criatura. ¿Gano las vidas?",
+		Secciones: []Seccion{
+			solucion("**No**: su único objetivo ya no es legal, así que el hechizo no se resuelve y no pasa nada de lo que dice."),
+			porQue("Si todos los objetivos de un hechizo son ilegales al resolverse, no se resuelve y va al cementerio (608.2b). Un objetivo que ya no está en la zona en la que estaba es ilegal (608.2b)."),
+		},
+		Relacionadas: []string{"objetivo", "sacrificar"},
+	},
+	{
+		ID: "e338", Tipo: Escenario, Nombre: "Mi criatura es indestructible. ¿Se salva si la exilian o si me obligan a sacrificarla?",
+		Secciones: []Seccion{
+			solucion("**No**: indestructible solo impide que la destruyan."),
+			porQue("Un permanente indestructible no puede ser destruido (702.12b), pero exiliarlo o sacrificarlo no es destruirlo (701.8b). Tampoco la salva si su resistencia queda en 0 o menos, porque eso tampoco es destruirla (704.5f)."),
+		},
+		Relacionadas: []string{"indestructible", "exiliar", "sacrificar"},
+	},
+	{
+		ID: "e339", Tipo: Escenario, Nombre: "Mi criatura tiene «cuando esta criatura muera…» y el rival la exilia. ¿Se dispara?",
+		Secciones: []Seccion{
+			solucion("**No**: morir es ir al cementerio desde el campo de batalla, y la han exiliado."),
+			porQue("«Morir» significa ir a un cementerio desde el campo de batalla (700.4)."),
+		},
+		Relacionadas: []string{"morir", "exiliar"},
+	},
+	{
+		ID: "e340", Tipo: Escenario, Nombre: "Me contrarrestan una criatura que tiene «cuando esta criatura entre…». ¿Se dispara? ¿Dónde va la carta?",
+		Secciones: []Seccion{
+			solucion("**No** se dispara, porque nunca ha entrado. La carta va a tu cementerio, salvo que el contrahechizo diga que va a otra zona."),
+			porQue("Las habilidades de «cuando entre» se disparan cuando el permanente entra en el campo de batalla (603.6a), y un hechizo contrarrestado no se resuelve y va al cementerio de su propietario (701.6a)."),
+		},
+		Relacionadas: []string{"contrarrestar"},
+	},
+	{
+		ID: "e341", Tipo: Escenario, Nombre: "Termino mi turno con 9 cartas en la mano. ¿Qué pasa?",
+		Secciones: []Seccion{
+			solucion("En el paso de limpieza **descartas 2**, las que tú elijas, hasta quedarte con 7."),
+			porQue("En el paso de limpieza, si el jugador activo tiene más cartas que su tamaño máximo de mano, normalmente siete, descarta hasta quedarse en ese número, sin usar la pila (514.1), y elige él qué cartas (701.9b). Solo le pasa al jugador del turno."),
+		},
+		Relacionadas: []string{"final-del-turno", "descartar"},
+	},
+	{
+		ID: "e342", Tipo: Escenario, Nombre: "¿Mi mazo de draft tiene que tener exactamente 40 cartas? ¿Puedo añadir tierras básicas que no he elegido?",
+		Secciones: []Seccion{
+			solucion("Tiene que tener **40 o más**, sin máximo. Y **sí**: además de lo que elegiste en el draft, puedes añadir las tierras básicas que quieras."),
+			porQue("En Limitado el mazo tiene como mínimo 40 cartas y se construye solo con el producto abierto y tierras básicas (100.2b); la regla no pone máximo ni límite de copias de las básicas."),
+		},
+		Relacionadas: []string{"mazo-de-draft"},
+	},
+	{
+		ID: "e343", Tipo: Escenario, Nombre: "Ataqué con mi criatura con vigilancia. ¿Puede bloquear en el turno del rival?",
+		Secciones: []Seccion{
+			solucion("**Sí**: no se giró al atacar, así que sigue enderezada."),
+			porQue("Atacar no gira a las criaturas con vigilancia (702.20b), y para bloquear basta con estar enderezada (509.1a)."),
+		},
+		Relacionadas: []string{"vigilancia"},
+	},
+	{
+		ID: "e344", Tipo: Escenario, Nombre: "Gano el control de una criatura del rival hasta el final del turno. ¿Puede atacar?",
+		Secciones: []Seccion{
+			solucion("Solo si tiene **prisa**: la acabas de conseguir. Por eso los efectos de este tipo suelen darle prisa y enderezarla."),
+			porQue("Una criatura solo puede atacar si la controlas de forma continua desde el comienzo de tu turno, salvo que tenga prisa (302.6, 702.10b)."),
+		},
+		Relacionadas: []string{"mareo-de-invocacion", "prisa"},
+	},
+	{
+		ID: "e345", Tipo: Escenario, Nombre: "Mi hechizo dice «hace 3 de daño a la criatura objetivo». ¿Puedo apuntar a una criatura mía?",
+		Secciones: []Seccion{
+			solucion("**Sí**: «criatura objetivo» vale cualquier criatura del campo de batalla, tuya o del rival, salvo que el hechizo diga otra cosa o que la criatura no pueda ser objetivo."),
+			porQue("El objetivo tiene que cumplir lo que pide el hechizo (601.2c), y «criatura objetivo» no dice de quién (115.1a). Antimaleficio solo impide que te apunten los oponentes (702.11b), pero velo y protección también te lo impiden a ti (702.18a, 702.16b)."),
+		},
+		Relacionadas: []string{"objetivo"},
 	},
 }

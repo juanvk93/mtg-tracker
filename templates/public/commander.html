@@ -1,0 +1,465 @@
+{{define "commander.html"}}<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Commander — MTG Draft Tracker</title>
+  <link rel="stylesheet" href="/static/css/main.css?v={{appVersion}}">
+  {{/* Sin el partial "head": su script aplicaría el tema guardado y esta página va siempre en oscuro */}}
+  <meta name="theme-color" content="#0c0e12">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icon.svg">
+</head>
+<body class="vidas-body">
+<div class="cmd" id="cmd">
+  <div class="cmd-fila cmd-arriba" id="cmd-arriba"></div>
+
+  <div class="vidas-barra">
+    <button type="button" id="cmd-reset" class="vidas-btn" aria-label="Reiniciar la partida" title="Reiniciar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
+      </svg>
+    </button>
+    <button type="button" id="cmd-ajustes" class="vidas-btn" aria-label="Ajustes" title="Ajustes" aria-expanded="false">⚙</button>
+    <button type="button" id="cmd-wake" class="vidas-btn vidas-wake" aria-label="Estado de la pantalla" title="Pantalla">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.5" fill="currentColor"/>
+        <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+        </g>
+        <path class="vidas-wake-tachado" d="M3 21L21 3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div id="cmd-aviso" class="vidas-aviso" role="status"></div>
+
+    <div id="cmd-panel" class="vidas-panel" hidden>
+      <div class="vidas-panel-fila">
+        <span>Jugadores</span>
+        <div class="vidas-opciones" role="radiogroup" aria-label="Jugadores">
+          <button type="button" data-n="3" role="radio">3</button>
+          <button type="button" data-n="4" role="radio">4</button>
+        </div>
+      </div>
+      <div class="vidas-panel-fila">
+        <span>Vida inicial</span>
+        <div class="vidas-opciones" role="radiogroup" aria-label="Vida inicial">
+          <button type="button" data-vida="20" role="radio">20</button>
+          <button type="button" data-vida="30" role="radio">30</button>
+          <button type="button" data-vida="40" role="radio">40</button>
+        </div>
+      </div>
+      <label class="vidas-panel-fila">
+        <span>Impuesto de comandante</span>
+        <input type="checkbox" id="cmd-opt-impuesto">
+      </label>
+      <label class="vidas-panel-fila">
+        <span>Contador de veneno</span>
+        <input type="checkbox" id="cmd-opt-veneno">
+      </label>
+      <label class="vidas-panel-fila">
+        <span>Monarca</span>
+        <input type="checkbox" id="cmd-opt-monarca">
+      </label>
+      <label class="vidas-panel-fila">
+        <span>Iniciativa</span>
+        <input type="checkbox" id="cmd-opt-iniciativa">
+      </label>
+      <div class="vidas-panel-fila">
+        <span>Partida a 2 jugadores</span>
+        <a href="/vidas" class="vidas-panel-accion">Ir a Vidas</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-fila cmd-abajo" id="cmd-abajo"></div>
+</div>
+
+<template id="cmd-tpl">
+  <section class="cmd-jugador">
+    <button type="button" class="vidas-zona menos" data-signo="-1"><span>−</span></button>
+    <button type="button" class="vidas-zona mas" data-signo="1"><span>+</span></button>
+    <button type="button" class="cmd-nombre" title="Cambiar el nombre"></button>
+    <div class="vidas-delta"></div>
+    <div class="cmd-total" aria-live="polite"></div>
+    <div class="cmd-fuera"></div>
+    <div class="cmd-extras">
+      <button type="button" class="cmd-chip cmd-abrir" title="Daño de comandante, veneno e impuesto">⚔ <b class="cmd-max">0</b></button>
+      <span class="cmd-chip cmd-chip-veneno">☠ <b>0</b></span>
+      <span class="cmd-chip cmd-chip-impuesto" title="Impuesto de comandante">+<b>0</b></span>
+      <button type="button" class="cmd-chip cmd-corona cmd-monarca" title="Monarca">👑</button>
+      <button type="button" class="cmd-chip cmd-corona cmd-iniciativa" title="Iniciativa">🏰</button>
+    </div>
+    <div class="cmd-hoja" hidden>
+      <div class="cmd-hoja-tit">Daño de comandante recibido</div>
+      <div class="cmd-hoja-rivales"></div>
+      <div class="cmd-hoja-fila cmd-fila-veneno">
+        <span>☠ Veneno</span>
+        <button type="button" class="vidas-mini" data-veneno="-1" aria-label="Quitar veneno">−</button>
+        <b class="cmd-hoja-valor cmd-val-veneno">0</b>
+        <button type="button" class="vidas-mini" data-veneno="1" aria-label="Añadir veneno">+</button>
+      </div>
+      <div class="cmd-hoja-fila cmd-fila-impuesto">
+        <span title="Veces que ha lanzado su comandante desde la zona de mando">Lanzado <small class="cmd-impuesto-txt"></small></span>
+        <button type="button" class="vidas-mini" data-lanzar="-1" aria-label="Quitar un lanzamiento">−</button>
+        <b class="cmd-hoja-valor cmd-val-lanzamientos">0</b>
+        <button type="button" class="vidas-mini" data-lanzar="1" aria-label="Añadir un lanzamiento">+</button>
+      </div>
+      <p class="cmd-hoja-nota">Cada punto también resta 1 vida (salvo si el comandante tiene infectar). Con 21 del mismo comandante, fuera.</p>
+      <button type="button" class="vidas-panel-accion cmd-hoja-cerrar">Hecho</button>
+    </div>
+  </section>
+</template>
+
+<script src="/static/js/commander.js?v={{appVersion}}"></script>
+<script>
+(function () {
+  var C = window.MTGCommander;
+  var RETARDO_MANTENER = 500;   // ms pulsado hasta que cuenta de 5 en 5
+  var REPETICION = 600;         // ms entre cada ±5 mientras se mantiene
+  var DURACION_DELTA = 1500;    // ms que se ve el cambio acumulado tras el último toque
+  // Color de cada jugador
+  var COLORES = ['#2bb3a3', '#8b6cf6', '#e0a03a', '#e5484d'];
+  var MOTIVOS = { vida: 'Fuera: sin vidas', veneno: 'Fuera: 10 venenos', comandante: 'Fuera: 21 de comandante' };
+
+  var estado = C.cargar(localStorage.getItem('commander'));
+  function guardar() {
+    try { localStorage.setItem('commander', JSON.stringify(estado)); } catch (e) {}
+  }
+
+  var raiz = document.getElementById('cmd');
+  var filaArriba = document.getElementById('cmd-arriba');
+  var filaAbajo = document.getElementById('cmd-abajo');
+  var tpl = document.getElementById('cmd-tpl');
+  var paneles = [];
+  var acumulado = [];
+  var timerDelta = [];
+
+  // === Mesa: abajo los jugadores 1 y 2; arriba, girados hacia el otro lado de la mesa,
+  // el 3 (y el 4, a su izquierda en la pantalla).
+  function montar() {
+    filaArriba.innerHTML = '';
+    filaAbajo.innerHTML = '';
+    paneles = [];
+    acumulado = [];
+    timerDelta = [];
+    raiz.dataset.n = estado.n;
+    for (var j = 0; j < estado.n; j++) {
+      var p = tpl.content.firstElementChild.cloneNode(true);
+      p.dataset.jugador = j;
+      p.style.setProperty('--pc', COLORES[j]);
+      paneles.push(p);
+      acumulado.push(0);
+      timerDelta.push(null);
+      prepararPanel(p, j);
+    }
+    filaAbajo.appendChild(paneles[0]);
+    filaAbajo.appendChild(paneles[1]);
+    if (estado.n === 4) filaArriba.appendChild(paneles[3]);
+    filaArriba.appendChild(paneles[2]);
+    pintarTodo();
+  }
+
+  function nombre(j) { return estado.nombres[j]; }
+
+  function pintar(j) {
+    var p = paneles[j];
+    p.setAttribute('aria-label', nombre(j));
+    p.querySelector('.cmd-nombre').textContent = nombre(j);
+    p.querySelector('.cmd-total').textContent = String(estado.vidas[j]).replace('-', '−');
+    p.querySelector('.vidas-zona.menos').setAttribute('aria-label', 'Restar vida a ' + nombre(j));
+    p.querySelector('.vidas-zona.mas').setAttribute('aria-label', 'Sumar vida a ' + nombre(j));
+    var motivo = C.eliminado(estado, j);
+    p.classList.toggle('muerto', motivo !== null);
+    p.querySelector('.cmd-fuera').textContent = motivo ? MOTIVOS[motivo] : '';
+
+    // Chip ⚔: el mayor daño recibido de un mismo comandante, que es el que se acerca a 21
+    var max = Math.max.apply(null, estado.comandante[j]);
+    var abrir = p.querySelector('.cmd-abrir');
+    abrir.querySelector('.cmd-max').textContent = max;
+    abrir.classList.toggle('peligro', max >= C.COMANDANTE_LETAL - 5);
+    abrir.setAttribute('aria-label', 'Daño de comandante de ' + nombre(j) + ': ' + max + '. Toca para apuntarlo');
+
+    var op = estado.opciones;
+    var chipVeneno = p.querySelector('.cmd-chip-veneno');
+    chipVeneno.hidden = !op.veneno || estado.veneno[j] === 0;
+    chipVeneno.querySelector('b').textContent = estado.veneno[j];
+    var chipImp = p.querySelector('.cmd-chip-impuesto');
+    chipImp.hidden = !op.impuesto || estado.lanzamientos[j] === 0;
+    chipImp.querySelector('b').textContent = C.impuesto(estado, j);
+    ['monarca', 'iniciativa'].forEach(function (campo) {
+      var b = p.querySelector('.cmd-' + campo);
+      b.hidden = !op[campo];
+      b.classList.toggle('activo', estado[campo] === j);
+      b.setAttribute('aria-pressed', estado[campo] === j);
+      b.setAttribute('aria-label', (campo === 'monarca' ? 'Monarca' : 'Iniciativa') + ': ' + nombre(j) + ' la toma');
+    });
+
+    // Hoja de detalles: una fila por rival
+    var rivales = p.querySelector('.cmd-hoja-rivales');
+    if (rivales.children.length !== estado.n - 1) {
+      rivales.innerHTML = '';
+      for (var f = 0; f < estado.n; f++) {
+        if (f === j) continue;
+        var fila = document.createElement('div');
+        fila.className = 'cmd-hoja-fila';
+        fila.dataset.fuente = f;
+        fila.innerHTML = '<span class="cmd-de"></span>' +
+          '<button type="button" class="vidas-mini" data-cmd="-1">−</button>' +
+          '<b class="cmd-hoja-valor"></b>' +
+          '<button type="button" class="vidas-mini" data-cmd="1">+</button>';
+        rivales.appendChild(fila);
+      }
+    }
+    rivales.querySelectorAll('.cmd-hoja-fila').forEach(function (fila) {
+      var f = parseInt(fila.dataset.fuente, 10);
+      var v = estado.comandante[j][f];
+      fila.querySelector('.cmd-de').textContent = nombre(f);
+      fila.querySelector('.cmd-hoja-valor').textContent = v;
+      fila.classList.toggle('letal', v >= C.COMANDANTE_LETAL);
+      fila.querySelector('[data-cmd="-1"]').setAttribute('aria-label', 'Quitar daño del comandante de ' + nombre(f));
+      fila.querySelector('[data-cmd="1"]').setAttribute('aria-label', 'Añadir daño del comandante de ' + nombre(f));
+    });
+    p.querySelector('.cmd-fila-veneno').hidden = !op.veneno;
+    p.querySelector('.cmd-val-veneno').textContent = estado.veneno[j];
+    p.querySelector('.cmd-fila-impuesto').hidden = !op.impuesto;
+    p.querySelector('.cmd-val-lanzamientos').textContent = estado.lanzamientos[j];
+    p.querySelector('.cmd-impuesto-txt').textContent = 'impuesto +' + C.impuesto(estado, j);
+  }
+  function pintarTodo() {
+    for (var j = 0; j < estado.n; j++) pintar(j);
+    pintarPanel();
+  }
+
+  function mostrarDelta(j, n) {
+    acumulado[j] += n;
+    var delta = paneles[j].querySelector('.vidas-delta');
+    delta.textContent = (acumulado[j] > 0 ? '+' : acumulado[j] < 0 ? '−' : '±') + Math.abs(acumulado[j]);
+    delta.classList.add('visible');
+    clearTimeout(timerDelta[j]);
+    timerDelta[j] = setTimeout(function () {
+      acumulado[j] = 0;
+      delta.classList.remove('visible');
+    }, DURACION_DELTA);
+  }
+
+  function cambiar(j, n) {
+    C.cambiarVida(estado, j, n);
+    pintar(j); guardar();
+    mostrarDelta(j, n);
+    if (navigator.vibrate) navigator.vibrate(Math.abs(n) === 5 ? 25 : 8);
+  }
+
+  function prepararPanel(p, j) {
+    // Toque = ±1. Mantener pulsado = ±5 a los 500 ms y luego cada 600 ms.
+    p.querySelectorAll('.vidas-zona').forEach(function (zona) {
+      var signo = parseInt(zona.dataset.signo, 10);
+      var puntero = null, mantenido = false, tEspera = null, tRepetir = null;
+      function limpiar() {
+        clearTimeout(tEspera);
+        clearInterval(tRepetir);
+        zona.classList.remove('pulsada');
+        puntero = null;
+      }
+      zona.addEventListener('pointerdown', function (e) {
+        if (puntero !== null) return;
+        e.preventDefault();
+        // Con el panel de ajustes abierto, tocar fuera solo lo cierra (no cuenta como vida)
+        if (!panelAjustes.hidden) { ignorarClic = true; abrirPanel(false); return; }
+        puntero = e.pointerId;
+        mantenido = false;
+        try { zona.setPointerCapture(e.pointerId); } catch (err) {}
+        zona.classList.add('pulsada');
+        tEspera = setTimeout(function () {
+          mantenido = true;
+          cambiar(j, 5 * signo);
+          tRepetir = setInterval(function () { cambiar(j, 5 * signo); }, REPETICION);
+        }, RETARDO_MANTENER);
+      });
+      zona.addEventListener('pointerup', function (e) {
+        if (e.pointerId !== puntero) return;
+        if (!mantenido) cambiar(j, signo);
+        limpiar();
+      });
+      zona.addEventListener('pointercancel', function (e) { if (e.pointerId === puntero) limpiar(); });
+      zona.addEventListener('lostpointercapture', function (e) { if (e.pointerId === puntero) limpiar(); });
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible' && puntero !== null) limpiar();
+      });
+      zona.addEventListener('click', function (e) { if (e.detail === 0) cambiar(j, signo); });
+    });
+
+    p.querySelector('.cmd-nombre').addEventListener('click', function () {
+      var nuevo = prompt('Nombre del jugador', nombre(j));
+      if (nuevo === null) return;
+      nuevo = nuevo.trim().slice(0, 16);
+      estado.nombres[j] = nuevo || 'Jugador ' + (j + 1);
+      pintarTodo(); guardar();
+    });
+
+    var hoja = p.querySelector('.cmd-hoja');
+    p.querySelector('.cmd-abrir').addEventListener('click', function () {
+      hoja.hidden = false;
+      p.classList.add('con-hoja');
+    });
+    p.querySelector('.cmd-hoja-cerrar').addEventListener('click', function () {
+      hoja.hidden = true;
+      p.classList.remove('con-hoja');
+    });
+    hoja.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.cmd) {
+        var f = parseInt(b.closest('.cmd-hoja-fila').dataset.fuente, 10);
+        var hecho = C.danoComandante(estado, j, f, parseInt(b.dataset.cmd, 10));
+        if (hecho) mostrarDelta(j, -hecho);
+      } else if (b.dataset.veneno) {
+        C.cambiarVeneno(estado, j, parseInt(b.dataset.veneno, 10));
+      } else if (b.dataset.lanzar) {
+        C.cambiarLanzamientos(estado, j, parseInt(b.dataset.lanzar, 10));
+      } else {
+        return;
+      }
+      pintar(j); guardar();
+      if (navigator.vibrate) navigator.vibrate(8);
+    });
+
+    ['monarca', 'iniciativa'].forEach(function (campo) {
+      p.querySelector('.cmd-' + campo).addEventListener('click', function () {
+        C.alternar(estado, campo, j);
+        pintarTodo(); guardar();
+        if (navigator.vibrate) navigator.vibrate(15);
+      });
+    });
+  }
+
+  // === Reiniciar en dos pasos para no perder una partida por un toque sin querer ===
+  var btnReset = document.getElementById('cmd-reset');
+  var tReset = null;
+  function reiniciar(n, vida) {
+    estado = C.nuevaPartida(n, vida, estado);
+    montar(); guardar();
+  }
+  btnReset.addEventListener('click', function () {
+    if (!btnReset.classList.contains('confirmar')) {
+      btnReset.classList.add('confirmar');
+      avisar('Toca otra vez para volver a ' + estado.vidaInicial);
+      tReset = setTimeout(function () { btnReset.classList.remove('confirmar'); }, 3000);
+      return;
+    }
+    clearTimeout(tReset);
+    btnReset.classList.remove('confirmar');
+    reiniciar(estado.n, estado.vidaInicial);
+    avisar('Partida reiniciada');
+  });
+
+  // === Panel de ajustes (⚙) ===
+  var btnAjustes = document.getElementById('cmd-ajustes');
+  var panelAjustes = document.getElementById('cmd-panel');
+  var opts = ['impuesto', 'veneno', 'monarca', 'iniciativa'];
+  function pintarPanel() {
+    panelAjustes.querySelectorAll('[data-n]').forEach(function (b) {
+      var sel = parseInt(b.dataset.n, 10) === estado.n;
+      b.classList.toggle('activo', sel);
+      b.setAttribute('aria-checked', sel);
+    });
+    panelAjustes.querySelectorAll('[data-vida]').forEach(function (b) {
+      var sel = parseInt(b.dataset.vida, 10) === estado.vidaInicial;
+      b.classList.toggle('activo', sel);
+      b.setAttribute('aria-checked', sel);
+    });
+    opts.forEach(function (o) { document.getElementById('cmd-opt-' + o).checked = estado.opciones[o]; });
+  }
+  function abrirPanel(abrir) {
+    panelAjustes.hidden = !abrir;
+    btnAjustes.setAttribute('aria-expanded', abrir);
+    btnAjustes.classList.toggle('activo', abrir);
+  }
+  btnAjustes.addEventListener('click', function (e) {
+    e.stopPropagation();
+    abrirPanel(panelAjustes.hidden);
+  });
+  var ignorarClic = false; // el toque que cerró el panel desde una zona no hace nada más
+  document.addEventListener('click', function (e) {
+    if (ignorarClic) { ignorarClic = false; return; }
+    if (!panelAjustes.hidden && !panelAjustes.contains(e.target)) abrirPanel(false);
+  });
+  function cambiarPartida(n, vida, texto) {
+    if (n === estado.n && vida === estado.vidaInicial) return;
+    if (C.empezada(estado) && !confirm(texto + ' reinicia la partida. ¿Continuar?')) return;
+    reiniciar(n, vida);
+    avisar(n + ' jugadores a ' + vida + ' vidas');
+  }
+  panelAjustes.querySelectorAll('[data-n]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      cambiarPartida(parseInt(b.dataset.n, 10), estado.vidaInicial, 'Cambiar el número de jugadores');
+    });
+  });
+  panelAjustes.querySelectorAll('[data-vida]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      cambiarPartida(estado.n, parseInt(b.dataset.vida, 10), 'Cambiar la vida inicial');
+    });
+  });
+  // Ocultar un contador no borra su valor: al volver a mostrarlo sigue ahí
+  opts.forEach(function (o) {
+    document.getElementById('cmd-opt-' + o).addEventListener('change', function (e) {
+      estado.opciones[o] = e.target.checked;
+      pintarTodo(); guardar();
+    });
+  });
+
+  // Evita el menú contextual / lupa al mantener pulsado
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  var aviso = document.getElementById('cmd-aviso');
+  var tAviso = null;
+  function avisar(texto) {
+    aviso.textContent = texto;
+    aviso.classList.add('visible');
+    clearTimeout(tAviso);
+    tAviso = setTimeout(function () { aviso.classList.remove('visible'); }, 2500);
+  }
+
+  // === Pantalla siempre encendida (Screen Wake Lock API), igual que en /vidas ===
+  var btnWake = document.getElementById('cmd-wake');
+  var bloqueo = null;
+  var estadoWake = 'off';
+  function marcarWake(e) {
+    estadoWake = e;
+    btnWake.classList.toggle('activo', e === 'on');
+    btnWake.title = e === 'on' ? 'La pantalla se mantendrá encendida'
+      : e === 'nosoporta' ? 'Este navegador no puede mantener la pantalla encendida'
+      : 'La pantalla puede apagarse: toca para reintentar';
+  }
+  function pedirWakeLock() {
+    if (!('wakeLock' in navigator)) { marcarWake('nosoporta'); return Promise.resolve(); }
+    if (bloqueo && !bloqueo.released) return Promise.resolve();
+    return navigator.wakeLock.request('screen').then(function (b) {
+      bloqueo = b;
+      marcarWake('on');
+      b.addEventListener('release', function () {
+        if (document.visibilityState === 'visible') marcarWake('off');
+      });
+    }).catch(function () { marcarWake('off'); });
+  }
+  document.addEventListener('pointerdown', function () { pedirWakeLock(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') pedirWakeLock();
+  });
+  btnWake.addEventListener('click', function () {
+    pedirWakeLock().then(function () {
+      avisar(estadoWake === 'on' ? 'Pantalla siempre encendida ✓'
+        : estadoWake === 'nosoporta' ? 'Este navegador no lo permite: desactiva el bloqueo automático en Ajustes'
+        : 'No se pudo (¿ahorro de batería?): desactiva el bloqueo automático en Ajustes');
+    });
+  });
+
+  montar();
+  pedirWakeLock();
+
+  // Esta página no carga main.js: registrar aquí el service worker para el uso sin conexión
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>{{end}}

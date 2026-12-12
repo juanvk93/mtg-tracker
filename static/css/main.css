@@ -1720,6 +1720,7 @@ hr.divider {
   font-size: 13px;
   cursor: pointer;
 }
+a.vidas-panel-accion { text-decoration: none; white-space: nowrap; }
 .vidas-opciones { display: flex; gap: 6px; }
 .vidas-opciones button {
   min-width: 44px;
@@ -1733,6 +1734,132 @@ hr.divider {
   cursor: pointer;
 }
 .vidas-opciones button.activo { color: var(--brand); border-color: var(--brand); background: var(--brand-bg); }
+
+/* === CONTADOR DE COMMANDER (3 o 4 jugadores alrededor del móvil) === */
+.cmd {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  height: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  box-sizing: border-box;
+}
+.cmd-fila { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; min-height: 0; }
+.cmd-jugador {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--pc) 12%, var(--bg));
+  transition: background 0.25s;
+}
+/* Los de arriba están al otro lado de la mesa: cada panel va girado */
+.cmd-arriba .cmd-jugador { transform: rotate(180deg); }
+.cmd-jugador.muerto { background: color-mix(in srgb, #c0392b 28%, var(--bg)); }
+.cmd-jugador .vidas-zona { font-size: clamp(22px, 7vmin, 44px); padding: 0 6%; }
+.cmd-total {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(64px, 24vmin, 180px);
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.cmd[data-n="4"] .cmd-total { font-size: clamp(52px, 19vmin, 150px); }
+/* El nombre va en el lado del panel que da a la barra central; los contadores, en el otro */
+.cmd-nombre {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  max-width: 90%;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 0.5px solid var(--border);
+  background: rgba(0,0,0,0.25);
+  color: var(--pc);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.cmd-fuera {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 46px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ff8a7a;
+  pointer-events: none;
+}
+.cmd-extras {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 6px;
+  z-index: 2;
+  pointer-events: none; /* solo sus controles capturan toques; el resto va a las zonas */
+}
+.cmd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 0.5px solid var(--border);
+  background: rgba(0,0,0,0.25);
+  color: var(--text-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+}
+button.cmd-chip { cursor: pointer; }
+.cmd-chip[hidden] { display: none; }
+.cmd-chip b { font-weight: 600; color: var(--text); }
+.cmd-chip-veneno b { color: #9bd36b; }
+.cmd-abrir.peligro { border-color: #e5484d; color: #ffb4a8; }
+.cmd-corona { font-size: 17px; filter: grayscale(1); opacity: 0.45; }
+.cmd-corona.activo { filter: none; opacity: 1; border-color: var(--oro); box-shadow: 0 0 14px color-mix(in srgb, var(--oro) 55%, transparent); }
+/* Hoja de detalles de un jugador: tapa su panel (y gira con él) */
+.cmd-hoja {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--pc) 8%, var(--bg-card));
+}
+.cmd-hoja[hidden], .cmd-hoja-fila[hidden] { display: none; }
+.cmd-hoja-tit { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); }
+.cmd-hoja-fila { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; color: var(--text); }
+.cmd-hoja-fila > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmd-hoja-fila small { display: block; font-size: 11px; color: var(--text-faint); }
+.cmd-hoja-valor { min-width: 28px; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; }
+.cmd-hoja-fila.letal .cmd-hoja-valor { color: #ff8a7a; }
+.cmd-hoja-nota { margin: 4px 0; font-size: 11px; line-height: 1.35; color: var(--text-faint); }
+.cmd-hoja-cerrar { align-self: center; margin-top: auto; }
+/* Con 4 jugadores cada panel mide media pantalla de ancho: todo más compacto */
+.cmd[data-n="4"] .cmd-hoja { padding: 8px; }
+.cmd[data-n="4"] .cmd-hoja-fila { gap: 4px; font-size: 13px; }
+.cmd[data-n="4"] .cmd-hoja .vidas-mini { width: 30px; height: 30px; font-size: 16px; }
+.cmd[data-n="4"] .cmd-hoja-valor { min-width: 24px; font-size: 16px; }
+.cmd-jugador .vidas-delta { bottom: 58px; }
 
 /* Cabeceras abreviadas en móvil (el ranking tiene 6 columnas visibles con el Elo) */
 .txt-corto { display: none; }

@@ -1,12 +1,12 @@
 // Service worker: se sirve en /sw.js (no en /static/) para que su ámbito sea toda la web.
 // Estrategia network-first: online siempre datos frescos; sin conexión (o si la red no
 // responde en unos segundos) se usa la copia guardada. Solo se guardan los estáticos y
-// las páginas que funcionan sin servidor (/vidas, /dado, /reglamento); nunca el admin.
+// las páginas que funcionan sin servidor (/vidas, /commander, /dado, /reglamento); nunca el admin.
 // main.css y main.js se piden con ?v=<versión>: al guardar la copia de una versión se
 // borran las de versiones anteriores, y sin conexión vale la de cualquier versión.
-const CACHE = 'mtg-tracker-v5';
-const PAGINAS = ['/vidas', '/dado', '/reglamento']; // páginas que funcionan sin servidor
-const PRECACHE = [...PAGINAS, '/static/css/main.css', '/static/js/main.js', '/static/icon.svg'];
+const CACHE = 'mtg-tracker-v6';
+const PAGINAS = ['/vidas', '/commander', '/dado', '/reglamento']; // páginas que funcionan sin servidor
+const PRECACHE = [...PAGINAS, '/static/css/main.css', '/static/js/main.js', '/static/js/commander.js', '/static/icon.svg'];
 const ESPERA_RED_MS = 4000;
 
 function cacheable(ruta) {

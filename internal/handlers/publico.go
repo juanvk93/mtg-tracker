@@ -445,6 +445,13 @@ func (a *AppHandlers) Vidas(w http.ResponseWriter, r *http.Request) {
 	a.renderizar(w, "vidas.html", nil)
 }
 
+// Commander es el contador de vidas para 3 o 4 jugadores (daño de comandante, impuesto,
+// veneno, monarca e iniciativa). Como /vidas, funciona entero en el navegador: la lógica
+// está en static/js/commander.js y el estado se guarda en localStorage.
+func (a *AppHandlers) Commander(w http.ResponseWriter, r *http.Request) {
+	a.renderizar(w, "commander.html", nil)
+}
+
 // Reglamento muestra el reglamento de consulta (habilidades, acciones, conceptos y
 // escenarios). El contenido vive en internal/reglamento y la búsqueda se hace en el
 // navegador: la página no toca la BD y el service worker la guarda para usarla sin conexión.

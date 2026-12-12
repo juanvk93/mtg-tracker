@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.34.0"
+const Version = "1.35.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,15 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.35.0",
+			Fecha:   "2026-12-12",
+			Cambios: []string{
+				"Nuevo contador de vidas para Commander, de 3 o 4 jugadores alrededor del móvil (Vidas → ⚙ → Commander): 40 vidas, nombre de cada jugador y los de enfrente girados para verlo desde su lado",
+				"Daño de comandante de cada rival por separado: al apuntarlo también resta la vida, y con 21 del mismo comandante el jugador queda fuera",
+				"Impuesto de comandante, veneno, monarca e iniciativa, cada uno activable desde ⚙. Funciona sin conexión, como el contador de 2 jugadores",
+			},
+		},
 		{
 			Version: "1.34.0",
 			Fecha:   "2026-12-12",

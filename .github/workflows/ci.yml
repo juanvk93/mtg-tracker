@@ -60,6 +60,9 @@ jobs:
       - name: Tests
         run: go test ./...
 
+      - name: Tests de JavaScript (lógica del contador de Commander)
+        run: node --test tests/js/commander.test.js
+
       - name: Build (igual que el Dockerfile)
         run: CGO_ENABLED=0 go build -o /dev/null ./cmd/server
 

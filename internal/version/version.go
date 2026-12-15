@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.46.0"
+const Version = "1.46.1"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,13 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.46.1",
+			Fecha:   "2026-12-15",
+			Cambios: []string{
+				"Reglamento: el sobre de «Enviar una duda» sale del mismo tamaño que el resto de iconos (se veía muy pequeño)",
+			},
+		},
 		{
 			Version: "1.46.0",
 			Fecha:   "2026-12-15",

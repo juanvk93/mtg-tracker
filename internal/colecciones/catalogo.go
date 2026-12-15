@@ -1,6 +1,7 @@
 package colecciones
 
-// Código generado a partir de Scryfall (el 12 de diciembre de 2026): las colecciones de draft
+// Código generado a partir de Scryfall el 12 de diciembre de 2026 y retocado a mano el 15 (Asistir
+// en BBD; Camarada, y no Elegir un Trasfondo, donde la palabra clave es Partner): las colecciones de draft
 // (expansiones, básicas, Masters y Draft Innovation en papel, desde 2002, con 100 cartas o
 // más), de la más reciente a la más antigua. Las mecánicas son las fichas del reglamento cuya
 // palabra clave (nombre en inglés o alias) sale en 3 cartas o más de la colección, de la que
@@ -34,7 +35,7 @@ var catalogo = []Coleccion{
 	{Codigo: "RVR", Nombre: "Ravnica Remastered", Anio: 2024, Mecanicas: []string{"convocar", "dragar", "escrutar", "mentor", "temerario", "regenerar", "ultratumba", "adenda", "batallon", "carronar", "espectaculo", "evolucionar", "extorsionar", "repoblar"}},
 	{Codigo: "LCI", Nombre: "The Lost Caverns of Ixalan", Anio: 2023, Mecanicas: []string{"transformar", "explorar", "descubrir", "ciclo", "elaborar", "descender", "rebatir", "descenso-abismal", "tripular"}},
 	{Codigo: "WOE", Nombre: "Wilds of Eldraine", Anio: 2023, Mecanicas: []string{"negociar", "celebracion", "rebatir", "luchar"}},
-	{Codigo: "CMM", Nombre: "Commander Masters", Anio: 2023, Mecanicas: []string{"ciclo", "indestructible", "proliferar", "constelacion", "teniente", "retrospectiva", "aniquilador", "aterrizaje", "elegir-un-trasfondo", "incitar", "ascender", "dana-dos-veces", "entrelazar", "estampa"}},
+	{Codigo: "CMM", Nombre: "Commander Masters", Anio: 2023, Mecanicas: []string{"ciclo", "indestructible", "proliferar", "constelacion", "teniente", "retrospectiva", "aniquilador", "aterrizaje", "camarada", "incitar", "ascender", "dana-dos-veces", "entrelazar", "estampa"}},
 	{Codigo: "LTR", Nombre: "The Lord of the Rings: Tales of Middle-earth", Anio: 2023, Mecanicas: []string{"enrolar", "ciclo", "rebatir", "luchar"}},
 	{Codigo: "MAT", Nombre: "March of the Machine: The Aftermath", Anio: 2023, Mecanicas: []string{}},
 	{Codigo: "MOM", Nombre: "March of the Machine", Anio: 2023, Mecanicas: []string{"transformar", "ciclo", "incubar", "convocar", "respaldar", "escrutar", "rebatir", "destreza", "luchar", "tripular"}},
@@ -55,8 +56,8 @@ var catalogo = []Coleccion{
 	{Codigo: "STX", Nombre: "Strixhaven: School of Mages", Anio: 2021, Mecanicas: []string{"hechiceria", "aprender", "dana-dos-veces", "duplicar", "rebatir"}},
 	{Codigo: "TSR", Nombre: "Time Spiral Remastered", Anio: 2021, Mecanicas: []string{"suspender", "metamorfosis", "retrospectiva", "demencia", "fraccion-de-segundo", "ciclo", "eco", "cruza-tierra", "excavar", "proteccion", "se-desvanece", "curar", "desmaterializarse", "flanquea"}},
 	{Codigo: "KHM", Nombre: "Kaldheim", Anio: 2021, Mecanicas: []string{"profetizar", "alardear", "cambiaformas", "tripular", "luchar"}},
-	{Codigo: "CMR", Nombre: "Commander Legends", Anio: 2020, Mecanicas: []string{"elegir-un-trasfondo", "replicar", "cascada", "aterrizaje"}},
-	{Codigo: "PLST", Nombre: "The List", Anio: 2020, Mecanicas: []string{"ciclo", "regenerar", "retrospectiva", "aterrizaje", "cambiaformas", "elegir-un-trasfondo", "estimulo", "cruza-tierra", "proteccion", "metamorfosis", "indestructible", "luchar", "transformar", "duplicar"}},
+	{Codigo: "CMR", Nombre: "Commander Legends", Anio: 2020, Mecanicas: []string{"camarada", "replicar", "cascada", "aterrizaje"}},
+	{Codigo: "PLST", Nombre: "The List", Anio: 2020, Mecanicas: []string{"ciclo", "regenerar", "retrospectiva", "aterrizaje", "cambiaformas", "camarada", "estimulo", "cruza-tierra", "proteccion", "metamorfosis", "indestructible", "luchar", "transformar", "duplicar"}},
 	{Codigo: "ZNR", Nombre: "Zendikar Rising", Anio: 2020, Mecanicas: []string{"estimulo", "aterrizaje"}},
 	{Codigo: "2XM", Nombre: "Double Masters", Anio: 2020, Mecanicas: []string{"ciclo", "arma-viviente", "estampa", "indestructible", "necrario", "dana-dos-veces", "empujon", "fabricar", "ferocidad", "investigar", "metalurgia", "regenerar", "retrospectiva"}},
 	{Codigo: "JMP", Nombre: "Jumpstart", Anio: 2020, Mecanicas: []string{"luchar", "aterrizaje"}},
@@ -71,7 +72,7 @@ var catalogo = []Coleccion{
 	{Codigo: "UMA", Nombre: "Ultimate Masters", Anio: 2018, Mecanicas: []string{"retrospectiva", "demencia", "heroismo", "armadura-umbra", "evocar", "excavar", "persistir", "aniquilador", "dragar", "regenerar", "antimaleficio", "dominio-de-hechizos", "empalmar", "exaltado"}},
 	{Codigo: "GRN", Nombre: "Guilds of Ravnica", Anio: 2018, Mecanicas: []string{"escrutar", "convocar", "mentor", "despojos", "recargar", "luchar", "antimaleficio"}},
 	{Codigo: "M19", Nombre: "Core Set 2019", Anio: 2018, Mecanicas: []string{}},
-	{Codigo: "BBD", Nombre: "Battlebond", Anio: 2018, Mecanicas: []string{"camarada-de", "elegir-un-trasfondo", "apoyar", "antimaleficio"}},
+	{Codigo: "BBD", Nombre: "Battlebond", Anio: 2018, Mecanicas: []string{"camarada-de", "asistir", "apoyar", "antimaleficio"}},
 	{Codigo: "DOM", Nombre: "Dominaria", Anio: 2018, Mecanicas: []string{"estimulo", "antimaleficio"}},
 	{Codigo: "A25", Nombre: "Masters 25", Anio: 2018, Mecanicas: []string{"ciclo", "metamorfosis", "proteccion", "regenerar", "inspirar-temor"}},
 	{Codigo: "RIX", Nombre: "Rivals of Ixalan", Anio: 2018, Mecanicas: []string{"ascender", "enfurecer", "transformar", "incursion", "explorar", "luchar"}},

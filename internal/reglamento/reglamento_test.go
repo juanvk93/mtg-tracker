@@ -17,6 +17,8 @@ var (
 	reCarta          = regexp.MustCompile(`^.+ \([A-Z0-9]{3,5}\)$`)
 	reParentesis     = regexp.MustCompile(`\(([^()]*)\)`)
 	reReglaCommander = regexp.MustCompile(`^(8\d\d|90\d)\.`)
+	// Nota de una habilidad, acción o palabra de habilidad que solo existe en cartas en inglés
+	reNotaSoloIngles = regexp.MustCompile(`^Solo hay cartas en inglés, como .+ \([A-Z0-9]{3,5}\)`)
 )
 
 // textos devuelve todos los textos de una entrada que se muestran en la página.
@@ -124,8 +126,10 @@ func TestEntradasBienFormadas(t *testing.T) {
 			if e.Impreso != "" || e.Carta != "" || e.Articulo != "" {
 				t.Errorf("%q: un término habitual no lleva carta ni artículo", e.ID)
 			}
-			if e.Tipo == Habilidad || e.Tipo == Accion || e.Tipo == PalabraHabilidad {
-				t.Errorf("%q: las habilidades, acciones y palabras de habilidad salen impresas: busca la carta", e.ID)
+			// Las habilidades, acciones y palabras de habilidad salen impresas; solo se acepta el nombre
+			// habitual si ninguna carta se imprimió en español, y la nota dice cuál la lleva en inglés
+			if (e.Tipo == Habilidad || e.Tipo == Accion || e.Tipo == PalabraHabilidad) && !reNotaSoloIngles.MatchString(e.Nota) {
+				t.Errorf("%q: las habilidades, acciones y palabras de habilidad salen impresas: busca la carta (o, si solo hay cartas en inglés, dilo en la nota: «Solo hay cartas en inglés, como Carta (COL)…»)", e.ID)
 			}
 		} else if e.Articulo != "" {
 			if e.Impreso != "" || e.Carta != "" {
@@ -416,7 +420,7 @@ func TestBuscadorBilingue(t *testing.T) {
 		"fuse": "fusionar", "extort": "extorsionar", "cipher": "cifrar", "tribute": "tributo", "outlast": "supervivencia",
 		"dethrone": "destronar", "multikicker": "multiestimulo", "heroic": "heroismo", "inspired": "inspiracion",
 		"strive": "esfuerzo", "battalion": "batallon", "bloodrush": "empujon", "conspiracy": "conspiracy-draft",
-		"hidden agenda": "conspiracy-draft",
+		"hidden agenda": "agenda-oculta",
 		// Tanda 10: colecciones de 2011-2012
 		"soulbond": "unir-almas", "miracle": "milagro", "unleash": "desatar", "scavenge": "carronar",
 		"bloodthirst": "sed-de-sangre", "battle cry": "grito-de-batalla", "populate": "repoblar", "detain": "detener",
@@ -442,6 +446,14 @@ func TestBuscadorBilingue(t *testing.T) {
 		"fortify": "fortificar", "horsemanship": "caballeria", "phasing": "salir-de-fase", "phase out": "salir-de-fase",
 		"grandeur": "grandeza", "sweep": "recolectar", "secret council": "concilio-secreto",
 		"will of the planeswalkers": "voluntad-de-los-planeswalkers", "battlefront": "al-frente-de-batalla", "seek out": "descubrimientos",
+		// Tanda 15: las que faltaban del CR
+		"search": "buscar", "tutor": "buscar", "buscar": "buscar", "harness": "apropiarse", "apropiada": "apropiarse",
+		"infinity": "infinito", "infinity stone": "infinito", "villainous choice": "decision-villanesca",
+		"decision villanesca": "decision-villanesca", "absorb": "absorber", "aura swap": "cambio-de-aura",
+		"frenzy": "frenesi", "poisonous": "venenoso", "transfigure": "transfigurar", "assist": "asistir",
+		"double agenda": "agenda-oculta", "time travel": "viajar-en-el-tiempo", "living metal": "metal-viviente",
+		"convert": "convertir", "more than meets the eye": "more-than-meets-the-eye", "paradox": "paradoja",
+		"rulebreaker": "rompereglas",
 	}
 	for q, id := range casos {
 		if !encuentra(q, m[id].Clave()) {
@@ -912,6 +924,36 @@ func TestEscenariosTanda14(t *testing.T) {
 	for i := 326; i <= 345; i++ {
 		if e, ok := m[fmt.Sprintf("e%d", i)]; !ok || e.Tipo != Escenario {
 			t.Errorf("falta el escenario E%d", i)
+		}
+	}
+}
+
+// Las fichas de la tanda 15 (las que faltaban del CR) y sus escenarios deben estar siempre.
+func TestMecanicasTanda15(t *testing.T) {
+	m := porID()
+	quiero := map[Tipo][]string{
+		Habilidad: {"absorber", "cambio-de-aura", "frenesi", "venenoso", "transfigurar", "infinito", "asistir",
+			"agenda-oculta", "metal-viviente", "more-than-meets-the-eye"},
+		Accion:           {"buscar", "apropiarse", "decision-villanesca", "viajar-en-el-tiempo", "convertir"},
+		PalabraHabilidad: {"paradoja", "rompereglas"},
+	}
+	for tipo, ids := range quiero {
+		for _, id := range ids {
+			if e, ok := m[id]; !ok || e.Tipo != tipo {
+				t.Errorf("falta %q (%s)", id, tipo)
+			}
+		}
+	}
+	for i := 346; i <= 368; i++ {
+		if _, ok := m[fmt.Sprintf("e%d", i)]; !ok {
+			t.Errorf("falta el escenario E%d", i)
+		}
+	}
+	// Sin cartas en español: nombre habitual y la carta en inglés en la nota
+	for _, id := range []string{"asistir", "agenda-oculta", "metal-viviente", "more-than-meets-the-eye",
+		"viajar-en-el-tiempo", "convertir", "paradoja", "rompereglas"} {
+		if !m[id].Habitual {
+			t.Errorf("%q: debe ser un término habitual (no hay cartas en español)", id)
 		}
 	}
 }

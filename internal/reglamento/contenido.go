@@ -836,7 +836,7 @@ var contenido = []Entrada{
 		Secciones: []Seccion{
 			queHace("Con la carta en la mano, pagas el coste, la muestras y devuelves a la mano un atacante tuyo no bloqueado. La carta entra girada y atacando (702.49a) al mismo jugador, planeswalker o batalla que atacaba la criatura devuelta (702.49c)."),
 			detalles("Solo se puede usar después de declarar las bloqueadoras, porque antes ningún atacante es «no bloqueado» (ruling oficial). Si esperas al paso de daño, normalmente el daño ya estará hecho; si hay daña primero, puedes usarlo en el paso de daño de primer golpe y el ninja hace daño en el paso normal (ruling oficial)."),
-			ojo("Sus habilidades de «cuando entre» sí se disparan (603.6a), pero como no fue declarado atacante, no dispara las de «siempre que ataque» (ruling oficial). Ver escenario E117."),
+			ojo("Sus habilidades de «cuando entre» sí se disparan (603.6a), pero como no fue declarado atacante, no dispara las de «siempre que ataque» (ruling oficial). Ver escenario E117, escenario E346, escenario E347 y escenario E348."),
 		},
 		Alias:        []string{"ninjutsu", "ninja"},
 		Relacionadas: []string{"alardear", "dana-primero"},
@@ -2027,6 +2027,117 @@ var contenido = []Entrada{
 		Relacionadas: []string{"se-desvanece"},
 	},
 
+	// --- Tanda 15 (v1.44.0): las habilidades del 702 que faltaban ---
+	{
+		ID: "absorber", Tipo: Habilidad, Nombre: "Absorber", Ingles: "Absorb", Reglas: "702.64",
+		Impreso: "Todas las criaturas Fragmentado tienen la habilidad de absorber 1. (Si una fuente fuera a hacerle daño a un Fragmentado, prevén 1 punto de ese daño.)", Carta: "Fragmentado de la linfa (TSR)",
+		Secciones: []Seccion{
+			queHace("Habilidad estática: cada vez que una fuente vaya a hacerle daño a la criatura, se previene N de ese daño (702.64a)."),
+			detalles("Se aplica a cada fuente por separado: si dos criaturas le hacen daño a la vez, previene N del daño de cada una (702.64b, ruling oficial). Si tiene varias veces absorber, cada una se aplica por separado (702.64c). Si hay varios efectos que modifican ese daño, elige el orden el controlador de la criatura que lo recibe (616.1, ruling oficial)."),
+			ojo("Contra el daño que «no se puede prevenir» no hace nada (615.12)."),
+		},
+		Alias:        []string{"absorber", "absorbe", "absorb"},
+		Relacionadas: []string{"efectos-de-reemplazo"},
+	},
+	{
+		ID: "cambio-de-aura", Tipo: Habilidad, Nombre: "Cambio de aura", Ingles: "Aura swap", Reglas: "702.65",
+		Impreso: "Cambio de aura {2}{U} ({2}{U}: Intercambia este aura con una carta de aura en tu mano.)", Carta: "Alas arcanas (FUT)",
+		Secciones: []Seccion{
+			queHace("Habilidad activada de algunas Auras: pagas el coste y puedes intercambiar el Aura del campo de batalla por una carta de Aura de tu mano (702.65a)."),
+			detalles("El intercambio es simultáneo y ocurre al resolverse la habilidad (ruling oficial). El Aura que llega de la mano queda anexada al mismo objeto que la otra (701.12e)."),
+			ojo("Si una de las dos mitades no se puede hacer, por ejemplo porque el Aura de tu mano no puede encantar ese permanente, no pasa nada (702.65b, ruling oficial)."),
+		},
+		Alias:        []string{"cambio de aura", "aura swap"},
+		Relacionadas: []string{"encantar", "intercambiar"},
+	},
+	{
+		ID: "frenesi", Tipo: Habilidad, Nombre: "Frenesí", Ingles: "Frenzy", Reglas: "702.68",
+		Impreso: "Todas las criaturas Fragmentado tienen la habilidad de frenesí 1. (Siempre que un Fragmentado ataque y no sea bloqueado, obtiene +1/+0 hasta el final del turno.)", Carta: "Fragmentado del frenesí (FUT)",
+		Secciones: []Seccion{
+			queHace("Habilidad disparada: siempre que la criatura ataque y no sea bloqueada, obtiene +N/+0 hasta el final del turno (702.68a)."),
+			detalles("Se dispara en el paso de declarar bloqueadoras, después de declararlas, si la criatura está atacando y nadie la bloquea (ruling oficial). Si tiene varias veces frenesí, cada una se dispara por separado (702.68b)."),
+			ojo("También se dispara aunque no la declararas atacante, por ejemplo si entró en el campo de batalla atacando antes de que se declararan las bloqueadoras (509.3g, ruling oficial). No se dispara si la bloquean y después se quitan del combate todas sus bloqueadoras (509.3g)."),
+		},
+		Alias: []string{"frenesi", "frenzy"},
+	},
+	{
+		ID: "venenoso", Tipo: Habilidad, Nombre: "Venenoso", Ingles: "Poisonous", Reglas: "702.70",
+		Impreso: "Todas las criaturas Fragmentado tienen la habilidad de venenoso 1. (Siempre que un Fragmentado haga daño de combate a un jugador, ese jugador obtiene un contador de veneno. Un jugador con diez o más contadores de veneno pierde el juego.)", Carta: "Fragmentado virulento (TSR)",
+		Secciones: []Seccion{
+			queHace("Habilidad disparada: siempre que la criatura haga daño de combate a un jugador, ese jugador obtiene N contadores de veneno (702.70a)."),
+			detalles("Da N contadores haga el daño que haga (ruling oficial). Si la criatura no tiene infectar, el daño se hace con normalidad y quita vidas (120.3a): infectar da contadores de veneno en lugar de quitar vidas (702.90b). Si tiene varias veces venenoso, cada una se dispara por separado (702.70b)."),
+			ojo("Con diez o más contadores de veneno se pierde la partida, aunque ya no quede ningún permanente con venenoso (704.5c, ruling oficial); en Gigante de dos cabezas, con quince por equipo (704.6b). Ver escenario E366."),
+		},
+		Alias:        []string{"venenoso", "poisonous"},
+		Relacionadas: []string{"contadores-de-veneno", "infectar", "toxico"},
+	},
+	{
+		ID: "transfigurar", Tipo: Habilidad, Nombre: "Transfigurar", Ingles: "Transfigure", Reglas: "702.71",
+		Impreso: "Transfigurar {1}{B}{B} ({1}{B}{B}, sacrificar esta criatura: Busca en tu biblioteca una carta de criatura con el mismo coste de maná convertido que esta criatura y pon esa carta en juego. Luego baraja tu biblioteca. Juega esta habilidad sólo como un conjuro).", Carta: "Retuercecarne (FUT)",
+		Secciones: []Seccion{
+			queHace("Habilidad activada: pagas el coste y sacrificas la criatura para buscar en tu biblioteca una carta de criatura con su mismo valor de maná, ponerla en el campo de batalla y barajar. Solo cuando podrías lanzar un conjuro (702.71a)."),
+			detalles("Se parece a transmutar, pero se activa con el permanente en el campo de batalla y solo encuentra criaturas (ruling oficial). Puedes no encontrar ninguna aunque la tengas (701.23b). La criatura entra sin lanzarse, así que no es un hechizo (112.1)."),
+			ojo("La carta en español es de 2007 y usa nombres antiguos: el «coste de maná convertido» es el valor de maná (202.3) y «en juego» es el campo de batalla."),
+		},
+		Alias:        []string{"transfigurar", "transfigure"},
+		Relacionadas: []string{"transmutar", "buscar", "sacrificar"},
+	},
+	{
+		ID: "infinito", Tipo: Habilidad, Nombre: "Infinito (∞)", Ingles: "Infinity (∞)", Reglas: "702.186",
+		Impreso: "{6}{B}, {T}, exiliar una criatura que controlas: Aprópiate de La Gema del Alma. (Una vez apropiada, su habilidad de ∞ pasa a estar activa.) ∞ - Al comienzo de tu mantenimiento, regresa la carta de criatura objetivo de tu cementerio al campo de batalla.", Carta: "La Gema del Alma (SPM)",
+		Secciones: []Seccion{
+			queHace("El símbolo ∞ va seguido de una habilidad que el permanente solo tiene mientras esté apropiado (702.186a, 702.186b)."),
+			detalles("Hasta que lo apropias no tiene esa habilidad, y fuera del campo de batalla tampoco (ruling oficial). Cartas como La Gema del Alma se apropian con su propia habilidad activada, que dice «Aprópiate de…» (701.64a)."),
+			ojo("Estar apropiado no se copia: una copia tiene que apropiarse por separado (701.64b, ruling oficial). Ver escenario E368."),
+		},
+		Alias:        []string{"infinito", "infinity", "gema", "infinity stone"},
+		Relacionadas: []string{"apropiarse"},
+	},
+	{
+		ID: "asistir", Tipo: Habilidad, Nombre: "Asistir", Ingles: "Assist", Reglas: "702.132",
+		Habitual: true, Nota: "Solo hay cartas en inglés, como Charging Binox (BBD), donde se lee «Assist».",
+		Secciones: []Seccion{
+			queHace("Al lanzar el hechizo puedes elegir a otro jugador, que puede pagar la parte que quiera del maná genérico del coste total (702.132a)."),
+			detalles("El elegido saca su maná y paga su parte antes de que pagues tú el resto (702.132a). Solo puede pagar el genérico: el maná de color lo pagas tú (ruling oficial). Los objetivos se eligen antes de pedir ayuda (601.2c, ruling oficial). Si un efecto cambia el coste, cambia también lo que puede pagar el otro (ruling oficial)."),
+			ojo("Vale cualquier otro jugador: en un duelo solo puede ayudarte tu rival (702.132a)."),
+		},
+		Alias:        []string{"asistir", "asistencia", "assist"},
+		Relacionadas: []string{"gigante-de-dos-cabezas"},
+	},
+	{
+		ID: "agenda-oculta", Tipo: Habilidad, Nombre: "Agenda oculta", Ingles: "Hidden agenda", Reglas: "702.106",
+		Habitual: true, Nota: "Solo hay cartas en inglés, como Hired Heist (CN2), donde se lee «Hidden agenda».",
+		Secciones: []Seccion{
+			queHace("Habilidad de algunas conspiraciones: al ponerla en la zona de mando al empezar la partida, la pones boca abajo y eliges en secreto el nombre de una carta (702.106a), apuntándolo en un papel que va con ella (702.106b)."),
+			detalles("Siempre que tengas prioridad puedes ponerla boca arriba y revelar el nombre. Es una acción especial, sin pila (702.106c, 116.2j). La agenda doble es igual, pero con dos nombres distintos (702.106f). Al terminar la partida se revelan todas las que sigan boca abajo (702.106e)."),
+			ojo("El nombre se elige al empezar la partida, no al ponerla boca arriba (ruling oficial). Si tiene una habilidad disparada, tiene que estar boca arriba antes de que pase lo que la dispara (ruling oficial)."),
+		},
+		Alias:        []string{"agenda oculta", "hidden agenda", "agenda doble", "double agenda"},
+		Relacionadas: []string{"conspiracy-draft"},
+	},
+	{
+		ID: "metal-viviente", Tipo: Habilidad, Nombre: "Metal viviente", Ingles: "Living metal", Reglas: "702.161",
+		Habitual: true, Nota: "Solo hay cartas en inglés, como Optimus Prime, Hero (BOT), donde se lee «Living metal».",
+		Secciones: []Seccion{
+			queHace("Durante tu turno, este Vehículo es además una criatura artefacto (702.161a)."),
+			detalles("Mientras es criatura tiene la fuerza y la resistencia impresas (ruling oficial). En el turno de un rival no es criatura, salvo que otro efecto lo convierta en una, como uno que convierte en criaturas los artefactos que no lo son (ruling oficial). Ninguna carta con metal viviente tiene tripular."),
+			ojo("Un efecto que solo se aplica a permanentes que no son criaturas le afecta solo en los turnos de tus rivales (ruling oficial). Ver escenario E365."),
+		},
+		Alias:        []string{"metal viviente", "living metal"},
+		Relacionadas: []string{"convertir"},
+	},
+	{
+		ID: "more-than-meets-the-eye", Tipo: Habilidad, Nombre: "More Than Meets the Eye", Ingles: "More Than Meets the Eye", Reglas: "702.162",
+		Habitual: true, Nota: "Solo hay cartas en inglés, como Optimus Prime, Hero (BOT), y la ficha se queda con el nombre inglés.",
+		Secciones: []Seccion{
+			queHace("Puedes lanzar la carta convertida, con la cara trasera boca arriba, pagando este coste en vez de su coste de maná (702.162a)."),
+			detalles("Es un coste alternativo: no se combina con otros costes alternativos, pero sí con costes adicionales (601.2b, ruling oficial). El hechizo tiene las características de la cara trasera y entra en el campo de batalla con ella boca arriba (ruling oficial). Su valor de maná es el de la cara frontal (ruling oficial)."),
+			ojo("Funciona desde cualquier zona desde la que puedas lanzar la carta (702.162a)."),
+		},
+		Alias:        []string{"more than meets the eye", "transformers"},
+		Relacionadas: []string{"convertir"},
+	},
+
 	// ===================== ACCIONES (701) =====================
 	{
 		ID: "adivinar", Tipo: Accion, Nombre: "Adivinar", Ingles: "Scry", Reglas: "701.22",
@@ -2629,7 +2740,8 @@ var contenido = []Entrada{
 			detalles("Si buscas cartas y luego barajas, las encontradas no entran en el barajado (701.24b). Al buscar una carta con una característica, como «una carta de criatura», puedes no encontrarla aunque esté (701.23b), y aun así barajas, porque la instrucción se sigue igual (608.2c)."),
 			ojo("Ver escenario E299."),
 		},
-		Alias: []string{"barajar", "baraja", "shuffle", "buscar"},
+		Alias:        []string{"barajar", "baraja", "shuffle"},
+		Relacionadas: []string{"buscar"},
 	},
 	{
 		ID: "girar-y-enderezar", Tipo: Accion, Nombre: "Girar y enderezar", Ingles: "Tap and untap", Reglas: "701.26",
@@ -2663,6 +2775,62 @@ var contenido = []Entrada{
 		},
 		Alias:        []string{"triplicar", "triplica", "triple"},
 		Relacionadas: []string{"duplicar"},
+	},
+
+	// --- Tanda 15 (v1.44.0) ---
+	{
+		ID: "buscar", Tipo: Accion, Nombre: "Buscar", Ingles: "Search", Reglas: "701.23",
+		Impreso: "Busca en tu biblioteca una carta, pon esa carta en tu mano y luego baraja.", Carta: "Tutor demoníaco (CMM)",
+		Secciones: []Seccion{
+			queHace("Mirar todas las cartas de una zona, aunque esté oculta, como la biblioteca, y encontrar una que cumpla lo que se pide (701.23a)."),
+			detalles("Si se pide una característica, como «una carta de criatura», puedes no encontrarla aunque esté (701.23b). Si solo se pide una cantidad, como «una carta», tienes que encontrarla si la hay (701.23d). Lo que encuentras no se muestra, salvo que la carta lo diga (701.23e). Si te mandan buscar varias veces antes de barajar, es una sola búsqueda (701.23h)."),
+			ojo("Poner en la mano una carta que has buscado no es robarla (121.1, ruling oficial). Ver escenario E299, escenario E363 y escenario E364."),
+		},
+		Alias:        []string{"buscar", "busca", "search", "tutor"},
+		Relacionadas: []string{"barajar"},
+	},
+	{
+		ID: "apropiarse", Tipo: Accion, Nombre: "Apropiarse", Ingles: "Harness", Reglas: "701.64",
+		Impreso: "{5}{W}, {T}: Aprópiate de La Gema de la Mente. (Una vez apropiada, su habilidad de ∞ pasa a estar activa.)", Carta: "La Gema de la Mente (MSH)",
+		Secciones: []Seccion{
+			queHace("Si el permanente aún no está apropiado, pasa a estarlo (701.64a)."),
+			detalles("«Apropiado» es una marca que pueden mirar otras cartas, sobre todo la habilidad de ∞ (701.64b, 702.186b). Una vez apropiado sigue así hasta que deja el campo de batalla. No es una habilidad ni se copia (701.64b)."),
+			ojo("Si sale del campo de batalla y vuelve, es un objeto nuevo y ya no está apropiado (400.7, 701.64b). Ver escenario E368."),
+		},
+		Alias:        []string{"apropiarse", "apropiate", "apropiada", "apropiado", "harness", "harnessed"},
+		Relacionadas: []string{"infinito"},
+	},
+	{
+		ID: "decision-villanesca", Tipo: Accion, Nombre: "Enfrentarse a una decisión villanesca", Ingles: "Face a villainous choice", Reglas: "701.55",
+		Impreso: "Siempre que la Base Damocles haga daño de combate a un jugador, ese jugador se enfrenta a una decisión villanesca: sacrifica una criatura que no sea ficha de su elección o pierde 2 vidas y tú robas dos cartas.", Carta: "Base Damocles, espada de Kang (MSC)",
+		Secciones: []Seccion{
+			queHace("El jugador que se enfrenta a la decisión elige una de las dos opciones y se hace todo lo que dice la elegida (701.55a)."),
+			detalles("Puede elegir una opción ilegal o imposible, y entonces se hace todo lo que se pueda de ella (701.55b). Si varios jugadores se enfrentan a la vez, lo hacen uno a uno, en orden APNAP (701.55d). Si un efecto te hace enfrentarte varias veces, cada vez se hace entera (701.55c)."),
+			ojo("Elige el jugador que se enfrenta a la decisión, no quien controla la carta (701.55a). Ver escenario E367."),
+		},
+		Alias: []string{"decision villanesca", "enfrentarse a una decision villanesca", "villainous choice", "face a villainous choice"},
+	},
+	{
+		ID: "viajar-en-el-tiempo", Tipo: Accion, Nombre: "Viajar en el tiempo", Ingles: "Time travel", Reglas: "701.56",
+		Habitual: true, Nota: "Solo hay cartas en inglés, como Wibbly-wobbly, Timey-wimey (WHO), donde se lee «Time travel».",
+		Secciones: []Seccion{
+			queHace("Eliges los que quieras entre los permanentes que controlas con contadores de tiempo y las cartas suspendidas de las que eres propietario, y a cada uno le pones o le quitas un contador de tiempo (701.56a)."),
+			detalles("Los cambios se hacen todos a la vez, y puedes dejar alguno sin tocar (ruling oficial). Las Sagas usan contadores de sabiduría, no de tiempo, así que no las mueve (ruling oficial). Si le quitas el último contador a una carta suspendida, se dispara su habilidad de lanzarla (702.62a); si se lo quitas a un permanente con desmaterializarse, lo sacrificas (702.63a)."),
+			ojo("Los contadores de tiempo vienen sobre todo de suspender y de desmaterializarse (702.62a, 702.63a)."),
+		},
+		Alias:        []string{"viajar en el tiempo", "viaje en el tiempo", "time travel"},
+		Relacionadas: []string{"suspender", "desmaterializarse"},
+	},
+	{
+		ID: "convertir", Tipo: Accion, Nombre: "Convertir", Ingles: "Convert", Reglas: "701.28",
+		Habitual: true, Nota: "Solo hay cartas en inglés, como Optimus Prime, Hero (BOT), donde se lee «convert».",
+		Secciones: []Seccion{
+			queHace("Darle la vuelta a un permanente de dos caras para que quede boca arriba su otra cara. Funciona igual que transformar (701.28a)."),
+			detalles("No se convierte en un objeto nuevo: conserva sus contadores, sus Auras, sus Equipos y los efectos que tenía (701.28c, ruling oficial). Lo que se dispara cuando algo se transforma también se dispara cuando se convierte, y una carta que dice «transforma» lo convierte (ruling oficial). Si algo no puede transformarse, tampoco puede convertirse (701.28g)."),
+			ojo("No es lo mismo que ponerlo boca arriba o boca abajo, y no dispara lo que depende de eso (701.28b). En el campo de batalla, su valor de maná es el de la cara frontal (ruling oficial)."),
+		},
+		Alias:        []string{"convertir", "convierte", "convertido", "convert", "converted"},
+		Relacionadas: []string{"transformar", "more-than-meets-the-eye"},
 	},
 
 	// ===================== PALABRAS DE HABILIDAD (207.2c) =====================
@@ -2866,7 +3034,7 @@ var contenido = []Entrada{
 		Impreso: "Corrupto — Mientras un oponente tenga tres o más contadores de veneno, la Apóstol de la invasión tiene la habilidad de dañar dos veces.", Carta: "Apóstol de la invasión (ONE)",
 		Secciones: []Seccion{
 			queHace("Encabeza efectos que mejoran si un jugador tiene tres o más contadores de veneno: casi siempre un oponente, pero algunas miran al controlador del objetivo, que puedes ser tú, y otras cuentan cada oponente envenenado."),
-			detalles("Los contadores de veneno los dan sobre todo las criaturas con tóxico (702.164c)."),
+			detalles("Los contadores de veneno los dan sobre todo las criaturas con tóxico (702.164c). Las cartas la escriben como palabra de habilidad, aunque la lista de la 207.2c no la incluye."),
 			ojo(ojoPalabra),
 		},
 		Alias:        []string{"corrupto", "corrupted"},
@@ -3366,6 +3534,30 @@ var contenido = []Entrada{
 			ojo(ojoPalabra),
 		},
 		Alias: []string{"descubrimientos", "seek out"},
+	},
+
+	// --- Tanda 15 (v1.44.0) ---
+	{
+		ID: "paradoja", Tipo: PalabraHabilidad, Nombre: "Paradoja", Ingles: "Paradox", Reglas: "207.2c",
+		Habitual: true, Nota: "Solo hay cartas en inglés, como Memory Worm (WHO), donde se lee «Paradox».",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades que se fijan en los hechizos que lanzas desde cualquier sitio que no sea tu mano. Casi siempre se disparan al lanzar uno, y algunos instantáneos y conjuros cuentan cuántos has lanzado así este turno."),
+			detalles("Cuentan los hechizos lanzados desde el exilio, el cementerio, la zona de mando o desde fuera de la partida (ruling oficial). Copiar un hechizo no es lanzarlo (707.10) y no cuenta, salvo que la carta diga que lanzas la copia (ruling oficial). La de una criatura solo funciona en el campo de batalla: lanzar esa misma criatura desde fuera de tu mano no la dispara (ruling oficial). Un instantáneo o conjuro que los cuenta se cuenta a sí mismo si lo lanzaste desde fuera de tu mano (ruling oficial)."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"paradoja", "paradox"},
+		Relacionadas: []string{"lanzar"},
+	},
+	{
+		ID: "rompereglas", Tipo: PalabraHabilidad, Nombre: "Rompereglas", Ingles: "Rulebreaker", Reglas: "207.2c, 903.5e",
+		Habitual: true, Nota: "Solo hay cartas en inglés, como Valko Indorian (MBC), donde se lee «Rulebreaker».",
+		Secciones: []Seccion{
+			queHace("Encabeza habilidades de comandantes que cambian cómo se construye el mazo, por ejemplo dejando meter cartas de cierto tipo de cualquier identidad de color y cualquier tierra básica (903.5e)."),
+			detalles("Solo funcionan si la carta es el comandante del mazo, y se aplican antes de empezar la partida (903.5e, 113.6n). Lo que la habilidad no permite expresamente sigue teniendo que encajar en la identidad de color del comandante (903.5c, 903.5e). No hace legal una carta prohibida (113.6n)."),
+			ojo(ojoPalabra),
+		},
+		Alias:        []string{"rompereglas", "rulebreaker"},
+		Relacionadas: []string{"identidad-de-color", "mazo-de-commander"},
 	},
 
 	// ===================== CONCEPTOS =====================
@@ -7026,5 +7218,190 @@ var contenido = []Entrada{
 			porQue("El objetivo tiene que cumplir lo que pide el hechizo (601.2c), y «criatura objetivo» no dice de quién (115.1a). Antimaleficio solo impide que te apunten los oponentes (702.11b), pero velo y protección también te lo impiden a ti (702.18a, 702.16b)."),
 		},
 		Relacionadas: []string{"objetivo"},
+	},
+	// --- Tanda 15 (v1.44.0): ¿se puede contrarrestar? Lanzar, poner en el campo y qué usa la pila ---
+	{
+		ID: "e346", Tipo: Escenario, Nombre: "El rival usa ninjutsu. ¿Puedo contrarrestar al ninja con un contrahechizo? ¿Puedo destruirlo antes de que haga daño?",
+		Secciones: []Seccion{
+			solucion("Con un contrahechizo, **no**: el ninja no se lanza, así que no hay hechizo que contrarrestar. Se puede contrarrestar la habilidad de ninjutsu con una carta que contrarreste habilidades, y entonces el ninja y la criatura devuelta se quedan en la mano del rival. Destruirlo, **sí**: cuando la habilidad se resuelve, hay prioridad antes del daño de combate. Lo que no puedes es responder matando a la criatura que devuelve, porque ya está en su mano."),
+			porQue("Ninjutsu es una habilidad activada que pone la carta en el campo de batalla (702.49a), así que el ninja nunca es un hechizo (112.1), y lo que solo contrarresta hechizos no afecta a las habilidades (113.9). Devolver al atacante es parte del coste, que se paga al activarla y no se recupera aunque contrarresten la habilidad (701.6b). Cuando algo se resuelve, el jugador activo recibe prioridad (117.3b), y el paso no termina hasta que todos pasan seguidos (117.4)."),
+		},
+		Relacionadas: []string{"ninjutsu", "contrarrestar", "pila"},
+	},
+	{
+		ID: "e347", Tipo: Escenario, Nombre: "Ya se ha hecho el daño de combate. ¿Puedo usar ninjutsu para devolver a mi mano un atacante no bloqueado?",
+		Secciones: []Seccion{
+			solucion("**Sí**: puedes activarlo en el paso de daño de combate o en el de final del combate. El atacante vuelve a tu mano, pero el ninja entra con el daño ya hecho, así que normalmente no hace daño. Sus habilidades de «cuando entre» sí se disparan."),
+			porQue("Ninjutsu se puede activar en el paso de declarar bloqueadoras, en el de daño de combate o en el de final del combate, y como el daño se hace todo a la vez, si esperas el ninja no suele hacer daño (ruling oficial). La criatura sigue siendo un atacante no bloqueado hasta que termina el combate (509.1h, 511.3). Las habilidades de «cuando entre» se disparan entre como entre el permanente (603.6a)."),
+		},
+		Relacionadas: []string{"ninjutsu"},
+	},
+	{
+		ID: "e348", Tipo: Escenario, Nombre: "Pongo a mi comandante en el campo de batalla con ninjutsu de comandante desde la zona de mando. ¿Pago el impuesto? ¿Sube para la próxima vez?",
+		Secciones: []Seccion{
+			solucion("**No** a las dos: no pagas el impuesto y no cuenta para el que pagarás la próxima vez que lo lances."),
+			porQue("El impuesto se suma al lanzar el comandante desde la zona de mando y cuenta las veces que lo has lanzado desde allí (903.8). Ninjutsu de comandante es una habilidad activada que lo pone en el campo de batalla sin lanzarlo (702.49d, ruling oficial)."),
+		},
+		Relacionadas: []string{"ninjutsu", "impuesto-de-comandante"},
+	},
+	{
+		ID: "e349", Tipo: Escenario, Nombre: "El rival lanza una criatura con «Este hechizo no puede ser contrarrestado». ¿Puedo responderle? ¿Puedo destruirla cuando entre?",
+		Secciones: []Seccion{
+			solucion("**Sí** a las dos. Mientras está en la pila puedes responder con lo que quieras; lo único que no sirve es contrarrestarla. Cuando se resuelve es un permanente como cualquier otro, y puedes destruirlo, exiliarlo o devolverlo a la mano. Sus habilidades de «cuando entre» no están protegidas: se pueden contrarrestar con una carta que contrarreste habilidades."),
+			porQue("«No puede ser contrarrestado» funciona mientras el hechizo está en la pila (113.6g) y solo impide contrarrestarlo (101.2): el hechizo no se resuelve hasta que todos los jugadores pasan la prioridad seguidos (117.4). Al resolverse deja de ser un hechizo (112.1). La protección del hechizo no pasa a sus habilidades disparadas: una habilidad es incontrarrestable si lo dice ella misma (603.1a) o si lo dice otro efecto, y si no, se contrarresta con efectos que contrarrestan habilidades (113.9)."),
+		},
+		Relacionadas: []string{"contrarrestar", "pila"},
+	},
+	{
+		ID: "e350", Tipo: Escenario, Nombre: "¿Puedo usar un Contrahechizo («Contrarresta el hechizo objetivo») contra una habilidad activada o disparada?",
+		Secciones: []Seccion{
+			solucion("**No**: una habilidad no es un hechizo. Hacen falta cartas que contrarresten habilidades, como Reprimir («Contrarresta la habilidad objetivo activada o disparada»). Las habilidades estáticas no se pueden contrarrestar con nada, y las de maná tampoco, porque no usan la pila."),
+			porQue("Las habilidades activadas y disparadas de la pila no son hechizos, así que no las afecta lo que solo contrarresta hechizos, y las estáticas no usan la pila (113.9). Las habilidades de maná se resuelven en cuanto se activan, sin pasar por la pila (605.3b)."),
+		},
+		Relacionadas: []string{"contrarrestar", "pila"},
+	},
+	{
+		ID: "e351", Tipo: Escenario, Nombre: "Pongo en el campo de batalla una criatura de mi cementerio con un efecto. ¿Se disparan mis habilidades de «siempre que lances un hechizo de criatura»? ¿Y su «cuando entre»?",
+		Secciones: []Seccion{
+			solucion("Las de «siempre que lances», **no**, porque no la has lanzado. Su «cuando entre», **sí**."),
+			porQue("Lo que se dispara al lanzar un hechizo se dispara cuando terminas de lanzarlo (601.2i), y una carta que va directamente al campo de batalla nunca es un hechizo, porque un hechizo es una carta en la pila (112.1). Las habilidades de «cuando entre» se disparan entre como entre el permanente (603.6a)."),
+		},
+		Relacionadas: []string{"lanzar"},
+	},
+	{
+		ID: "e352", Tipo: Escenario, Nombre: "Lanzo una criatura con cascada y el rival la contrarresta. ¿Hago la cascada igual? ¿Puede contrarrestar también lo que lance con ella?",
+		Secciones: []Seccion{
+			solucion("La cascada se hace **igual**: se dispara al lanzar el hechizo y se resuelve antes que él, aunque lo contrarresten. Y **sí**: lo que lanzas con la cascada es un hechizo normal, aunque no pagues su coste, así que se puede contrarrestar."),
+			porQue("Cascada es una habilidad disparada que se dispara al lanzar el hechizo (702.85a) y existe en la pila con independencia de él (113.7a), así que se resuelve aunque contrarresten el hechizo (ruling oficial). La carta que encuentras se lanza (702.85a), así que va a la pila como hechizo (112.1) y se puede contrarrestar (701.6a)."),
+		},
+		Relacionadas: []string{"cascada", "contrarrestar"},
+	},
+	{
+		ID: "e353", Tipo: Escenario, Nombre: "El rival contrarresta mi hechizo con tormenta. ¿Hago las copias? ¿Puede contrarrestarlas?",
+		Secciones: []Seccion{
+			solucion("**Sí**, haces las copias, porque la tormenta se dispara al lanzar el hechizo. Cada copia es un hechizo que se puede contrarrestar, pero una a una: contrarrestar el original no afecta a las copias. Si el rival contrarresta la habilidad de tormenta con una carta que contrarresta habilidades, no hay copias."),
+			porQue("Tormenta es una habilidad disparada que se dispara al lanzar el hechizo (702.40a) y existe en la pila con independencia de él (113.7a). Una copia de un hechizo también es un hechizo (707.10), y hay que contrarrestar cada copia por separado (ruling oficial). Si se contrarresta la habilidad, no se pone ninguna copia en la pila (ruling oficial)."),
+		},
+		Relacionadas: []string{"tormenta", "contrarrestar"},
+	},
+	{
+		ID: "e354", Tipo: Escenario, Nombre: "Quito el último contador de tiempo de mi carta suspendida y la lanzo. ¿Me la pueden contrarrestar?",
+		Secciones: []Seccion{
+			solucion("**Sí**: la lanzas sin pagar su coste de maná, pero es un hechizo normal y se puede contrarrestar. Si te la contrarrestan, va a tu cementerio."),
+			porQue("Al quitarle el último contador puedes jugarla sin pagar su coste de maná (702.62a). Lanzarla la pone en la pila como hechizo (112.1), y un hechizo contrarrestado va al cementerio de su propietario (701.6a)."),
+		},
+		Relacionadas: []string{"suspender", "contrarrestar"},
+	},
+	{
+		ID: "e355", Tipo: Escenario, Nombre: "El rival lanza un encantamiento que da -1/-1 a mis criaturas. ¿Puedo salvar a mis criaturas 1/1 cuando ya esté en el campo de batalla?",
+		Secciones: []Seccion{
+			solucion("Cuando ya está en el campo, **no**: su habilidad estática se aplica al momento y tus 1/1 mueren antes de que nadie pueda hacer nada. Tienes que actuar **en respuesta al hechizo**, mientras está en la pila, por ejemplo contrarrestándolo."),
+			porQue("Las habilidades estáticas no usan la pila y no se pueden contrarrestar (113.9), y se aplican mientras el permanente esté en el campo de batalla (604.2). Una criatura con resistencia 0 o menos va al cementerio como acción basada en estado (704.5f), y eso se hace antes de que ningún jugador reciba prioridad (117.5)."),
+		},
+		Relacionadas: []string{"acciones-basadas-en-estado", "pila"},
+	},
+	{
+		ID: "e356", Tipo: Escenario, Nombre: "Mi criatura va a morir en el combate. ¿Puedo sacrificarla justo después de que haga su daño?",
+		Secciones: []Seccion{
+			solucion("**No**: el daño de combate se hace de golpe y no hay ningún momento entre asignarlo y hacerlo. Si la sacrificas antes, no hace daño; después, ya habrá muerto. Solo si alguna criatura tiene daña primero o daña dos veces hay dos pasos de daño, con prioridad entre ellos."),
+			porQue("Todo el daño de combate asignado se hace a la vez, como acción de turno que no usa la pila, y nadie puede lanzar ni activar nada entre medias (510.2). La criatura con daño letal se destruye como acción basada en estado antes de que nadie reciba prioridad (704.5g, 117.5). Con daña primero o daña dos veces hay un segundo paso de daño de combate (510.4)."),
+		},
+		Relacionadas: []string{"dano-letal", "dana-primero"},
+	},
+	{
+		ID: "e357", Tipo: Escenario, Nombre: "El rival me lanza una Fuga de maná («Contrarresta el hechizo objetivo a menos que su controlador pague {3}»). ¿Puedo girar tierras en ese momento para pagar?",
+		Secciones: []Seccion{
+			solucion("**Sí**: cuando se resuelve la Fuga de maná puedes sacar maná de tus tierras y pagar {3}. Si no puedes o no quieres pagar, tu hechizo queda contrarrestado."),
+			porQue("Las habilidades de maná se pueden activar siempre que una regla o un efecto pida pagar maná, también en mitad de la resolución de un hechizo (117.1d, 605.3a). El hechizo sigue sus instrucciones en el orden escrito (608.2c)."),
+		},
+		Relacionadas: []string{"contrarrestar"},
+	},
+	{
+		ID: "e358", Tipo: Escenario, Nombre: "Contrarresto la habilidad de «cuando entre» de una criatura con una carta que contrarresta habilidades. ¿Qué pasa con la criatura?",
+		Secciones: []Seccion{
+			solucion("La criatura **se queda** en el campo de batalla: solo se anula lo que iba a hacer esa habilidad."),
+			porQue("La habilidad se disparó porque la criatura ya había entrado (603.6a). Contrarrestarla la quita de la pila sin que haga nada (701.6a), y la habilidad existe en la pila con independencia de su fuente (113.7a)."),
+		},
+		Relacionadas: []string{"contrarrestar"},
+	},
+	{
+		ID: "e359", Tipo: Escenario, Nombre: "Mi hechizo «no puede ser contrarrestado», pero el rival le da antimaleficio a su objetivo en respuesta. ¿Se resuelve?",
+		Secciones: []Seccion{
+			solucion("**No**: si todos sus objetivos son ilegales, no se resuelve y va a tu cementerio. Que no pueda ser contrarrestado no lo salva, porque nadie lo está contrarrestando."),
+			porQue("Al resolverse, el hechizo comprueba sus objetivos y, si todos son ilegales, no se resuelve (608.2b). Una criatura con antimaleficio no puede ser objetivo de lo que controlan sus oponentes (702.11b). «No puede ser contrarrestado» solo impide contrarrestarlo (101.2, 113.6g)."),
+		},
+		Relacionadas: []string{"objetivo", "antimaleficio"},
+	},
+	{
+		ID: "e360", Tipo: Escenario, Nombre: "Me contrarrestan el comandante que lancé desde la zona de mando. ¿Vuelve a la zona de mando? ¿La próxima vez pago más impuesto?",
+		Secciones: []Seccion{
+			solucion("**Sí** a las dos: va a tu cementerio y puedes devolverlo a la zona de mando, y esa vez cuenta para el impuesto aunque te lo contrarrestaran."),
+			porQue("Un hechizo contrarrestado va al cementerio de su propietario (701.6a), y si un comandante llega al cementerio, su propietario puede ponerlo en la zona de mando como acción basada en estado (903.9a). El impuesto cuenta las veces que lo has lanzado desde la zona de mando (903.8), y el comandante ya se había lanzado antes de que lo contrarrestaran (601.2i)."),
+		},
+		Relacionadas: []string{"impuesto-de-comandante", "volver-a-la-zona-de-mando"},
+	},
+	{
+		ID: "e361", Tipo: Escenario, Nombre: "Se me pasó contrarrestar la criatura del rival y ya se ha resuelto. ¿Puedo contrarrestarla ahora?",
+		Secciones: []Seccion{
+			solucion("**No**: una vez resuelta ya no es un hechizo, sino un permanente, y solo se puede contrarrestar lo que está en la pila. Tendrás que destruirla, exiliarla o devolverla a la mano."),
+			porQue("Un hechizo es una carta en la pila y deja de serlo cuando se resuelve (112.1); si es de permanente, al resolverse entra en el campo de batalla (608.3a). Contrarrestar es quitar un hechizo o una habilidad de la pila (701.6a)."),
+		},
+		Relacionadas: []string{"contrarrestar", "pila"},
+	},
+	{
+		ID: "e362", Tipo: Escenario, Nombre: "El rival activa una habilidad de lealtad y yo destruyo el planeswalker en respuesta. ¿Se resuelve la habilidad?",
+		Secciones: []Seccion{
+			solucion("**Sí**, se resuelve igual. Y el rival no recupera los contadores de lealtad que quitó para activarla."),
+			porQue("Una habilidad activada existe en la pila con independencia de su fuente, y destruir la fuente no la afecta (113.7a). Poner o quitar los contadores de lealtad es el coste de la habilidad (606.4), y se paga al activarla (602.2b)."),
+		},
+		Relacionadas: []string{"planeswalker", "pila"},
+	},
+	{
+		ID: "e363", Tipo: Escenario, Nombre: "Busco en mi biblioteca una carta y la pongo en mi mano. ¿Tengo que enseñársela al rival?",
+		Secciones: []Seccion{
+			solucion("**No**, salvo que la carta diga que la muestres. Muchas cartas que buscan algo concreto lo piden con «muéstrala»."),
+			porQue("Si la instrucción de buscar no dice que muestres lo que encuentras, no se muestra (701.23e). Por ejemplo, con el Tutor demoníaco no la enseñas (ruling oficial)."),
+		},
+		Relacionadas: []string{"buscar"},
+	},
+	{
+		ID: "e364", Tipo: Escenario, Nombre: "Pongo en mi mano una carta que he buscado en mi biblioteca. ¿Cuenta como robarla?",
+		Secciones: []Seccion{
+			solucion("**No**: no la robas, así que no se dispara lo de «siempre que robes una carta»."),
+			porQue("Robar es poner en tu mano la primera carta de tu biblioteca (121.1). La carta que buscas va directamente a la mano sin robarla (ruling oficial)."),
+		},
+		Relacionadas: []string{"buscar"},
+	},
+	{
+		ID: "e365", Tipo: Escenario, Nombre: "Tengo un Vehículo con metal viviente. ¿Puede bloquear en el turno del rival?",
+		Secciones: []Seccion{
+			solucion("**Normalmente no**: metal viviente lo hace criatura solo durante tu turno, y ninguna carta con metal viviente tiene tripular. Solo podría bloquear si otro efecto lo convierte en criatura en el turno del rival, como uno que convierte en criaturas los artefactos que no lo son."),
+			porQue("Metal viviente lo hace criatura artefacto durante tu turno (702.161a), y para bloquear hay que ser una criatura (506.3). Un efecto que convierte en criaturas los artefactos que no lo son sí le afecta en el turno de un rival (ruling oficial)."),
+		},
+		Relacionadas: []string{"metal-viviente"},
+	},
+	{
+		ID: "e366", Tipo: Escenario, Nombre: "Mi criatura con venenoso 1 le hace 3 de daño de combate al rival. ¿Cuántos contadores de veneno recibe? ¿Pierde vidas?",
+		Secciones: []Seccion{
+			solucion("Recibe **un** contador, haga el daño que haga, y además pierde las 3 vidas."),
+			porQue("Venenoso N da N contadores cada vez que la criatura hace daño de combate a un jugador, sin contar cuánto daño (702.70a, ruling oficial). El daño de una fuente sin infectar quita vidas con normalidad (120.3a)."),
+		},
+		Relacionadas: []string{"venenoso", "contadores-de-veneno"},
+	},
+	{
+		ID: "e367", Tipo: Escenario, Nombre: "Me enfrento a una decisión villanesca: sacrificar una criatura que no sea ficha, o perder 2 vidas y que el rival robe dos cartas. No tengo criaturas. ¿Puedo elegir sacrificar?",
+		Secciones: []Seccion{
+			solucion("**Sí**: puedes elegir la opción que no puedes cumplir. Se hace lo que se pueda de ella, que aquí es nada."),
+			porQue("Ante una decisión villanesca se puede elegir una opción ilegal o imposible, y se hace todo lo que se pueda de ella (701.55b). Es una excepción a la regla general, que no deja elegir una opción imposible (608.2d)."),
+		},
+		Relacionadas: []string{"decision-villanesca"},
+	},
+	{
+		ID: "e368", Tipo: Escenario, Nombre: "Mi Gema del Alma apropiada sale del campo de batalla y vuelve. ¿Sigue apropiada?",
+		Secciones: []Seccion{
+			solucion("**No**: vuelve sin apropiar y su habilidad de ∞ no funciona hasta que la apropies otra vez."),
+			porQue("Un permanente apropiado sigue así hasta que deja el campo de batalla (701.64b), y al cambiar de zona es un objeto nuevo, sin relación con el anterior (400.7). La habilidad de ∞ solo funciona mientras esté apropiado (702.186b)."),
+		},
+		Relacionadas: []string{"apropiarse", "infinito"},
 	},
 }

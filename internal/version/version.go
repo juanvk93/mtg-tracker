@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.43.5"
+const Version = "1.44.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,16 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.44.0",
+			Fecha:   "2026-12-15",
+			Cambios: []string{
+				"Reglamento, tanda 15: 23 escenarios nuevos (E346–E368) sobre qué se puede contrarrestar y qué usa la pila: ninjutsu, hechizos que no pueden ser contrarrestados, contrarrestar habilidades, cascada, tormenta, suspender, habilidades estáticas, daño de combate, comandantes contrarrestados, buscar en la biblioteca…",
+				"Reglamento: 17 fichas nuevas con todo lo que faltaba de las acciones y habilidades del reglamento oficial: Buscar, Apropiarse e Infinito (∞), Enfrentarse a una decisión villanesca, Absorber, Cambio de aura, Frenesí, Venenoso y Transfigurar, y, con su nombre habitual porque solo hay cartas en inglés, Asistir, Agenda oculta, Metal viviente, Convertir, More Than Meets the Eye, Viajar en el tiempo, Paradoja y Rompereglas",
+				"Reglamento: la ficha Corrupto aclara que no está en la lista oficial de palabras de habilidad",
+				"Colecciones: Battlebond muestra Asistir, y Commander Legends, Commander Masters y The List muestran Camarada en vez de Elegir un Trasfondo",
+			},
+		},
 		{
 			Version: "1.43.5",
 			Fecha:   "2026-12-15",

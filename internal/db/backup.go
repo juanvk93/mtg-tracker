@@ -51,6 +51,7 @@ type BackupSesion struct {
 	Descripcion         string `json:"descripcion"`
 	Coleccion           string `json:"coleccion,omitempty"`
 	EnfrentamientoUnico bool   `json:"enfrentamiento_unico,omitempty"`
+	RondasSugeridas     bool   `json:"rondas_sugeridas,omitempty"`
 }
 
 // BackupResultado representa el resultado completo de un jugador en una sesión
@@ -113,7 +114,7 @@ func ExportarBackup(db *sql.DB) ([]byte, error) {
 
 	// Sesiones
 	if err := func() error {
-		rows, err := db.Query(`SELECT id, temporada_id, fecha, descripcion, coleccion, enfrentamiento_unico FROM sesiones ORDER BY id`)
+		rows, err := db.Query(`SELECT id, temporada_id, fecha, descripcion, coleccion, enfrentamiento_unico, rondas_sugeridas FROM sesiones ORDER BY id`)
 		if err != nil {
 			return fmt.Errorf("exportar sesiones: %w", err)
 		}
@@ -121,7 +122,7 @@ func ExportarBackup(db *sql.DB) ([]byte, error) {
 		for rows.Next() {
 			var s BackupSesion
 			var fecha time.Time
-			if err := rows.Scan(&s.ID, &s.TemporadaID, &fecha, &s.Descripcion, &s.Coleccion, &s.EnfrentamientoUnico); err != nil {
+			if err := rows.Scan(&s.ID, &s.TemporadaID, &fecha, &s.Descripcion, &s.Coleccion, &s.EnfrentamientoUnico, &s.RondasSugeridas); err != nil {
 				return err
 			}
 			s.Fecha = fecha.Format("2006-01-02")
@@ -354,8 +355,8 @@ func ImportarBackup(db *sql.DB, data []byte) (*ResultadoImport, error) {
 		idExistente, err := buscarSesionExistente(tx, nuevaTemporadaID, s.Fecha, s.Descripcion, maxSesionPrevia, sesionAsignada)
 		if err == sql.ErrNoRows {
 			err = tx.QueryRow(
-				`INSERT INTO sesiones (temporada_id, fecha, descripcion, coleccion, enfrentamiento_unico) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-				nuevaTemporadaID, s.Fecha, s.Descripcion, s.Coleccion, s.EnfrentamientoUnico,
+				`INSERT INTO sesiones (temporada_id, fecha, descripcion, coleccion, enfrentamiento_unico, rondas_sugeridas) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+				nuevaTemporadaID, s.Fecha, s.Descripcion, s.Coleccion, s.EnfrentamientoUnico, s.RondasSugeridas && s.EnfrentamientoUnico,
 			).Scan(&idExistente)
 			if err != nil {
 				return nil, fmt.Errorf("insertar sesión %s: %w", s.Fecha, err)

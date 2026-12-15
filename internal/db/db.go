@@ -105,6 +105,7 @@ func aplicarEsquema(db *sql.DB) error {
 		`ALTER TABLE resultados ADD COLUMN IF NOT EXISTS notas TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE sesiones ADD COLUMN IF NOT EXISTS enfrentamiento_unico BOOLEAN NOT NULL DEFAULT false`,
 		`ALTER TABLE sesiones ADD COLUMN IF NOT EXISTS coleccion TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE sesiones ADD COLUMN IF NOT EXISTS rondas_sugeridas BOOLEAN NOT NULL DEFAULT false`,
 		// Correcciones de datos idempotentes: el avatar "Nieve" se guardaba como ms-snow,
 		// que no existe en Mana Font (se veía vacío); la clase correcta es ms-s
 		`UPDATE jugadores SET avatar = 'ms-s' WHERE avatar = 'ms-snow'`,

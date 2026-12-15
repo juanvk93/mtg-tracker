@@ -25,6 +25,16 @@
   <button type="button" id="btn-vista-matriz" class="btn btn-secondary">⚡ Vista rápida (matriz)</button>
 </div>
 
+<!-- Rondas sugeridas (static/js/rondas.js): se recalcula con quién juega y las victorias marcadas, sin guardar -->
+<div class="card mb-3 rondas" id="rondas" hidden>
+  <div class="rondas-cab">
+    <div class="section-title">Rondas sugeridas</div>
+    <span class="rondas-progreso" id="rondas-progreso"></span>
+  </div>
+  <div id="rondas-cuerpo"></div>
+  <p class="text-xs text-faint rondas-nota">Orientativo: si jugáis en otro orden, marca los resultados y se recalcula con lo que falte.</p>
+</div>
+
 <form method="POST" action="/admin/sesion/{{.Sesion.ID}}/resultados" id="form-resultados" class="form-guardar-resultados"{{if not .SinResultados}} data-tenia-resultados="1"{{end}}>
   <input type="hidden" name="jugadores_sesion" id="jugadores-sesion-ids" value="">
 
@@ -50,6 +60,11 @@
           <input type="checkbox" name="enfrentamiento_unico" class="modo-unico" data-form="form-resultados"{{if .Sesion.EnfrentamientoUnico}} checked{{end}}>
           <span><strong>Cada pareja se enfrenta una sola vez</strong><br>
           <span class="text-xs text-muted">Si A gana a B, ya no se podrá marcar que B ganó a A.</span></span>
+        </label>
+        <label class="check-modo" style="margin-top:10px">
+          <input type="checkbox" name="rondas_sugeridas" class="rondas-sugeridas" data-form="form-resultados"{{if .Sesion.RondasSugeridas}} checked{{end}}>
+          <span><strong>Rondas sugeridas</strong><br>
+          <span class="text-xs text-muted">Propone quién juega contra quién con los enfrentamientos que faltan. Es orientativo: si jugáis en otro orden, se recalcula.</span></span>
         </label>
     </div>
   </div>
@@ -126,6 +141,11 @@
           <input type="checkbox" name="enfrentamiento_unico" class="modo-unico" data-form="form-matriz"{{if .Sesion.EnfrentamientoUnico}} checked{{end}}>
           <span><strong>Cada pareja se enfrenta una sola vez</strong><br>
           <span class="text-xs text-muted">Si A gana a B, ya no se podrá marcar que B ganó a A.</span></span>
+        </label>
+        <label class="check-modo" style="margin-top:10px">
+          <input type="checkbox" name="rondas_sugeridas" class="rondas-sugeridas" data-form="form-matriz"{{if .Sesion.RondasSugeridas}} checked{{end}}>
+          <span><strong>Rondas sugeridas</strong><br>
+          <span class="text-xs text-muted">Propone quién juega contra quién con los enfrentamientos que faltan. Es orientativo: si jugáis en otro orden, se recalcula.</span></span>
         </label>
   </div>
   <div class="card" style="padding:0">
@@ -239,10 +259,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Paso 3: Ahora sí, actualizar visibilidad de rivales una sola vez
   actualizarRivalesVisibles();
+  pintarRondas();
 });
 </script>
 
 </main>
+<script src="/static/js/rondas.js?v={{appVersion}}"></script>
 <script src="/static/js/main.js?v={{appVersion}}"></script>
 </body>
 </html>{{end}}

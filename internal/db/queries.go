@@ -391,15 +391,16 @@ func ObtenerTodasLasSesiones(db *sql.DB) ([]models.Sesion, error) {
 // ObtenerSesion devuelve una sesión por ID
 func ObtenerSesion(db *sql.DB, id int) (models.Sesion, error) {
 	var s models.Sesion
-	err := db.QueryRow(`SELECT id, temporada_id, fecha, descripcion, coleccion, enfrentamiento_unico FROM sesiones WHERE id=$1`, id).
-		Scan(&s.ID, &s.TemporadaID, &s.Fecha, &s.Descripcion, &s.Coleccion, &s.EnfrentamientoUnico)
+	err := db.QueryRow(`SELECT id, temporada_id, fecha, descripcion, coleccion, enfrentamiento_unico, rondas_sugeridas FROM sesiones WHERE id=$1`, id).
+		Scan(&s.ID, &s.TemporadaID, &s.Fecha, &s.Descripcion, &s.Coleccion, &s.EnfrentamientoUnico, &s.RondasSugeridas)
 	return s, err
 }
 
-// ActualizarDescripcionSesion cambia la fecha, la descripción, la colección y el modo de enfrentamiento de una sesión existente
-func ActualizarDescripcionSesion(db *sql.DB, id int, fecha time.Time, descripcion, coleccion string, enfrentamientoUnico bool) error {
-	return unaFila(db.Exec(`UPDATE sesiones SET fecha=$1, descripcion=$2, coleccion=$3, enfrentamiento_unico=$4 WHERE id=$5`,
-		fecha.Format("2006-01-02"), descripcion, coleccion, enfrentamientoUnico, id))
+// ActualizarDescripcionSesion cambia la fecha, la descripción, la colección, el modo de enfrentamiento
+// y las rondas sugeridas de una sesión existente
+func ActualizarDescripcionSesion(db *sql.DB, id int, fecha time.Time, descripcion, coleccion string, enfrentamientoUnico, rondasSugeridas bool) error {
+	return unaFila(db.Exec(`UPDATE sesiones SET fecha=$1, descripcion=$2, coleccion=$3, enfrentamiento_unico=$4, rondas_sugeridas=$5 WHERE id=$6`,
+		fecha.Format("2006-01-02"), descripcion, coleccion, enfrentamientoUnico, rondasSugeridas, id))
 }
 
 // BorrarSesion elimina una sesión y todos sus resultados (victorias y colores caen en
@@ -472,11 +473,11 @@ func ObtenerGanadorSesion(database *sql.DB, sesionID int) *GanadorSesion {
 }
 
 // CrearSesion inserta una nueva sesión de draft, devuelve el ID generado
-func CrearSesion(db *sql.DB, temporadaID int, fecha time.Time, descripcion, coleccion string, enfrentamientoUnico bool) (int64, error) {
+func CrearSesion(db *sql.DB, temporadaID int, fecha time.Time, descripcion, coleccion string, enfrentamientoUnico, rondasSugeridas bool) (int64, error) {
 	var id int64
 	err := db.QueryRow(
-		`INSERT INTO sesiones (temporada_id, fecha, descripcion, coleccion, enfrentamiento_unico) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-		temporadaID, fecha.Format("2006-01-02"), descripcion, coleccion, enfrentamientoUnico,
+		`INSERT INTO sesiones (temporada_id, fecha, descripcion, coleccion, enfrentamiento_unico, rondas_sugeridas) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+		temporadaID, fecha.Format("2006-01-02"), descripcion, coleccion, enfrentamientoUnico, rondasSugeridas,
 	).Scan(&id)
 	if err != nil {
 		return 0, err
@@ -505,15 +506,15 @@ type ResultadoJugador struct {
 // colección y el modo, el borrado de los jugadores que ya no participan y el resultado de cada
 // participante. Si algo falla no se guarda nada, así nunca quedan sesiones a medias.
 // Las victorias y colores deben venir ya validados (ver handlers.AdminGuardarResultados).
-func GuardarResultadosSesion(db *sql.DB, sesionID int, fecha time.Time, descripcion, coleccion string, enfrentamientoUnico bool, resultados []ResultadoJugador) error {
+func GuardarResultadosSesion(db *sql.DB, sesionID int, fecha time.Time, descripcion, coleccion string, enfrentamientoUnico, rondasSugeridas bool, resultados []ResultadoJugador) error {
 	tx, err := db.Begin()
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
 
-	res, err := tx.Exec(`UPDATE sesiones SET fecha=$1, descripcion=$2, coleccion=$3, enfrentamiento_unico=$4 WHERE id=$5`,
-		fecha.Format("2006-01-02"), descripcion, coleccion, enfrentamientoUnico, sesionID)
+	res, err := tx.Exec(`UPDATE sesiones SET fecha=$1, descripcion=$2, coleccion=$3, enfrentamiento_unico=$4, rondas_sugeridas=$5 WHERE id=$6`,
+		fecha.Format("2006-01-02"), descripcion, coleccion, enfrentamientoUnico, rondasSugeridas, sesionID)
 	if err != nil {
 		return err
 	}

@@ -29,6 +29,9 @@ type Sesion struct {
 	// EnfrentamientoUnico: cada pareja de jugadores se enfrenta una sola vez en la sesión,
 	// así que si A venció a B, B no puede figurar como vencedor de A.
 	EnfrentamientoUnico bool
+	// RondasSugeridas: en Registrar resultados se enseña el emparejador, que propone las rondas
+	// con los enfrentamientos que faltan. Solo con EnfrentamientoUnico (lo asegura el handler).
+	RondasSugeridas bool
 }
 
 // Duda es una duda de reglas enviada desde el reglamento para revisarla en el admin.

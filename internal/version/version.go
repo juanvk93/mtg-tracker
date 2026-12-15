@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.44.0"
+const Version = "1.45.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,16 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.45.0",
+			Fecha:   "2026-12-15",
+			Cambios: []string{
+				"Admin: nueva opción «Rondas sugeridas» al crear una sesión (y en Registrar resultados), solo con «Cada pareja se enfrenta una sola vez»",
+				"Admin: con ella, Registrar resultados enseña un panel con la siguiente ronda, quién descansa y las rondas que faltan, calculadas con quién juega y los enfrentamientos que ya tienen ganador. Es orientativo: si se juega en otro orden, se recalcula al marcar los resultados, sin guardar",
+				"Las rondas usan el mínimo de rondas posible desde cero y, a mitad de draft, como mucho una más que el mínimo",
+				"Con las rondas sugeridas, guardar a mitad de draft (con enfrentamientos pendientes) vuelve a Registrar resultados en vez de ir a la página de la sesión",
+			},
+		},
 		{
 			Version: "1.44.0",
 			Fecha:   "2026-12-15",

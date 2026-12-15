@@ -416,7 +416,7 @@ func TestIntegracionBackupIdaYVuelta(t *testing.T) {
 	ck := login(t, h)
 
 	antes, _ := db.ObtenerRanking(d, idTemp2026)
-	if _, err := d.Exec(`UPDATE sesiones SET coleccion = 'DSK' WHERE id = $1`, idDraft1); err != nil {
+	if _, err := d.Exec(`UPDATE sesiones SET coleccion = 'DSK', rondas_sugeridas = true WHERE id = $1`, idDraft1); err != nil {
 		t.Fatal(err)
 	}
 
@@ -465,6 +465,10 @@ func TestIntegracionBackupIdaYVuelta(t *testing.T) {
 	if n := contar(t, d, `SELECT COUNT(*) FROM sesiones WHERE coleccion = 'DSK'`); n != 1 {
 		t.Errorf("tras importar hay %d sesiones con la colección DSK, quiero 1", n)
 	}
+	// Y las rondas sugeridas de esa sesión
+	if n := contar(t, d, `SELECT COUNT(*) FROM sesiones WHERE rondas_sugeridas`); n != 1 {
+		t.Errorf("tras importar hay %d sesiones con rondas sugeridas, quiero 1", n)
+	}
 	// Y la web sigue funcionando con los datos importados
 	if rec := get(h, "/logros"); rec.Code != 200 || !strings.Contains(rec.Body.String(), "Rey de la mesa") {
 		t.Errorf("/logros tras importar: %d", rec.Code)
@@ -475,6 +479,74 @@ func TestIntegracionBackupIdaYVuelta(t *testing.T) {
 func antesQue(s, a, b string) bool {
 	ia, ib := strings.Index(s, a), strings.Index(s, b)
 	return ia >= 0 && ib >= 0 && ia < ib
+}
+
+// TestIntegracionRondasSugeridas: la opción se apunta al crear la sesión y en Registrar
+// resultados, solo cuenta con «cada pareja se enfrenta una sola vez» y, activa, la página de
+// resultados trae el panel y el script que lo calcula.
+func TestIntegracionRondasSugeridas(t *testing.T) {
+	d := bdPruebas(t)
+	h := router(t, d)
+	ck := login(t, h)
+	rondasDe := func(id int) bool {
+		var r bool
+		if err := d.QueryRow(`SELECT rondas_sugeridas FROM sesiones WHERE id = $1`, id).Scan(&r); err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	crear := func(form url.Values) int {
+		form.Set("temporada_id", fmt.Sprint(idTemp2026))
+		form.Set("fecha", "2026-06-01")
+		rec := post(h, "/admin/sesion/crear", form, ck)
+		var id int
+		fmt.Sscanf(rec.Header().Get("Location"), "/admin/sesion/%d/resultados", &id)
+		if id == 0 {
+			t.Fatalf("crear sesión: %d %s", rec.Code, recortar(rec.Body.String()))
+		}
+		return id
+	}
+
+	// La casilla está en Nueva sesión, justo después de «una sola vez»
+	if panel := get(h, "/admin", ck).Body.String(); !antesQue(panel, `name="enfrentamiento_unico" checked`, `name="rondas_sugeridas" class="rondas-sugeridas"`) {
+		t.Error("en Nueva sesión falta la casilla de rondas sugeridas después de «una sola vez»")
+	}
+	// Sin «una sola vez» no se guarda aunque llegue marcada
+	if id := crear(url.Values{"rondas_sugeridas": {"on"}}); rondasDe(id) {
+		t.Error("sin «una sola vez» las rondas sugeridas no deben guardarse")
+	}
+	id := crear(url.Values{"enfrentamiento_unico": {"on"}, "rondas_sugeridas": {"on"}})
+	if !rondasDe(id) {
+		t.Fatal("con «una sola vez» las rondas sugeridas deben guardarse")
+	}
+	// Registrar resultados: casilla marcada en los dos formularios, el panel y su script
+	cuerpo := get(h, fmt.Sprintf("/admin/sesion/%d/resultados", id), ck).Body.String()
+	if strings.Count(cuerpo, `class="rondas-sugeridas" data-form=`) != 2 || strings.Count(cuerpo, `name="rondas_sugeridas" class="rondas-sugeridas" data-form="form-resultados" checked`) != 1 {
+		t.Error("Registrar resultados debe traer la casilla de rondas sugeridas, marcada, en los dos formularios")
+	}
+	if !strings.Contains(cuerpo, `id="rondas"`) || !antesQue(cuerpo, "/static/js/rondas.js", "/static/js/main.js") {
+		t.Error("Registrar resultados debe traer el panel #rondas y cargar rondas.js antes que main.js")
+	}
+	// Guardar sin «una sola vez» la desactiva; guardar con las dos la vuelve a activar
+	base := url.Values{"fecha": {"2026-06-01"}, "jugadores_sesion": {fmt.Sprintf("%d,%d", idAna, idBeto)}}
+	form := url.Values{"rondas_sugeridas": {"on"}}
+	for k, v := range base {
+		form[k] = v
+	}
+	if rec := post(h, fmt.Sprintf("/admin/sesion/%d/resultados", id), form, ck); rec.Code != http.StatusFound || rondasDe(id) {
+		t.Errorf("guardar sin «una sola vez»: %d, rondas sugeridas = %v (quiero false)", rec.Code, rondasDe(id))
+	}
+	// Guardar con las dos a mitad de draft (Ana y Beto aún no han jugado) vuelve a Registrar resultados
+	form.Set("enfrentamiento_unico", "on")
+	rec := post(h, fmt.Sprintf("/admin/sesion/%d/resultados", id), form, ck)
+	if rec.Code != http.StatusFound || !rondasDe(id) || rec.Header().Get("Location") != fmt.Sprintf("/admin/sesion/%d/resultados", id) {
+		t.Errorf("guardar con las dos a mitad de draft: %d → %q, rondas sugeridas = %v", rec.Code, rec.Header().Get("Location"), rondasDe(id))
+	}
+	// Con todos los enfrentamientos jugados, a la página de la sesión
+	form.Set(fmt.Sprintf("victoria_%d", idAna), fmt.Sprint(idBeto))
+	if rec := post(h, fmt.Sprintf("/admin/sesion/%d/resultados", id), form, ck); rec.Header().Get("Location") != fmt.Sprintf("/sesion/%d", id) {
+		t.Errorf("guardar con todo jugado: → %q, quiero la página de la sesión", rec.Header().Get("Location"))
+	}
 }
 
 func TestIntegracionDadoHistorialVisible(t *testing.T) {

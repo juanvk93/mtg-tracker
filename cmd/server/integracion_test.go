@@ -482,8 +482,8 @@ func antesQue(s, a, b string) bool {
 }
 
 // TestIntegracionRondasSugeridas: la opción se apunta al crear la sesión y en Registrar
-// resultados, solo cuenta con «cada pareja se enfrenta una sola vez» y, activa, la página de
-// resultados trae el panel y el script que lo calcula.
+// resultados, solo cuenta con «cada pareja se enfrenta una sola vez» y, activa, la página
+// pública de la sesión trae el botón «Sugerir emparejamientos» con los datos que necesita.
 func TestIntegracionRondasSugeridas(t *testing.T) {
 	d := bdPruebas(t)
 	h := router(t, d)
@@ -519,13 +519,17 @@ func TestIntegracionRondasSugeridas(t *testing.T) {
 	if !rondasDe(id) {
 		t.Fatal("con «una sola vez» las rondas sugeridas deben guardarse")
 	}
-	// Registrar resultados: casilla marcada en los dos formularios, el panel y su script
+	// Registrar resultados: casilla marcada en los dos formularios, pero sin emparejamientos
 	cuerpo := get(h, fmt.Sprintf("/admin/sesion/%d/resultados", id), ck).Body.String()
 	if strings.Count(cuerpo, `class="rondas-sugeridas" data-form=`) != 2 || strings.Count(cuerpo, `name="rondas_sugeridas" class="rondas-sugeridas" data-form="form-resultados" checked`) != 1 {
 		t.Error("Registrar resultados debe traer la casilla de rondas sugeridas, marcada, en los dos formularios")
 	}
-	if !strings.Contains(cuerpo, `id="rondas"`) || !antesQue(cuerpo, "/static/js/rondas.js", "/static/js/main.js") {
-		t.Error("Registrar resultados debe traer el panel #rondas y cargar rondas.js antes que main.js")
+	if strings.Contains(cuerpo, `id="rondas"`) || strings.Contains(cuerpo, "rondas.js") {
+		t.Error("los emparejamientos van en la página de la sesión, no en Registrar resultados")
+	}
+	sesion := func() string { return get(h, fmt.Sprintf("/sesion/%d", id)).Body.String() }
+	if strings.Contains(sesion(), `id="btn-emparejar"`) {
+		t.Error("sin resultados guardados no hay nada que emparejar")
 	}
 	// Guardar sin «una sola vez» la desactiva; guardar con las dos la vuelve a activar
 	base := url.Values{"fecha": {"2026-06-01"}, "jugadores_sesion": {fmt.Sprintf("%d,%d", idAna, idBeto)}}
@@ -536,16 +540,29 @@ func TestIntegracionRondasSugeridas(t *testing.T) {
 	if rec := post(h, fmt.Sprintf("/admin/sesion/%d/resultados", id), form, ck); rec.Code != http.StatusFound || rondasDe(id) {
 		t.Errorf("guardar sin «una sola vez»: %d, rondas sugeridas = %v (quiero false)", rec.Code, rondasDe(id))
 	}
-	// Guardar con las dos a mitad de draft (Ana y Beto aún no han jugado) vuelve a Registrar resultados
-	form.Set("enfrentamiento_unico", "on")
-	rec := post(h, fmt.Sprintf("/admin/sesion/%d/resultados", id), form, ck)
-	if rec.Code != http.StatusFound || !rondasDe(id) || rec.Header().Get("Location") != fmt.Sprintf("/admin/sesion/%d/resultados", id) {
-		t.Errorf("guardar con las dos a mitad de draft: %d → %q, rondas sugeridas = %v", rec.Code, rec.Header().Get("Location"), rondasDe(id))
+	if strings.Contains(sesion(), `id="btn-emparejar"`) {
+		t.Error("sin «una sola vez» la sesión no debe ofrecer emparejamientos")
 	}
-	// Con todos los enfrentamientos jugados, a la página de la sesión
+	// Guardar con las dos (aunque falten enfrentamientos) lleva a la página de la sesión, que
+	// ofrece el botón, el script y, en cada jugador, a quién venció
+	form.Set("enfrentamiento_unico", "on")
+	form.Set("jugadores_sesion", fmt.Sprintf("%d,%d,%d", idAna, idBeto, idCarla))
 	form.Set(fmt.Sprintf("victoria_%d", idAna), fmt.Sprint(idBeto))
-	if rec := post(h, fmt.Sprintf("/admin/sesion/%d/resultados", id), form, ck); rec.Header().Get("Location") != fmt.Sprintf("/sesion/%d", id) {
-		t.Errorf("guardar con todo jugado: → %q, quiero la página de la sesión", rec.Header().Get("Location"))
+	rec := post(h, fmt.Sprintf("/admin/sesion/%d/resultados", id), form, ck)
+	if rec.Code != http.StatusFound || !rondasDe(id) || rec.Header().Get("Location") != fmt.Sprintf("/sesion/%d", id) {
+		t.Errorf("guardar con las dos: %d → %q, rondas sugeridas = %v", rec.Code, rec.Header().Get("Location"), rondasDe(id))
+	}
+	pagina := sesion()
+	if !strings.Contains(pagina, `id="btn-emparejar"`) || !antesQue(pagina, "/static/js/rondas.js", "/static/js/main.js") ||
+		!strings.Contains(pagina, fmt.Sprintf(`data-jug="%d" data-vence="%d"`, idAna, idBeto)) || !antesQue(pagina, `id="btn-emparejar"`, `class="resultado-card"`) {
+		t.Error("la página de la sesión debe traer el botón antes de los resultados, rondas.js antes que main.js y a quién venció cada jugador")
+	}
+	// Sin la casilla, no hay botón
+	if _, err := d.Exec(`UPDATE sesiones SET rondas_sugeridas = false WHERE id = $1`, id); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(sesion(), `id="btn-emparejar"`) {
+		t.Error("sin la casilla «Rondas sugeridas» la sesión no debe ofrecer emparejamientos")
 	}
 }
 

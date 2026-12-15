@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMatrizResultados();
   initEnfrentamientoUnico();
   initRondasSugeridas();
+  initEmparejar();
   initVaciarSesion();
   initNavMenu();
   initProximoDraft();
@@ -95,7 +96,6 @@ function toggleJugadorSesion(jugadorId, btn) {
   // Actualizar visibilidad de las opciones de "Ganó a..." en TODOS los formularios:
   // un jugador que no juega la sesión no puede aparecer como rival vencido
   actualizarRivalesVisibles();
-  pintarRondas();
 }
 
 // Oculta/muestra los checkboxes de rivales según los jugadores que juegan la sesión
@@ -180,11 +180,11 @@ function initEnfrentamientoUnico() {
 }
 
 // === RONDAS SUGERIDAS ===
-// Solo con «Cada pareja se enfrenta una sola vez»: sin él la casilla se desactiva (el servidor
-// también lo descarta). En Registrar resultados, el panel #rondas propone las rondas que faltan
-// con lo marcado en la vista visible (detallada o matriz), sin guardar nada.
+// La casilla «Rondas sugeridas» solo vale con «Cada pareja se enfrenta una sola vez»: sin ella
+// se desactiva (el servidor también la descarta). Con las dos, la página de la sesión enseña el
+// botón «Sugerir emparejamientos» (initEmparejar).
 function initRondasSugeridas() {
-  // Nueva sesión (panel de admin): la casilla depende de la de «una sola vez» del mismo formulario
+  // Nueva sesión (panel de admin): depende de la casilla de «una sola vez» del mismo formulario
   document.querySelectorAll('.rondas-sugeridas:not([data-form])').forEach(function(cb) {
     const unico = cb.form && cb.form.querySelector('[name="enfrentamiento_unico"]');
     if (!unico) return;
@@ -205,73 +205,54 @@ function initRondasSugeridas() {
       cb.disabled = !unico;
       if (!unico) cb.checked = false;
     });
-    pintarRondas();
   };
   checks.forEach(function(cb) {
     cb.addEventListener('change', function() {
       checks.forEach(function(otro) { otro.checked = cb.checked; });
-      pintarRondas();
     });
   });
   document.querySelectorAll('.modo-unico').forEach(function(cb) { cb.addEventListener('change', ajustar); });
-  ['form-resultados', 'form-matriz'].forEach(function(id) {
-    const f = document.getElementById(id);
-    if (f) f.addEventListener('change', pintarRondas);
-  });
-  // Al cambiar de vista, el panel pasa a leer la otra (este listener va después del de la matriz)
-  const btn = document.getElementById('btn-vista-matriz');
-  if (btn) btn.addEventListener('click', pintarRondas);
   ajustar();
 }
 
-// Lee quién juega (en el orden de la página) y las parejas que ya tienen ganador
-function estadoSesionVisible() {
-  const matriz = document.getElementById('form-matriz');
-  const jugadores = [];
-  const jugadas = [];
-  if (matriz && matriz.style.display !== 'none') {
-    matriz.querySelectorAll('.matriz-juega').forEach(function(cb) { if (cb.checked) jugadores.push(cb.dataset.jug); });
-    matriz.querySelectorAll('.matriz-vict').forEach(function(inp) {
-      if (inp.checked && !inp.disabled) jugadas.push([inp.closest('tr').dataset.jug, inp.value]);
-    });
-    return { formId: 'form-matriz', jugadores: jugadores, jugadas: jugadas };
-  }
-  const lista = document.getElementById('jugadores-sesion-ids');
-  const enSesion = lista && lista.value ? lista.value.split(',').filter(Boolean) : [];
-  document.querySelectorAll('[id^="btn-jug-"]').forEach(function(btn) {
-    const id = btn.id.slice('btn-jug-'.length);
-    if (enSesion.indexOf(id) !== -1) jugadores.push(id);
+// Página de la sesión: el botón enseña u oculta la siguiente ronda sugerida, calculada con los
+// resultados guardados (cada .resultado-card lleva su jugador y a quién venció)
+function initEmparejar() {
+  const btn = document.getElementById('btn-emparejar');
+  const panel = document.getElementById('rondas');
+  if (!btn || !panel || !window.MTGRondas) return;
+  btn.addEventListener('click', function() {
+    const abrir = panel.hidden;
+    if (abrir) pintarEmparejamientos(panel);
+    panel.hidden = !abrir;
+    btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    btn.textContent = abrir ? 'Ocultar emparejamientos' : 'Sugerir emparejamientos';
   });
-  const detallada = document.getElementById('form-resultados');
-  if (detallada) {
-    detallada.querySelectorAll('input[type="checkbox"][name^="victoria_"]').forEach(function(inp) {
-      if (inp.checked && !inp.dataset.fuera) jugadas.push([inp.name.slice('victoria_'.length), inp.value]);
-    });
-  }
-  return { formId: 'form-resultados', jugadores: jugadores, jugadas: jugadas };
 }
 
-function pintarRondas() {
-  const panel = document.getElementById('rondas');
-  if (!panel || !window.MTGRondas) return;
-  const estado = estadoSesionVisible();
-  const cb = document.querySelector('.rondas-sugeridas[data-form="' + estado.formId + '"]');
-  const activo = !!(cb && cb.checked && !cb.disabled) && modoUnicoActivo(estado.formId);
-  panel.hidden = !activo;
-  if (!activo) return;
+function pintarEmparejamientos(panel) {
+  const tarjetas = {};
+  const jugadores = [];
+  const jugadas = [];
+  document.querySelectorAll('.resultado-card[data-jug]').forEach(function(card) {
+    const id = card.dataset.jug;
+    tarjetas[id] = card;
+    jugadores.push(id);
+    (card.dataset.vence || '').split(',').filter(Boolean).forEach(function(rival) { jugadas.push([id, rival]); });
+  });
+  const plan = window.MTGRondas.planificar(jugadores, jugadas);
 
-  const plan = window.MTGRondas.planificar(estado.jugadores, estado.jugadas);
   const nombre = function(id) {
-    const btn = document.getElementById('btn-jug-' + id);
-    return btn ? btn.textContent.trim() : '?';
+    const n = tarjetas[id] && tarjetas[id].querySelector('.resultado-header strong');
+    return n ? n.textContent.trim() : '?';
   };
-  // Nombre con su avatar, copiando los nodos del botón del jugador (sin pasar HTML como texto)
+  // Nombre con su avatar, copiando los nodos de la tarjeta del jugador (sin pasar HTML como texto)
   const jugador = function(id) {
     const span = document.createElement('span');
     span.className = 'rondas-jugador';
-    const btn = document.getElementById('btn-jug-' + id);
-    if (btn) btn.childNodes.forEach(function(n) { span.appendChild(n.cloneNode(true)); });
-    else span.textContent = '?';
+    const av = tarjetas[id] && tarjetas[id].querySelector('.resultado-header .avatar');
+    if (av) av.childNodes.forEach(function(n) { span.appendChild(n.cloneNode(true)); });
+    span.appendChild(document.createTextNode(' ' + nombre(id)));
     return span;
   };
   const crear = function(tag, clase, texto) {
@@ -281,22 +262,17 @@ function pintarRondas() {
     return el;
   };
 
-  document.getElementById('rondas-progreso').textContent = plan.total ? plan.jugados + ' de ' + plan.total + ' jugados' : '';
-  const cuerpo = document.getElementById('rondas-cuerpo');
+  panel.querySelector('#rondas-progreso').textContent = plan.jugados + ' de ' + plan.total + ' jugados';
+  const cuerpo = panel.querySelector('#rondas-cuerpo');
   cuerpo.textContent = '';
-  if (estado.jugadores.length < 2) {
-    cuerpo.appendChild(crear('p', 'rondas-vacio', 'Marca quién juega esta sesión para ver las rondas.'));
-    return;
-  }
   if (!plan.faltan.length) {
     cuerpo.appendChild(crear('p', 'rondas-vacio', 'Ya se han jugado todos los enfrentamientos.'));
     return;
   }
-
-  const primera = plan.rondas[0];
+  const ronda = plan.rondas[0];
   cuerpo.appendChild(crear('div', 'rondas-sub', plan.rondas.length > 1 ? 'Siguiente ronda · quedan ' + plan.rondas.length : 'Última ronda'));
   const lista = crear('ul', 'rondas-partidas');
-  primera.partidas.forEach(function(par) {
+  ronda.partidas.forEach(function(par) {
     const li = crear('li');
     li.appendChild(jugador(par[0]));
     li.appendChild(crear('span', 'rondas-contra', 'contra'));
@@ -304,20 +280,8 @@ function pintarRondas() {
     lista.appendChild(li);
   });
   cuerpo.appendChild(lista);
-  if (primera.descansan.length) {
-    cuerpo.appendChild(crear('p', 'rondas-descansa', 'Descansa: ' + primera.descansan.map(nombre).join(', ')));
-  }
-
-  if (plan.rondas.length > 1) {
-    cuerpo.appendChild(crear('div', 'rondas-sub', 'Después'));
-    const ol = crear('ol', 'rondas-despues');
-    ol.start = 2;
-    plan.rondas.slice(1).forEach(function(r) {
-      let texto = r.partidas.map(function(par) { return nombre(par[0]) + ' – ' + nombre(par[1]); }).join(' · ');
-      if (r.descansan.length) texto += ' · descansa ' + r.descansan.map(nombre).join(', ');
-      ol.appendChild(crear('li', '', texto));
-    });
-    cuerpo.appendChild(ol);
+  if (ronda.descansan.length) {
+    cuerpo.appendChild(crear('p', 'rondas-descansa', 'Descansa: ' + ronda.descansan.map(nombre).join(', ')));
   }
   if (plan.terminados.length) {
     cuerpo.appendChild(crear('p', 'rondas-descansa', 'Ya han jugado contra todos: ' + plan.terminados.map(nombre).join(', ')));

@@ -48,8 +48,23 @@
   </div>
 </div>
 
+{{if and .Detalle.Sesion.RondasSugeridas .Detalle.Sesion.EnfrentamientoUnico (gt (len .Detalle.Resultados) 1)}}
+<!-- Emparejamientos sugeridos (static/js/rondas.js), con los resultados guardados de abajo -->
+<div class="emparejar mb-4">
+  <button type="button" class="btn btn-primary" id="btn-emparejar" aria-expanded="false" aria-controls="rondas">Sugerir emparejamientos</button>
+  <div class="card rondas" id="rondas" hidden>
+    <div class="rondas-cab">
+      <div class="section-title">Emparejamientos sugeridos</div>
+      <span class="rondas-progreso" id="rondas-progreso"></span>
+    </div>
+    <div id="rondas-cuerpo"></div>
+    <p class="text-xs text-faint rondas-nota">Es una sugerencia: podéis jugar en otro orden. Se calcula con los resultados guardados, así que al guardar más cambia.</p>
+  </div>
+</div>
+{{end}}
+
 {{range .Detalle.Resultados}}
-<div class="resultado-card">
+<div class="resultado-card" data-jug="{{.Jugador.ID}}" data-vence="{{range $i, $v := .Victorias}}{{if $i}},{{end}}{{$v.ID}}{{end}}">
   <div class="resultado-header">
     <div class="avatar" style="background-color:{{.Jugador.Color}}18;border-color:{{.Jugador.Color}}30">
       {{renderAvatar .Jugador.Avatar}}
@@ -95,6 +110,7 @@
 {{end}}
 
 </main>
+<script src="/static/js/rondas.js?v={{appVersion}}"></script>
 <script src="/static/js/main.js?v={{appVersion}}"></script>
 </body>
 </html>{{end}}

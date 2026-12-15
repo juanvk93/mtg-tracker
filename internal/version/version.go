@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.45.0"
+const Version = "1.46.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,15 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.46.0",
+			Fecha:   "2026-12-15",
+			Cambios: []string{
+				"Emparejamientos: pasan a la página de la sesión, con un botón «Sugerir emparejamientos» que cualquiera puede pulsar. Enseña la siguiente ronda, quién descansa, cuántos enfrentamientos van jugados y quién ya ha jugado contra todos, calculado con los resultados guardados",
+				"Registrar resultados vuelve a ser solo el formulario: sin el panel de rondas, y «Guardar resultados» lleva siempre a la página de la sesión. La casilla «Rondas sugeridas» sigue decidiendo si la sesión ofrece emparejamientos",
+				"Fuera la lista de rondas «Después»",
+			},
+		},
 		{
 			Version: "1.45.0",
 			Fecha:   "2026-12-15",

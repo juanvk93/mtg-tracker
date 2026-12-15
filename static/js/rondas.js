@@ -1,8 +1,8 @@
 // Rondas sugeridas: a partir de quién juega la sesión y de los enfrentamientos que ya tienen
 // ganador, propone las rondas que faltan para que cada pareja se enfrente una vez. Es
-// orientativo: se recalcula con cada cambio, así que da igual que la mesa juegue en otro orden.
-// Sin nada del navegador: la usa templates/admin/resultados.html y la prueban los tests de
-// tests/js con node --test.
+// orientativo: se calcula con lo guardado, así que da igual que la mesa juegue en otro orden.
+// Sin nada del navegador: la usa el botón «Sugerir emparejamientos» de templates/public/sesion.html
+// (initEmparejar en main.js) y la prueban los tests de tests/js con node --test.
 (function (raiz, fabrica) {
   if (typeof module === 'object' && module.exports) module.exports = fabrica();
   else raiz.MTGRondas = fabrica();

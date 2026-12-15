@@ -324,23 +324,6 @@ func (a *AppHandlers) AdminFarewell(w http.ResponseWriter, r *http.Request) {
 
 // ========== SESIONES ==========
 
-// quedanEnfrentamientos dice si alguna pareja de participantes aún no tiene ganador (en el
-// modo de enfrentamiento único, cada pareja juega una vez). Las victorias ya vienen validadas.
-func quedanEnfrentamientos(resultados []db.ResultadoJugador) bool {
-	jugadas := map[[2]int]bool{}
-	for _, r := range resultados {
-		for _, rival := range r.Victorias {
-			a, b := r.JugadorID, rival
-			if a > b {
-				a, b = b, a
-			}
-			jugadas[[2]int{a, b}] = true
-		}
-	}
-	n := len(resultados)
-	return len(jugadas) < n*(n-1)/2
-}
-
 // modoSesion lee del formulario el modo de la sesión: «cada pareja se enfrenta una sola vez» y
 // las rondas sugeridas, que solo tienen sentido con ese modo (sin él, una pareja puede jugar
 // varias veces y no se sabe qué enfrentamientos faltan), así que sin él se descartan.
@@ -572,12 +555,6 @@ func (a *AppHandlers) AdminGuardarResultados(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	// Con las rondas sugeridas, si aún faltan enfrentamientos se guardó a mitad de draft:
-	// se vuelve a Registrar resultados para seguir con las rondas
-	if rondasSugeridas && quedanEnfrentamientos(resultados) {
-		http.Redirect(w, r, fmt.Sprintf("/admin/sesion/%d/resultados", sesionID), http.StatusFound)
-		return
-	}
 	http.Redirect(w, r, fmt.Sprintf("/sesion/%d", sesionID), http.StatusFound)
 }
 

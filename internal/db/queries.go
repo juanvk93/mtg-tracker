@@ -561,12 +561,13 @@ func ObtenerDetalleSesion(db *sql.DB, sesionID int) (models.SesionDetalle, error
 
 	// 1) Sesión + temporada en una sola consulta
 	err := db.QueryRow(`
-		SELECT s.id, s.temporada_id, s.fecha, s.descripcion, s.coleccion,
+		SELECT s.id, s.temporada_id, s.fecha, s.descripcion, s.coleccion, s.enfrentamiento_unico, s.rondas_sugeridas,
 		       t.id, t.anio, t.estado
 		FROM sesiones s
 		JOIN temporadas t ON t.id = s.temporada_id
 		WHERE s.id = $1`, sesionID).Scan(
 		&detalle.Sesion.ID, &detalle.Sesion.TemporadaID, &detalle.Sesion.Fecha, &detalle.Sesion.Descripcion, &detalle.Sesion.Coleccion,
+		&detalle.Sesion.EnfrentamientoUnico, &detalle.Sesion.RondasSugeridas,
 		&detalle.Temporada.ID, &detalle.Temporada.Anio, &detalle.Temporada.Estado)
 	if err != nil {
 		return detalle, err

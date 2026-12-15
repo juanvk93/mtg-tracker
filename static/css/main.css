@@ -1608,7 +1608,8 @@ hr.divider {
 .checkbox-label.conflicto { border-color: #c0392b; background: rgba(192,57,43,0.16); color: #c0392b; }
 .matriz-table td.bloqueado { background: rgba(192,57,43,0.14); }
 
-/* Rondas sugeridas (Registrar resultados, static/js/rondas.js) */
+/* Emparejamientos sugeridos (página de la sesión, static/js/rondas.js) */
+.emparejar .rondas { margin-top: 12px; }
 .rondas[hidden] { display: none; }
 .rondas-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .rondas-progreso { font-size: 12px; color: var(--text-muted); }
@@ -1619,7 +1620,6 @@ hr.divider {
 .rondas-jugador .ms { margin-right: 3px; }
 .rondas-contra { font-size: 12px; color: var(--text-muted); }
 .rondas-descansa, .rondas-vacio { font-size: 13px; color: var(--text-muted); margin: 8px 0 0; }
-.rondas-despues { margin: 0; padding-left: 1.6em; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
 .rondas-nota { margin: 12px 0 0; }
 .matriz-table td.bloqueado .matriz-vict { cursor: not-allowed; accent-color: #c0392b; }
 .matriz-table td.conflicto { background: rgba(192,57,43,0.24); }

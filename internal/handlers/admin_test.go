@@ -3,8 +3,6 @@ package handlers
 import (
 	"net/url"
 	"testing"
-
-	"mtg-tracker/internal/db"
 )
 
 func TestVictoriaCruzada(t *testing.T) {
@@ -25,26 +23,5 @@ func TestVictoriaCruzada(t *testing.T) {
 	fuera := url.Values{"victoria_1": {"4"}, "victoria_4": {"1"}}
 	if _, _, ok := victoriaCruzada(fuera, jugadores); ok {
 		t.Error("los jugadores fuera de la sesión no deben contar")
-	}
-}
-
-func TestQuedanEnfrentamientos(t *testing.T) {
-	r := func(id int, v ...int) db.ResultadoJugador { return db.ResultadoJugador{JugadorID: id, Victorias: v} }
-	casos := []struct {
-		nombre string
-		res    []db.ResultadoJugador
-		quiero bool
-	}{
-		{"nadie juega", nil, false},
-		{"un jugador", []db.ResultadoJugador{r(1)}, false},
-		{"dos sin ganador", []db.ResultadoJugador{r(1), r(2)}, true},
-		{"dos con ganador", []db.ResultadoJugador{r(1), r(2, 1)}, false},
-		{"tres, falta una", []db.ResultadoJugador{r(1, 2), r(2), r(3, 1)}, true},
-		{"tres, todas", []db.ResultadoJugador{r(1, 2), r(2, 3), r(3, 1)}, false},
-	}
-	for _, c := range casos {
-		if got := quedanEnfrentamientos(c.res); got != c.quiero {
-			t.Errorf("%s: %v, quiero %v", c.nombre, got, c.quiero)
-		}
 	}
 }

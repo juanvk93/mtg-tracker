@@ -113,6 +113,18 @@ func aplicarEsquema(db *sql.DB) error {
 		`CREATE INDEX IF NOT EXISTS idx_resultados_jugador ON resultados(jugador_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_victorias_resultado ON victorias(resultado_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_victorias_rival ON victorias(rival_id)`,
+		// Row Level Security sin políticas: cierra la API REST de Supabase (roles anon y
+		// authenticated) a todas las tablas. La app no se ve afectada: conecta por Postgres con el
+		// usuario dueño de las tablas, que se salta RLS (no usar FORCE ROW LEVEL SECURITY).
+		// Repetirlo no hace nada. Al añadir una tabla, añádela también aquí
+		`ALTER TABLE jugadores ENABLE ROW LEVEL SECURITY`,
+		`ALTER TABLE temporadas ENABLE ROW LEVEL SECURITY`,
+		`ALTER TABLE sesiones ENABLE ROW LEVEL SECURITY`,
+		`ALTER TABLE resultados ENABLE ROW LEVEL SECURITY`,
+		`ALTER TABLE victorias ENABLE ROW LEVEL SECURITY`,
+		`ALTER TABLE colores_jugados ENABLE ROW LEVEL SECURITY`,
+		`ALTER TABLE proximo_draft ENABLE ROW LEVEL SECURITY`,
+		`ALTER TABLE dudas ENABLE ROW LEVEL SECURITY`,
 	}
 
 	for _, s := range sentencias {

@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.43.4"
+const Version = "1.43.5"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,13 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.43.5",
+			Fecha:   "2026-12-15",
+			Cambios: []string{
+				"Seguridad: Row Level Security activado en todas las tablas al arrancar, para que la API pública de Supabase no pueda leerlas ni escribirlas (la app sigue funcionando igual)",
+			},
+		},
 		{
 			Version: "1.43.4",
 			Fecha:   "2026-12-13",

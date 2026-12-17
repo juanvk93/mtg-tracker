@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.46.1"
+const Version = "1.47.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,14 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.47.0",
+			Fecha:   "2026-12-17",
+			Cambios: []string{
+				"Cartas de temporada con aspecto de carta de Magic: borde negro, marco de color con textura, barras de nombre y tipo biseladas, coste con las bolitas de maná, caja de texto de pergamino con letra con remate, ambientación en cursiva, fuerza/resistencia (victorias/derrotas) sobre la esquina y línea de información en el borde",
+				"La carta ya no lleva emojis ni la fila de insignias (siguen en la vitrina del perfil)",
+			},
+		},
 		{
 			Version: "1.46.1",
 			Fecha:   "2026-12-15",

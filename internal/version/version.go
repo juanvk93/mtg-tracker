@@ -2,7 +2,7 @@
 package version
 
 // Version actual de la aplicación
-const Version = "1.47.0"
+const Version = "1.48.0"
 
 // EntradaChangelog representa una entrada del registro de cambios
 type EntradaChangelog struct {
@@ -14,6 +14,14 @@ type EntradaChangelog struct {
 // Changelog devuelve la lista completa de cambios ordenada de más reciente a más antiguo
 func Changelog() []EntradaChangelog {
 	return []EntradaChangelog{
+		{
+			Version: "1.48.0",
+			Fecha:   "2026-12-18",
+			Cambios: []string{
+				"Logros: 7 títulos nuevos pensados para que no se los lleven siempre los primeros: Azote del líder (más victorias contra el líder), Hueso duro (mejor win rate contra el podio sin ser del podio), Camino más duro (rivales con más Elo medio), Revelación (la mayor mejora de la primera a la segunda mitad de la temporada), Original (combinaciones de colores que nadie más jugó), Equilibrista (más cara a cara empatados) y Sale de fase (menos drafts jugados)",
+				"Logros: 6 insignias nuevas: Aguafiestas (ganar al ganador de un draft), David contra Goliat (ganar al de más Elo siendo el de menos), Tras la tormenta (un buen draft después de uno malo), Por fin (ganar por primera vez a quien ya te había ganado 2 veces), El retorno (volver tras perderse 2 drafts y ganar) y Primera victoria",
+			},
+		},
 		{
 			Version: "1.47.0",
 			Fecha:   "2026-12-17",

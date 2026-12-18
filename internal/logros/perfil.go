@@ -32,6 +32,22 @@ type perfil struct {
 	conElo                    bool    // hay datos de Elo del jugador
 	sorpresas                 int     // victorias contra rivales con más Elo en ese momento
 	regicidios                []SesionRef
+	eloRivales                float64 // suma del Elo (al empezar el draft) de los rivales de cada partida
+	partidasElo               int     // partidas que suma eloRivales
+	caminoDuro                float64 // Elo medio de sus rivales, redondeado al entero
+
+	// Win rate de la primera y la segunda mitad de sus drafts (Revelación)
+	balances       [][2]int // victorias y derrotas de cada draft con partidas, en orden
+	revelacion     float64  // puntos de win rate que sube de una mitad a la otra
+	optaRevelacion bool
+
+	// Cifras que comparan con el resto del grupo (se rellenan en compararConElGrupo)
+	originales    int     // drafts con una combinación que nadie más jugó en la temporada
+	azotes        int     // victorias contra el líder del ranking
+	esLider       bool    // es (o comparte ser) el líder del ranking
+	huesoWR       float64 // win rate contra el podio del ranking
+	huesoPartidas int     // partidas contra el podio del ranking
+	optaHueso     bool    // no es del podio y jugó el mínimo contra él
 
 	mediaDerrotas     float64 // derrotas por draft
 	desviacion        float64 // desviación del win rate entre drafts
@@ -52,8 +68,11 @@ type perfil struct {
 	perdidasCon map[int]int // derrotas contra cada rival
 	bestia      models.Jugador
 	bestiaN     int
+	equilibrios int // rivales con el cara a cara empatado (mín. partidasEquilibrio)
 
 	perfectos, rosquillas, dominios, puros, venganzas []SesionRef
+	aguafiestas, davids, tormentas, porFin, retornos  []SesionRef
+	primeraVictoria                                   []SesionRef // el draft de su primera victoria
 	arcoiris, todosCaen, asistencia                   bool
 	primeraSangre, brocheOro                          int // victorias si ganó el primer / último draft
 
@@ -66,6 +85,7 @@ type perfil struct {
 	totalColores       int
 	wrs                []float64
 	nDraft             int // drafts recorridos (orden de cada nota)
+	ultimaSesion       int // índice del último draft que jugó (El retorno)
 }
 
 // notaRepetida cuenta cuántas veces escribió un jugador la misma nota (sin distinguir
@@ -88,6 +108,10 @@ const (
 	partidasAlquimista = 6 // partidas con un color para optar a Alquimista
 	draftsRegularidad  = 3 // drafts con partidas para Mr. Regular y Montaña rusa
 	rivalesTodosCaen   = 3 // rivales distintos para la insignia Todos caen
+	draftsRevelacion   = 4 // drafts con partidas para Revelación (2 en cada mitad)
+	partidasEquilibrio = 2 // partidas con un rival para contar en Equilibrista
+	partidasHueso      = 3 // partidas contra el podio para optar a Hueso duro
+	ausenciasRetorno   = 2 // drafts seguidos sin jugar para la insignia El retorno
 )
 
 // construirPerfiles recorre la temporada en orden cronológico y calcula las cifras de
@@ -171,10 +195,36 @@ func construirPerfiles(t Temporada) (map[int]*perfil, int) {
 			}
 		}
 
+		// Por fin: la primera victoria sobre un rival que ya le había ganado 2 o más veces
+		// en la temporada. Se mira antes de sumar las partidas de este draft.
+		for _, pa := range s.Participaciones {
+			p := obtener(pa.JugadorID)
+			for _, r := range pa.Victorias {
+				if presentes[r] && r != pa.JugadorID && p.ganadasA[r] == 0 && p.perdidasCon[r] >= 2 {
+					p.porFin = append(p.porFin, ref)
+					break
+				}
+			}
+		}
+
+		// Elo más bajo y más alto de la mesa al empezar el draft (David contra Goliat)
+		eloMesaMin, eloMesaMax := math.Inf(1), math.Inf(-1)
+		for id := range presentes {
+			e := math.Round(s.EloInicio[id])
+			eloMesaMin, eloMesaMax = min(eloMesaMin, e), max(eloMesaMax, e)
+		}
+
 		for _, pa := range s.Participaciones {
 			id := pa.JugadorID
 			p := obtener(id)
 			v, d := vict[id], derr[id]
+			if p.sesiones > 0 && i-p.ultimaSesion-1 >= ausenciasRetorno && v > 0 {
+				p.retornos = append(p.retornos, ref)
+			}
+			p.ultimaSesion = i
+			if v > 0 && len(p.primeraVictoria) == 0 {
+				p.primeraVictoria = []SesionRef{ref}
+			}
 			p.sesiones++
 			p.v += v
 			p.d += d
@@ -205,6 +255,12 @@ func construirPerfiles(t Temporada) (map[int]*perfil, int) {
 				p.brocheOro = v
 			}
 
+			// Tras la tormenta: más victorias que derrotas justo después de un draft (de los
+			// suyos) con más derrotas que victorias
+			if v > d && p.actL > 0 {
+				p.tormentas = append(p.tormentas, ref)
+			}
+
 			// Rachas como la racha récord del perfil: un draft empatado corta las dos
 			switch {
 			case v > d:
@@ -221,6 +277,7 @@ func construirPerfiles(t Temporada) (map[int]*perfil, int) {
 
 			if v+d > 0 {
 				p.wrs = append(p.wrs, float64(v)/float64(v+d)*100)
+				p.balances = append(p.balances, [2]int{v, d})
 			}
 			p.nDraft++
 			if nota := strings.TrimSpace(pa.Notas); nota != "" {
@@ -262,15 +319,35 @@ func construirPerfiles(t Temporada) (map[int]*perfil, int) {
 			}
 
 			miElo := math.Round(s.EloInicio[id])
+			aguafiestas, david := false, false
 			for _, r := range pa.Victorias {
 				if !presentes[r] || r == id {
 					continue
 				}
 				p.ganadasA[r]++
-				obtener(r).perdidasCon[id]++
-				if math.Round(s.EloInicio[r]) > miElo {
+				rival := obtener(r)
+				rival.perdidasCon[id]++
+				eloR := math.Round(s.EloInicio[r])
+				if eloR > miElo {
 					p.sorpresas++
 				}
+				// Camino más duro: el Elo del rival cuenta para los dos de la partida
+				p.eloRivales += eloR
+				p.partidasElo++
+				rival.eloRivales += miElo
+				rival.partidasElo++
+				if !top && vict[r] == maxV {
+					aguafiestas = true
+				}
+				if miElo == eloMesaMin && eloR == eloMesaMax && eloMesaMin < eloMesaMax {
+					david = true
+				}
+			}
+			if aguafiestas {
+				p.aguafiestas = append(p.aguafiestas, ref)
+			}
+			if david {
+				p.davids = append(p.davids, ref)
 			}
 			if lider != 0 && lider != id && gano[par{id, lider}] {
 				p.regicidios = append(p.regicidios, ref)
@@ -328,6 +405,15 @@ func (p *perfil) finalizar(t Temporada, sesiones []Sesion, jugadores map[int]mod
 	if p.draftsConColores > 0 {
 		p.mediaColores = redondear(float64(p.totalColores)/float64(p.draftsConColores), 2)
 	}
+	if p.partidasElo > 0 {
+		p.caminoDuro = math.Round(p.eloRivales / float64(p.partidasElo))
+	}
+	// Revelación: win rate de sus últimos drafts frente a los primeros (con un número
+	// impar, el del medio no cuenta)
+	if n := len(p.balances); n >= draftsRevelacion {
+		p.revelacion = redondear(winRate(p.balances[n-n/2:])-winRate(p.balances[:n/2]), 1)
+		p.optaRevelacion = true
+	}
 	p.arcoiris = len(p.vecesColor) == len(ordenWUBRG)
 	p.asistencia = len(sesiones) >= 2 && p.sesiones == len(sesiones)
 
@@ -370,6 +456,9 @@ func (p *perfil) finalizar(t Temporada, sesiones []Sesion, jugadores map[int]mod
 		if n == 0 {
 			todosCaidos = false
 		}
+		if n == p.perdidasCon[r] && n*2 >= partidasEquilibrio {
+			p.equilibrios++
+		}
 		// Bestia negra: más victorias; en empate, contra quien menos ha perdido
 		if n > p.bestiaN || (n == p.bestiaN && n > 0 && p.perdidasCon[r] < p.perdidasCon[p.bestia.ID]) {
 			p.bestia, p.bestiaN = jugadores[r], n
@@ -400,6 +489,73 @@ func (p *perfil) finalizar(t Temporada, sesiones []Sesion, jugadores map[int]mod
 	p.conElo = !primero
 	if ok {
 		p.eloFinal = math.Round(final)
+	}
+}
+
+// winRate es el porcentaje de victorias de unos drafts, redondeado a 1 decimal.
+func winRate(balances [][2]int) float64 {
+	v, d := 0, 0
+	for _, b := range balances {
+		v += b[0]
+		d += b[1]
+	}
+	if v+d == 0 {
+		return 0
+	}
+	return redondear(float64(v)/float64(v+d)*100, 1)
+}
+
+// compararConElGrupo calcula las cifras que dependen de los demás jugadores: el líder y
+// el podio del ranking (entre los que optan a logros, ordenados como el ranking: por
+// victorias y luego por win rate) y las combinaciones que nadie más jugó.
+func compararConElGrupo(perfiles map[int]*perfil, elegibles []*perfil) {
+	// Combinaciones de colores: cuántos jugadores (activos o no) jugó cada una
+	jugadores := map[string]int{}
+	for _, p := range perfiles {
+		for k := range p.combos {
+			jugadores[k]++
+		}
+	}
+	for _, p := range perfiles {
+		for k, n := range p.combos {
+			if jugadores[k] == 1 {
+				p.originales += n
+			}
+		}
+	}
+
+	// Puesto en el ranking: 1 + cuántos van por delante (los empatados lo comparten)
+	puesto := map[int]int{}
+	for _, p := range elegibles {
+		pos := 1
+		for _, q := range elegibles {
+			if q.v > p.v || (q.v == p.v && q.wr > p.wr) {
+				pos++
+			}
+		}
+		puesto[p.jugador.ID] = pos
+	}
+	for _, p := range elegibles {
+		p.esLider = puesto[p.jugador.ID] == 1
+		v, d := 0, 0
+		for _, q := range elegibles {
+			if q == p {
+				continue
+			}
+			id := q.jugador.ID
+			if puesto[id] == 1 {
+				p.azotes += p.ganadasA[id]
+			}
+			if puesto[id] <= 3 {
+				v += p.ganadasA[id]
+				d += p.perdidasCon[id]
+			}
+		}
+		p.huesoPartidas = v + d
+		p.optaHueso = puesto[p.jugador.ID] > 3 && p.huesoPartidas >= partidasHueso
+		if p.huesoPartidas > 0 {
+			p.huesoWR = redondear(float64(v)/float64(p.huesoPartidas)*100, 1)
+		}
 	}
 }
 

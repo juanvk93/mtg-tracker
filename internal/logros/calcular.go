@@ -35,6 +35,7 @@ func Calcular(t Temporada) Resultado {
 		}
 	}
 	sort.Slice(elegibles, func(i, k int) bool { return elegibles[i].jugador.ID < elegibles[k].jugador.ID })
+	compararConElGrupo(perfiles, elegibles)
 
 	res.Titulos = make([]Titulo, len(catalogoTitulos))
 	for i := range catalogoTitulos {

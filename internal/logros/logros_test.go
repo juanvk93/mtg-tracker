@@ -254,16 +254,41 @@ func TestInactivosMinimoYMencion(t *testing.T) {
 		}
 	}
 
-	// Dani no lidera nada: mención con su mejor puesto real (2º en Bestia negra)
+	// Dani juega un solo draft y en él gana a Ana, la líder: se lleva Sale de fase y
+	// Azote del líder (los títulos pensados para quien no está arriba)
+	gana(t, r, "sale-de-fase", "Dani", "1 draft")
+	gana(t, r, "azote-lider", "Dani", "1 victoria")
+	if v := r.VitrinaDe(dani.ID); v == nil || v.Mencion != nil || v.Principal != "Azote del líder" {
+		t.Errorf("vitrina de Dani: %+v", v)
+	}
+	// Beto solo tiene títulos de broma y compartidos: su principal es el primero serio
+	if p := r.VitrinaDe(beto.ID).Principal; p != "Señor del draft" {
+		t.Errorf("principal de Beto: %q, quiero \"Señor del draft\"", p)
+	}
+}
+
+// temporadaMencion: los cuatro juegan los dos drafts, sin colores. Ana gana todo, Carla
+// pierde todo y Dani (1-4) queda en medio sin liderar nada.
+func temporadaMencion() Temporada {
+	return temporada([]models.Jugador{ana, beto, carla, dani},
+		ses(1, part(1, "", 2, 3, 4), part(2, "", 3), part(3, ""), part(4, "", 3)),
+		ses(2, part(1, "", 2, 3, 4), part(2, "", 3, 4), part(3, ""), part(4, "")),
+	)
+}
+
+func TestMencion(t *testing.T) {
+	r := Calcular(temporadaMencion())
 	v := r.VitrinaDe(dani.ID)
 	if v == nil || len(v.Titulos) != 0 {
 		t.Fatalf("vitrina de Dani: %+v", v)
 	}
-	if v.Mencion == nil || v.Mencion.Titulo.Clave != "bestia-negra" || v.Mencion.Puesto.Posicion != 2 || v.Mencion.Puesto.Valor != "1 a Ana" {
-		t.Errorf("mención de Dani: %+v", v.Mencion)
+	// Su mejor puesto real: 3º en Rey de la mesa (a igual puesto en otros títulos, gana
+	// el primero del catálogo)
+	if v.Mencion == nil || v.Mencion.Titulo.Broma {
+		t.Fatalf("mención de Dani: %+v", v.Mencion)
 	}
-	if v.Mencion != nil && v.Mencion.Titulo.Broma {
-		t.Error("la mención especial no puede ser un título de broma")
+	if v.Mencion.Titulo.Clave != "rey-mesa" || v.Mencion.Puesto.Posicion != 3 || v.Mencion.Puesto.Valor != "1 victoria" {
+		t.Errorf("mención de Dani: %s, puesto %d, %q", v.Mencion.Titulo.Clave, v.Mencion.Puesto.Posicion, v.Mencion.Puesto.Valor)
 	}
 	if ms := r.Menciones(); len(ms) != 1 || ms[0].Jugador.ID != dani.ID {
 		t.Errorf("menciones: %+v, quiero solo la de Dani", ms)
@@ -271,10 +296,13 @@ func TestInactivosMinimoYMencion(t *testing.T) {
 	if v.Principal != "Mención especial" {
 		t.Errorf("principal de Dani: %q", v.Principal)
 	}
-	// Beto solo tiene títulos de broma y compartidos: su principal es el primero serio
-	if p := r.VitrinaDe(beto.ID).Principal; p != "Señor del draft" {
-		t.Errorf("principal de Beto: %q, quiero \"Señor del draft\"", p)
-	}
+	// Nadie gana a la líder ni lleva colores: Azote del líder y Original, desiertos; todos
+	// juegan los mismos drafts: Sale de fase, desierto
+	desierto(t, r, "azote-lider", desiertoSinValor)
+	desierto(t, r, "original", desiertoSinValor)
+	desierto(t, r, "sale-de-fase", desiertoEmpate)
+	// Con el Elo plano todos tienen el mismo camino: desierto, sin desempate por partidas
+	desierto(t, r, "camino-duro", desiertoEmpate)
 }
 
 func TestInsignias(t *testing.T) {
@@ -544,8 +572,8 @@ func TestCartaBasica(t *testing.T) {
 	for _, tg := range a.Destacados {
 		claves = append(claves, tg.Titulo.Clave)
 	}
-	if !reflect.DeepEqual(claves, []string{"rey-mesa", "francotirador", "el-muro"}) || a.Resto != 7 {
-		t.Errorf("destacados de Ana %v (+%d), quiero [rey-mesa francotirador el-muro] (+7)", claves, a.Resto)
+	if !reflect.DeepEqual(claves, []string{"rey-mesa", "francotirador", "el-muro"}) || a.Resto != 8 {
+		t.Errorf("destacados de Ana %v (+%d), quiero [rey-mesa francotirador el-muro] (+8)", claves, a.Resto)
 	}
 	if a.Ambientacion != "Mejor draft: 2–0 el 01/01" || a.EsNota {
 		t.Errorf("ambientación de Ana: %q (nota=%v)", a.Ambientacion, a.EsNota)
@@ -614,16 +642,12 @@ func TestCartaColoresYAmbientacion(t *testing.T) {
 }
 
 func TestCartaMencion(t *testing.T) {
-	r := Calcular(temporada([]models.Jugador{ana, beto, dani, eva},
-		ses(1, part(1, "", 2), part(2, "", 5), part(5, "", 1, 2)),
-		ses(2, part(1, "", 2), part(2, "", 4), part(4, "", 1)),
-		ses(3, part(1, "", 2), part(2, "", 5), part(5, "", 1)),
-	))
+	r := Calcular(temporadaMencion())
 	c := r.VitrinaDe(dani.ID).Carta
 	if c.Tipo != "Criatura — Mención especial" || len(c.Destacados) != 0 {
 		t.Errorf("carta de Dani: tipo %q, %d destacados", c.Tipo, len(c.Destacados))
 	}
-	if c.Ambientacion != "Mejor draft: 1–1 el 02/01" {
+	if c.Ambientacion != "Mejor draft: 1–1 el 01/01" {
 		t.Errorf("ambientación de Dani: %q", c.Ambientacion)
 	}
 }
@@ -640,5 +664,103 @@ func TestRarezaPorPuesto(t *testing.T) {
 		if got := RarezaPorPuesto(c.pos, c.total); got != c.want {
 			t.Errorf("puesto %d de %d: %s, quiero %s", c.pos, c.total, got, c.want)
 		}
+	}
+}
+
+func TestTitulosParaLosDeAbajo(t *testing.T) {
+	// V-D: Ana 4-2 (líder), Beto 3-2, Dani 2-3, Carla 2-4. Podio: Ana, Beto y Dani.
+	r := Calcular(temporada([]models.Jugador{ana, beto, carla, dani},
+		ses(1, part(1, "R", 2, 3), part(2, "U", 3, 4), part(3, "UB", 4), part(4, "G", 1)),
+		ses(2, part(1, "R", 2, 4), part(2, "U", 3), part(3, "G", 1), part(4, "G", 3)),
+	))
+	// Dani y Carla ganan una vez a Ana; la líder nunca opta
+	gana(t, r, "azote-lider", "Carla, Dani", "1 victoria")
+	for _, p := range titulo(t, r, "azote-lider").Clasificacion {
+		if p.Jugador.ID == ana.ID {
+			t.Error("la líder opta a Azote del líder")
+		}
+	}
+	// Carla, la única fuera del podio: 2 de 6 contra él
+	gana(t, r, "hueso-duro", "Carla", "33.3%")
+	if n := len(titulo(t, r, "hueso-duro").Clasificacion); n != 1 {
+		t.Errorf("hueso duro: %d candidatos, quiero 1 (el podio no opta)", n)
+	}
+	// Cara a cara 1-1: Ana con Carla y con Dani, y Carla con Dani
+	gana(t, r, "equilibrista", "Ana, Carla, Dani", "2 rivales")
+	// Rojo solo lo juega Ana, Azul solo Beto, UB solo Carla; el verde lo juegan dos
+	gana(t, r, "original", "Ana, Beto", "2 drafts")
+	desierto(t, r, "sale-de-fase", desiertoEmpate)
+
+	// Camino más duro: el rival con menos Elo es el que tiene los rivales más fuertes
+	elo := map[int]float64{1: 1600, 2: 1550, 3: 1450, 4: 1500}
+	r = Calcular(temporada([]models.Jugador{ana, beto, carla, dani},
+		Sesion{ID: 1, Fecha: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), EloInicio: elo, Participaciones: []Participacion{
+			part(1, "", 2, 3, 4), part(2, "", 3, 4), part(3, "", 4), part(4, ""),
+		}},
+	))
+	gana(t, r, "camino-duro", "Carla", "1550 de Elo medio")
+}
+
+func TestRevelacionTormentaYPorFin(t *testing.T) {
+	// Ana pierde todo en los dos primeros drafts y gana todo en los dos últimos
+	r := Calcular(temporada([]models.Jugador{ana, beto, carla},
+		ses(1, part(1, ""), part(2, "", 1), part(3, "", 1)),
+		ses(2, part(1, ""), part(2, "", 1, 3), part(3, "", 1)),
+		ses(3, part(1, "", 2, 3), part(2, "", 3), part(3, "")),
+		ses(4, part(1, "", 2, 3), part(2, ""), part(3, "")),
+	))
+	gana(t, r, "revelacion", "Ana", "+100.0 puntos")
+	insigniaDe(t, r, "tras-tormenta", "Ana×1")
+	if s := sesionesDe(insignia(t, r, "tras-tormenta"), ana.ID); !reflect.DeepEqual(s, []int{3}) {
+		t.Errorf("tras la tormenta en %v, quiero [3]", s)
+	}
+	// En el draft 3 gana a Beto y a Carla, que ya le habían ganado 2 veces: una por draft
+	insigniaDe(t, r, "por-fin", "Ana×1")
+	insigniaDe(t, r, "primera-victoria", "Ana×1, Beto×1, Carla×1")
+	if s := sesionesDe(insignia(t, r, "primera-victoria"), ana.ID); !reflect.DeepEqual(s, []int{3}) {
+		t.Errorf("primera victoria de Ana en %v, quiero [3]", s)
+	}
+
+	// Con 3 drafts no hay dos mitades de 2
+	r = Calcular(temporada([]models.Jugador{ana, beto},
+		ses(1, part(1, ""), part(2, "", 1)),
+		ses(2, part(1, "", 2), part(2, "")),
+		ses(3, part(1, "", 2), part(2, "")),
+	))
+	desierto(t, r, "revelacion", desiertoSinCandidatos)
+}
+
+func TestAguafiestasDavidYRetorno(t *testing.T) {
+	elo := map[int]float64{1: 1600, 2: 1500, 3: 1450, 4: 1520}
+	r := Calcular(temporada([]models.Jugador{ana, beto, carla, dani},
+		// Ana gana el draft; Carla, la de menos Elo, le gana a ella (la de más Elo)
+		Sesion{ID: 1, Fecha: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), EloInicio: elo, Participaciones: []Participacion{
+			part(1, "", 2, 4), part(2, "", 4), part(3, "", 1), part(4, ""),
+		}},
+		ses(2, part(1, "", 2), part(2, ""), part(3, "")),
+		ses(3, part(1, "", 2), part(2, ""), part(3, "")),
+		// Dani vuelve tras perderse dos drafts y gana una partida
+		ses(4, part(1, ""), part(2, ""), part(3, ""), part(4, "", 1)),
+	))
+	insigniaDe(t, r, "aguafiestas", "Carla×1")
+	insigniaDe(t, r, "david-goliat", "Carla×1")
+	insigniaDe(t, r, "retorno", "Dani×1")
+	if s := sesionesDe(insignia(t, r, "retorno"), dani.ID); !reflect.DeepEqual(s, []int{4}) {
+		t.Errorf("el retorno en %v, quiero [4]", s)
+	}
+
+	// Perderse un solo draft no es volver; volver sin ganar tampoco cuenta
+	r = Calcular(temporada([]models.Jugador{ana, beto, carla},
+		ses(1, part(1, "", 2), part(2, ""), part(3, "")),
+		ses(2, part(1, "", 2), part(2, "")),
+		ses(3, part(1, "", 2), part(2, "")),
+		ses(4, part(1, ""), part(2, ""), part(3, "")),
+		ses(5, part(1, ""), part(2, "")),
+		ses(6, part(1, ""), part(2, "", 1)),
+		ses(7, part(1, ""), part(2, ""), part(3, "", 1)),
+	))
+	insigniaDe(t, r, "retorno", "Carla×1")
+	if s := sesionesDe(insignia(t, r, "retorno"), carla.ID); !reflect.DeepEqual(s, []int{7}) {
+		t.Errorf("el retorno de Carla en %v, quiero [7]", s)
 	}
 }

@@ -162,6 +162,36 @@ var catalogoTitulos = []defTitulo{
 		medir:       func(p *perfil) (float64, bool) { return entero(p.d) },
 		formato:     contar("derrota", "derrotas"),
 	},
+	// Los cuatro siguientes tienden a ir a quien no está arriba: por eso van al final de
+	// la categoría (así no le cambian el título principal a los primeros).
+	{
+		clave: "azote-lider", icono: "🥊", nombre: "Azote del líder", categoria: CatRendimiento,
+		descripcion: "Más victorias contra el líder del ranking",
+		// El líder (o los que comparten el primer puesto) no opta
+		medir:   func(p *perfil) (float64, bool) { return float64(p.azotes), !p.esLider },
+		formato: contar("victoria", "victorias"),
+	},
+	{
+		clave: "hueso-duro", icono: "🛡️", nombre: "Hueso duro", categoria: CatRendimiento,
+		descripcion: "Mejor win rate contra los 3 primeros del ranking, sin ser uno de ellos (mín. 3 partidas contra ellos)",
+		medir:       func(p *perfil) (float64, bool) { return p.huesoWR, p.optaHueso },
+		desempate:   func(p *perfil) float64 { return float64(p.huesoPartidas) },
+		formato:     func(_ *perfil, v float64) (string, []string) { return pct(v), nil },
+	},
+	{
+		clave: "camino-duro", icono: "🏔️", nombre: "Camino más duro", categoria: CatRendimiento,
+		descripcion: "Mayor Elo medio de los rivales contra los que jugó (mín. 50 % de los drafts)",
+		// Sin desempate: con el mismo Elo medio, desempatar por partidas premiaría al que más
+		// juega, justo lo contrario de lo que busca el título
+		medir:   func(p *perfil) (float64, bool) { return p.caminoDuro, p.optaRatio && p.partidasElo > 0 },
+		formato: func(_ *perfil, v float64) (string, []string) { return fmt.Sprintf("%g de Elo medio", v), nil },
+	},
+	{
+		clave: "revelacion", icono: "🌱", nombre: "Revelación", categoria: CatRendimiento,
+		descripcion: "Mayor subida de win rate de la primera a la segunda mitad de sus drafts (mín. 4 drafts)",
+		medir:       func(p *perfil) (float64, bool) { return p.revelacion, p.optaRevelacion },
+		formato:     func(_ *perfil, v float64) (string, []string) { return fmt.Sprintf("+%.1f puntos", v), nil },
+	},
 
 	// ---------- Rachas (como la racha récord del perfil) ----------
 	{
@@ -224,6 +254,12 @@ var catalogoTitulos = []defTitulo{
 			return pct(v) + " con " + models.NombreColor(p.alqColor), []string{p.alqColor}
 		},
 	},
+	{
+		clave: "original", icono: "🦄", nombre: "Original", categoria: CatColores,
+		descripcion: "Más drafts con una combinación de colores que nadie más jugó en la temporada",
+		medir:       func(p *perfil) (float64, bool) { return entero(p.originales) },
+		formato:     contar("draft", "drafts"),
+	},
 
 	// ---------- Rivalidades ----------
 	{
@@ -238,6 +274,12 @@ var catalogoTitulos = []defTitulo{
 		clave: "rivalidad", icono: "⚔️", nombre: "Rivalidad del año", categoria: CatRivalidades,
 		descripcion: "La pareja con más partidas entre sí y más igualada (mín. 4 partidas)",
 		pareja:      true,
+	},
+	{
+		clave: "equilibrista", icono: "🤝", nombre: "Equilibrista", categoria: CatRivalidades,
+		descripcion: "Más rivales con el cara a cara empatado (mín. 2 partidas con cada uno)",
+		medir:       func(p *perfil) (float64, bool) { return entero(p.equilibrios) },
+		formato:     contar("rival", "rivales"),
 	},
 
 	// ---------- Momentos ----------
@@ -259,6 +301,13 @@ var catalogoTitulos = []defTitulo{
 		clave: "el-fijo", icono: "📅", nombre: "El fijo", categoria: CatMomentos,
 		descripcion: "Más drafts jugados",
 		medir:       func(p *perfil) (float64, bool) { return entero(p.sesiones) },
+		formato:     contar("draft", "drafts"),
+	},
+	{
+		clave: "sale-de-fase", icono: "👻", nombre: "Sale de fase", categoria: CatMomentos,
+		descripcion: "Menos drafts jugados (solo jugadores activos)",
+		medir:       func(p *perfil) (float64, bool) { return entero(p.sesiones) },
+		menorGana:   true,
 		formato:     contar("draft", "drafts"),
 	},
 }
@@ -323,6 +372,36 @@ var catalogoInsignias = []defInsignia{
 		clave: "rosquilla", icono: "🍩", nombre: "Rosquilla",
 		descripcion: "Un draft sin ninguna victoria (mín. 2 partidas)",
 		obtener:     func(p *perfil) (int, []SesionRef) { return porSesiones(p.rosquillas) },
+	},
+	{
+		clave: "aguafiestas", icono: "🎉", nombre: "Aguafiestas",
+		descripcion: "Ganar al ganador de un draft, sin ser tú el ganador",
+		obtener:     func(p *perfil) (int, []SesionRef) { return porSesiones(p.aguafiestas) },
+	},
+	{
+		clave: "david-goliat", icono: "🪨", nombre: "David contra Goliat",
+		descripcion: "Siendo el de menos Elo de la mesa, ganar al de más Elo",
+		obtener:     func(p *perfil) (int, []SesionRef) { return porSesiones(p.davids) },
+	},
+	{
+		clave: "tras-tormenta", icono: "🌤️", nombre: "Tras la tormenta",
+		descripcion: "Un draft con más victorias que derrotas justo después de uno con más derrotas que victorias",
+		obtener:     func(p *perfil) (int, []SesionRef) { return porSesiones(p.tormentas) },
+	},
+	{
+		clave: "por-fin", icono: "🎊", nombre: "Por fin",
+		descripcion: "Ganar por primera vez a un rival que ya te había ganado 2 o más veces en la temporada",
+		obtener:     func(p *perfil) (int, []SesionRef) { return porSesiones(p.porFin) },
+	},
+	{
+		clave: "retorno", icono: "🪃", nombre: "El retorno",
+		descripcion: "Volver tras perderse 2 o más drafts seguidos y ganar al menos una partida",
+		obtener:     func(p *perfil) (int, []SesionRef) { return porSesiones(p.retornos) },
+	},
+	{
+		clave: "primera-victoria", icono: "🌟", nombre: "Primera victoria",
+		descripcion: "Ganar la primera partida de la temporada",
+		obtener:     func(p *perfil) (int, []SesionRef) { return porSesiones(p.primeraVictoria) },
 	},
 }
 
